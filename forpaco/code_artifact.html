@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>倉頡小達人 · 互動練習與生字收集系統</title>
+    <!-- 載入 Tailwind CSS 進行響應式版面設計 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Tone.js 提供柔和的互動音效回饋 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 載入繁體中文清晰字體 Noto Sans TC 與 Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* 打錯字時的輕微搖晃動畫 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* 彈出提示平滑過渡 */
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* 自定義捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-amber-50/30">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 品牌標題 -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-xl shadow-md shadow-indigo-200">
+                    倉
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">倉頡小達人</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">無標點互動練習 · 自動生字收集教學系統</p>
+                </div>
+            </div>
+
+            <!-- 右側功能按鈕列 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 音效開關 -->
+                <button id="btn-sound-toggle" type="button" title="切換音效"
+                    class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition flex items-center gap-1.5 text-sm font-medium">
+                    <span id="sound-icon">🔊</span>
+                    <span class="hidden md:inline" id="sound-label">音效開</span>
+                </button>
+
+                <!-- 鍵盤對照表顯示開關 -->
+                <button id="btn-keyboard-toggle" type="button"
+                    class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition flex items-center gap-1.5 text-sm font-medium">
+                    <span>⌨️</span>
+                    <span class="hidden sm:inline">字根鍵盤</span>
+                </button>
+
+                <!-- 快速跳轉至不會打的字收集箱 -->
+                <button id="btn-jump-missed" type="button"
+                    class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm shadow-amber-200 transition flex items-center gap-2">
+                    <span>📒 生字收集箱</span>
+                    <span id="header-missed-count" class="px-2 py-0.5 text-xs bg-white text-amber-700 rounded-full font-extrabold">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 全域提示訊息 Toast（取代 alert） -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- 區塊 1：文章來源選擇（內置無標點文章 / 家長自定義 / 錯字專項練習） -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <!-- 分頁標籤 -->
+            <div class="flex border-b border-slate-200 bg-slate-50/70">
+                <button type="button" data-tab="builtin"
+                    class="tab-btn flex-1 py-3.5 px-4 text-sm sm:text-base font-bold text-indigo-600 border-b-2 border-indigo-600 bg-white transition flex items-center justify-center gap-2">
+                    <span>📚</span> 內置練習文章（無標點）
+                </button>
+                <button type="button" data-tab="custom"
+                    class="tab-btn flex-1 py-3.5 px-4 text-sm sm:text-base font-bold text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition flex items-center justify-center gap-2">
+                    <span>✍️</span> 家長自定義文章
+                </button>
+                <button type="button" data-tab="missed"
+                    class="tab-btn flex-1 py-3.5 px-4 text-sm sm:text-base font-bold text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition flex items-center justify-center gap-2">
+                    <span>🎯</span> 生字重練模式
+                </button>
+            </div>
+
+            <!-- 分頁內容 1：內置文章 -->
+            <div id="panel-builtin" class="p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <label for="builtin-select" class="text-sm font-bold text-slate-700">選擇適合程度的文章（系統已移除所有標點符號）：</label>
+                    <span class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full font-medium w-fit">
+                        ✓ 全篇附完整倉頡拆碼資料庫
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="builtin-cards">
+                    <!-- 由 JavaScript 動態生成文章卡片 -->
+                </div>
+            </div>
+
+            <!-- 分頁內容 2：自定義文章 -->
+            <div id="panel-custom" class="p-4 sm:p-5 space-y-4 hidden">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label for="custom-textarea" class="text-sm font-bold text-slate-700">
+                            請輸入或貼上想讓兒子練習的繁體中文文章：
+                        </label>
+                        <span class="text-xs text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full font-medium">
+                            自動過濾標點符號、空格與英文數字
+                        </span>
+                    </div>
+                    <textarea id="custom-textarea" rows="3"
+                        placeholder="例如：今天天氣真好，我們一起去公園散步吧！（系統會自動把逗號、句號和驚嘆號去掉，只保留純繁體中文字）"
+                        class="w-full rounded-xl border border-slate-300 p-3.5 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"></textarea>
+                </div>
+
+                <!-- 過濾後預覽與確認按鈕 -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="text-sm text-slate-600">
+                        過濾標點後有效練習字數：
+                        <span id="custom-clean-count" class="font-bold text-indigo-600 text-base">0</span> 字
+                        <p id="custom-clean-preview" class="text-xs text-slate-400 truncate max-w-md mt-0.5">尚未輸入文字</p>
+                    </div>
+                    <button id="btn-apply-custom" type="button"
+                        class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition shrink-0">
+                        載入自定義文章並開始
+                    </button>
+                </div>
+            </div>
+
+            <!-- 分頁內容 3：錯字專項重練 -->
+            <div id="panel-missed" class="p-4 sm:p-5 hidden">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+                    <div>
+                        <h3 class="font-bold text-amber-900 text-base">針對「不會打的字」進行集中特訓</h3>
+                        <p class="text-sm text-amber-800/80 mt-1">
+                            目前收集箱內共有 <strong id="tab-missed-count" class="text-amber-700 underline">0</strong> 個生字。系統會把這些字組成無標點練習列，讓兒子反覆熟練！
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                        <button id="btn-start-missed-order" type="button"
+                            class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition">
+                            依序練習生字
+                        </button>
+                        <button id="btn-start-missed-shuffle" type="button"
+                            class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-sm transition">
+                            🔀 隨機打亂重練
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 2：互動打字練習主舞台 -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-md p-4 sm:p-6 space-y-5 relative">
+            <!-- 頂部狀態列：文章名稱、進度條、家長提示開關 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">目前練習</span>
+                    <h2 id="current-article-title" class="font-bold text-slate-800 text-base sm:text-lg">基礎熱身：自然與四季</h2>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <!-- 家長即時提示開關（預設關閉，方便家長在旁指導時開啟） -->
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 transition">
+                        <input type="checkbox" id="toggle-parent-hint" class="w-4 h-4 accent-indigo-600 rounded">
+                        <span class="text-xs sm:text-sm font-medium text-slate-700">顯示當前字倉頡碼</span>
+                    </label>
+
+                    <!-- 進度文字 -->
+                    <div class="text-sm font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">
+                        進度：<span id="progress-text" class="text-indigo-600">1 / 48</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 進度條 -->
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- 無標點文章文字流展示區 -->
+            <div class="bg-slate-50/80 rounded-2xl p-4 sm:p-5 border border-slate-200/70 max-h-44 overflow-y-auto leading-relaxed">
+                <div id="passage-display" class="flex flex-wrap gap-1.5 sm:gap-2 text-xl sm:text-2xl font-medium tracking-wider select-none">
+                    <!-- 每個字元由 JS 動態渲染 -->
+                </div>
+            </div>
+
+            <!-- 核心焦點區：當前目標字 + 輸入框 + 「不會打」按鈕 -->
+            <div id="practice-stage" class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center pt-1">
+                <!-- 左側：目標大字卡片 -->
+                <div class="md:col-span-4 flex flex-col items-center justify-center">
+                    <div id="target-char-card"
+                        class="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-gradient-to-b from-indigo-50 to-white border-2 border-indigo-400 shadow-lg shadow-indigo-100 flex flex-col items-center justify-center relative transition-transform">
+                        <span class="text-[11px] font-bold text-indigo-400 uppercase tracking-widest absolute top-2.5">請輸入此字</span>
+                        <span id="target-char" class="text-6xl sm:text-7xl font-black text-slate-800 mt-2">日</span>
+                    </div>
+
+                    <!-- 家長輔助拆碼提示區（僅當勾選「顯示當前字倉頡碼」時顯示） -->
+                    <div id="parent-hint-box" class="mt-2.5 hidden text-center animate-pop">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">
+                            <span>拆碼提示：</span>
+                            <span id="parent-hint-radicals" class="text-sm font-black">日</span>
+                            <span id="parent-hint-keys" class="font-mono text-indigo-600">(A)</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 右側：輸入操作區 -->
+                <div class="md:col-span-8 flex flex-col gap-3.5">
+                    <div>
+                        <label for="cangjie-input" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            請切換至系統「倉頡輸入法」，打出左方框內的繁體字：
+                        </label>
+                        <div class="relative flex items-center">
+                            <input id="cangjie-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                                placeholder="點此開始打字..."
+                                class="w-full text-2xl sm:text-3xl font-bold px-4 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none transition bg-white text-slate-800">
+                            <span class="absolute right-3.5 text-xs text-slate-400 hidden sm:inline pointer-events-none">
+                                按 Esc 鍵可快速跳過並記錄
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 即時回饋提示訊息 -->
+                    <div id="feedback-banner" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-medium flex items-center gap-2 transition">
+                        <span>💡</span>
+                        <span id="feedback-text">準備好了！請輸入「日」字的倉頡碼並選出正確中文字。</span>
+                    </div>
+
+                    <!-- 操作按鈕列：不會打（自動收集） + 重新開始 -->
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <button id="btn-skip-record" type="button"
+                            class="flex-1 sm:flex-initial px-5 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-amber-200 transition flex items-center justify-center gap-2">
+                            <span>🙋‍♂️ 不會打（自動收集並跳過）</span>
+                        </button>
+
+                        <button id="btn-prev-char" type="button"
+                            class="px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                            ⬅️ 上一字
+                        </button>
+
+                        <button id="btn-restart-article" type="button"
+                            class="px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                            🔄 重新本篇
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 單篇完成慶祝畫面（完成整篇文章時顯示） -->
+            <div id="completion-banner" class="hidden bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl p-6 text-center space-y-4 animate-pop">
+                <div class="text-4xl">🎉🏆🎉</div>
+                <h3 class="text-xl sm:text-2xl font-black text-emerald-900">太棒了！整篇文章都練習完成了！</h3>
+                <p id="completion-summary" class="text-sm sm:text-base text-emerald-800">
+                    本篇共 48 字，其中有 0 個字收錄到「不會打的字收集箱」。
+                </p>
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button id="btn-complete-restart" type="button"
+                        class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+                        再練習一次本篇
+                    </button>
+                    <button id="btn-complete-practice-missed" type="button"
+                        class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition">
+                        立即練習收集到的生字
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 3：互動倉頡字根鍵盤對照表（可摺疊，按鍵即時亮燈） -->
+        <section id="keyboard-section" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800">⌨️ 倉頡字根鍵盤對照表</h3>
+                    <span class="text-xs text-slate-500 hidden sm:inline">（敲擊鍵盤時對應字根會自動亮起，幫助記憶位置）</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></i>哲理類 (日月金木水火土)</span>
+                    <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></i>筆畫類 (竹戈十大中一弓)</span>
+                    <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></i>人身類 (人心手口)</span>
+                    <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></i>字形類 (尸廿山女田卜)</span>
+                </div>
+            </div>
+
+            <!-- 鍵盤按鍵網格 -->
+            <div class="overflow-x-auto pb-1">
+                <div id="cangjie-keyboard" class="min-w-[600px] space-y-1.5 select-none">
+                    <!-- 由 JS 生成三排標準 QWERTY 倉頡字根鍵盤 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 4：不會打的字自動收集區（家長統一教學專區） -->
+        <section id="missed-collection-section" class="bg-white rounded-2xl border-2 border-amber-200 shadow-md p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-amber-100">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl">📒</span>
+                        <h2 class="text-lg sm:text-xl font-black text-slate-800">不會打的字自動收集箱（家長統一教學區）</h2>
+                        <span id="collection-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">0 字</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                        兒子練習時按下「不會打」的字都會自動集中於此並永久保存，方便您統一講解拆碼規則或一鍵匯出練習。
+                    </p>
+                </div>
+
+                <!-- 家長管理工具按鈕列 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- 顯示/隱藏拆碼開關 -->
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-amber-50 px-3 py-2 rounded-xl border border-amber-200 text-xs sm:text-sm font-bold text-amber-900">
+                        <input type="checkbox" id="toggle-collection-codes" checked class="w-4 h-4 accent-amber-600 rounded">
+                        <span>顯示倉頡拆碼</span>
+                    </label>
+
+                    <button id="btn-copy-missed" type="button"
+                        class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+                        <span>📋 一鍵複製生字</span>
+                    </button>
+
+                    <button id="btn-copy-missed-with-codes" type="button"
+                        class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                        <span>📑 複製含拆碼清單</span>
+                    </button>
+
+                    <button id="btn-clear-missed-trigger" type="button"
+                        class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-xs sm:text-sm transition">
+                        🗑️ 清空全部
+                    </button>
+                </div>
+            </div>
+
+            <!-- 行內清空確認列（取代 confirm() 彈窗） -->
+            <div id="clear-confirm-bar" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 animate-pop">
+                <span class="text-sm font-bold text-rose-800">⚠️ 確定要清空所有已收集的「不會打的字」嗎？清空後無法復原。</span>
+                <div class="flex items-center gap-2">
+                    <button id="btn-confirm-clear-yes" type="button"
+                        class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm transition">
+                        確定清空
+                    </button>
+                    <button id="btn-confirm-clear-no" type="button"
+                        class="px-4 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm transition">
+                        取消
+                    </button>
+                </div>
+            </div>
+
+            <!-- 生字卡片展示網格 -->
+            <div id="missed-words-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                <!-- 由 JS 動態渲染生字卡片 -->
+            </div>
+
+            <!-- 空狀態提示 -->
+            <div id="missed-empty-state" class="py-10 text-center space-y-2 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+                <div class="text-3xl">🌟</div>
+                <p class="text-sm sm:text-base font-bold text-slate-600">目前還沒有不會打的字喔！</p>
+                <p class="text-xs text-slate-400">當兒子遇到不確定怎麼拆碼的字時，點擊上方的「不會打（自動收集並跳過）」，生字就會自動出現在這裡。</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-400">
+        倉頡輸入法互動學習與生字收集系統 · 專為繁體中文親子教學設計（資料自動儲存於本機瀏覽器）
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. 核心資料：內置無標點文章庫與倉頡拆碼字典
+         * ============================================================================
+         */
+
+        // 英文字母對應倉頡字根對照表（含分類色彩以便兒童記憶）
+        const KEY_MAP = {
+            Q: { radical: '手', group: 'body' },
+            W: { radical: '田', group: 'shape' },
+            E: { radical: '水', group: 'philo' },
+            R: { radical: '口', group: 'body' },
+            T: { radical: '廿', group: 'shape' },
+            Y: { radical: '卜', group: 'shape' },
+            U: { radical: '山', group: 'shape' },
+            I: { radical: '戈', group: 'stroke' },
+            O: { radical: '人', group: 'body' },
+            P: { radical: '心', group: 'body' },
+            A: { radical: '日', group: 'philo' },
+            S: { radical: '尸', group: 'shape' },
+            D: { radical: '木', group: 'philo' },
+            F: { radical: '火', group: 'philo' },
+            G: { radical: '土', group: 'philo' },
+            H: { radical: '竹', group: 'stroke' },
+            J: { radical: '十', group: 'stroke' },
+            K: { radical: '大', group: 'stroke' },
+            L: { radical: '中', group: 'stroke' },
+            Z: { radical: '重', group: 'special' },
+            X: { radical: '難', group: 'special' },
+            C: { radical: '金', group: 'philo' },
+            V: { radical: '女', group: 'shape' },
+            B: { radical: '月', group: 'philo' },
+            N: { radical: '弓', group: 'stroke' },
+            M: { radical: '一', group: 'stroke' }
+        };
+
+        const KEYBOARD_ROWS = [
+            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+            ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+        ];
+
+        // 精準倉頡拆碼對照表（涵蓋所有內置文章用字與常見繁體字，方便家長教學）
+        const CANGJIE_DICT = {
+            '一': 'M', '二': 'MM', '三': 'MMM', '人': 'O', '大': 'K', '小': 'NC',
+            '山': 'U', '水': 'E', '火': 'F', '木': 'D', '日': 'A', '月': 'B',
+            '金': 'C', '土': 'G', '天': 'MK', '地': 'GPD', '多': 'NINI', '少': 'FH',
+            '上': 'YM', '下': 'MY', '左': 'KM', '右': 'KR', '前': 'TBLN', '後': 'HOVIE',
+            '東': 'DW', '西': 'MCW', '南': 'JBTJ', '北': 'LMP', '春': 'QKA', '夏': 'MUHE',
+            '秋': 'HDF', '冬': 'HEY', '風': 'HNHLI', '雨': 'MLBY', '花': 'TOPP', '草': 'TAJ',
+            '樹': 'DGTI', '鳥': 'HAYF', '魚': 'NWF', '貓': 'BHTW', '狗': 'KHPR', '牛': 'HQ',
+            '羊': 'TQ', '川': 'LLL', '河': 'EMNR', '流': 'EYIU', '白': 'HA', '雲': 'MBMMI',
+            '藍': 'TSIT', '床': 'ID', '明': 'AB', '光': 'FU', '疑': 'PKNO', '是': 'AMYO',
+            '霜': 'MBDBU', '舉': 'HCQ', '頭': 'MTMBC', '望': 'YBHG', '低': 'OHPM', '思': 'WP',
+            '故': 'JROK', '鄉': 'VFHL', '眠': 'BURVP', '不': 'MF', '覺': 'HBBUU', '曉': 'AJPU',
+            '處': 'YPHEU', '聞': 'ANSJ', '啼': 'RYBB', '夜': 'YONK', '來': 'DOO', '聲': 'GEHSJ',
+            '落': 'TEHR', '知': 'OKR', '從': 'HOOO', '有': 'KB', '隻': 'OGE', '兔': 'NAUI',
+            '子': 'ND', '跑': 'RMRPU', '得': 'HOAMI', '非': 'LMY', '常': 'FBRB', '快': 'PDK',
+            '牠': 'HQPD', '笑': 'HHK', '烏': 'HRYF', '龜': 'NXU', '走': 'GYO', '路': 'RMHER',
+            '太': 'KI', '慢': 'PAWE', '決': 'EVMO', '定': 'JMYO', '比': 'PP', '賽': 'JTC',
+            '開': 'ANMT', '始': 'IVR', '了': 'NN', '就': 'YFKU', '很': 'HOAV', '遠': 'YGRV',
+            '心': 'P', '想': 'DBP', '這': 'YYMR', '麼': 'IDVI', '我': 'HQI', '先': 'HGHU',
+            '在': 'KLG', '睡': 'BUHJM', '吧': 'RAU', '結': 'VFGR', '果': 'WD', '過': 'YBBR',
+            '步': 'YLMH', '努': 'VKS', '力': 'KS', '向': 'HBR', '爬': 'HHAU', '最': 'ASJE',
+            '竟': 'YTHU', '然': 'BKF', '贏': 'YRBUC', '個': 'OWR', '事': 'JLLN', '告': 'HGR',
+            '訴': 'YRHMY', '們': 'OAN', '做': 'OJRK', '情': 'PQB', '能': 'IBPP', '驕': 'SFHKB',
+            '傲': 'OGSK', '只': 'RC', '要': 'MWV', '堅': 'SLG', '持': 'QGI', '到': 'MGLN',
+            '底': 'IHPM', '成': 'IHS', '功': 'MKS', '每': 'OWY', '早': 'AJ', '都': 'JANL',
+            '會': 'OMWA', '背': 'LPB', '著': 'TJKA', '書': 'LGA', '包': 'PRU', '高': 'YRBR',
+            '興': 'HXBC', '去': 'GI', '學': 'HBND', '校': 'DYCK', '裡': 'LWG', '老': 'JKP',
+            '師': 'HRMLB', '用': 'BQ', '教': 'JKOK', '讀': 'YRGWC', '寫': 'JHWF', '字': 'JND',
+            '和': 'HDR', '畫': 'LGWM', '同': 'BMR', '互': 'MVNM', '相': 'DBU', '幫': 'GIQB',
+            '助': 'BMKS', '起': 'GYSU', '玩': 'MGMMU', '遊': 'YYSD', '戲': 'YTI', '放': 'YSOK',
+            '回': 'WR', '家': 'JMSO', '完': 'JMMU', '課': 'YRWD', '再': 'MGB', '練': 'VFDWF',
+            '習': 'SMA', '打': 'QMN', '倉': 'OIAR', '頡': 'GRMBC', '輸': 'JJOMN', '入': 'OH',
+            '法': 'EGI', '雖': 'RIJOG', '剛': 'BTLLN', '點': 'WFYR', '難': 'TOOG', '但': 'OAM',
+            '速': 'YDL', '度': 'ITE', '越': 'GOIV', '爸': 'CKBA', '媽': 'VSQF', '誇': 'YRKMS',
+            '獎': 'VIIK', '真': 'JBMC', '棒': 'DQKJ', '晴': 'AQMB', '朗': 'IIB', '的': 'HAPI',
+            '晚': 'ANAU', '抬': 'QIR', '仰': 'OHVL', '空': 'JCM', '可': 'MNR', '以': 'VIO',
+            '看': 'HQBU', '無': 'OTF', '數': 'LVOK', '閃': 'ANO', '亮': 'YRBHU', '星': 'AHQM',
+            '陽': 'NLAMH', '顆': 'WDMBC', '巨': 'SS', '恆': 'PMAM', '它': 'JP', '帶': 'KPBLB',
+            '給': 'VFOMR', '球': 'MGIJE', '溫': 'EWOT', '暖': 'ABME', '圍': 'WDQ', '繞': 'VFGGU',
+            '轉': 'JJJII', '動': 'HGKS', '改': 'SUOK', '變': 'VFE', '形': 'MTHHH', '狀': 'VMK',
+            '科': 'HDYJ', '發': 'NOE', '船': 'HYCR', '鏡': 'CYTU', '類': 'FKMBC', '探': 'QBCD',
+            '索': 'JBVIF', '神': 'IFLWL', '秘': 'HDPH', '宇': 'JMD', '宙': 'JLW', '世': 'PT',
+            '界': 'WOLL', '希': 'KLB', '將': 'VII', '也': 'PD', '為': 'IKNF', '名': 'NIR',
+            '勇': 'NBS', '敢': 'MJOK', '任': 'OHG', '何': 'OMNR', '新': 'YDHML', '技': 'QJE',
+            '需': 'MBMBJ', '耐': 'MBDI', '毅': 'YOHNE', '像': 'ONAO', '樣': 'DTGE', '記': 'YRSU',
+            '根': 'DAV', '拆': 'QHMY', '碼': 'MRSQF', '規': 'QOBUU', '則': 'BCLLN', '時': 'AGDI',
+            '困': 'WD', '甚': 'TMMV', '至': 'MIG', '棄': 'YITD', '把': 'QAU', '錄': 'CVNE',
+            '反': 'HE', '覆': 'FMHOE', '請': 'YRQMB', '父': 'CK', '母': 'WYI', '掌': 'FBRQ',
+            '握': 'QSMG', '其': 'TMC', '中': 'L', '奧': 'HBK', '你': 'ONF', '手': 'Q'
+        };
+
+        // 內置無標點練習文章（完全不含任何標點符號）
+        const BUILTIN_ARTICLES = [
+            {
+                id: 'nature_basics',
+                title: '基礎熱身：自然與四季',
+                level: '初級字根',
+                desc: '包含基本單字與自然萬物，適合熟悉基本字根位置',
+                text: '日月水火木金土天地人大小多少上下左右前後東西南北春夏秋冬風雨花草樹木鳥魚貓狗牛羊山川河流白雲藍天'
+            },
+            {
+                id: 'classic_poems',
+                title: '古詩欣賞：靜夜思與春曉',
+                level: '初級詩詞',
+                desc: '朗朗上口的經典唐詩，無標點純漢字練習',
+                text: '床前明月光疑是地上霜舉頭望明月低頭思故鄉春眠不覺曉處處聞啼鳥夜來風雨聲花落知多少'
+            },
+            {
+                id: 'tortoise_hare',
+                title: '成語故事：龜兔賽跑',
+                level: '中級故事',
+                desc: '透過有趣的寓言故事練習常用詞彙組合',
+                text: '從前有一隻兔子跑得非常快牠常常笑烏龜走路太慢有一天牠們決定比賽賽跑開始了兔子一下子就跑得很遠牠心想烏龜走得這麼慢我先在樹下睡一覺吧結果兔子睡過了頭烏龜一步一步努力向前爬最後烏龜竟然贏得了比賽這個故事告訴我們做事情不能驕傲只要堅持到底就一定能成功'
+            },
+            {
+                id: 'school_life',
+                title: '生活日常：快樂的學習時光',
+                level: '中級生活',
+                desc: '貼近校園與家庭日常生活的實用繁體字',
+                text: '每天早上我都會背著書包高高興興去上學在學校裡老師用心教我們讀書寫字和畫畫同學們互相幫助一起玩遊戲放學回家後我會先完成功課再練習打倉頡輸入法雖然剛開始有點難但是只要每天多練習打字速度就會越來越快爸爸媽媽都誇獎我真棒'
+            },
+            {
+                id: 'space_science',
+                title: '自然科學：奇妙的宇宙星空',
+                level: '高級科普',
+                desc: '探索太陽地球與太空船，挑戰進階複合字型',
+                text: '晴朗的夜晚抬頭仰望天空我們可以看到無數閃亮的星星太陽是一顆巨大的恆星它帶給地球溫暖和光明月亮圍繞著地球轉動每天晚上都會改變形狀科學家發明了太空船和望遠鏡幫助人類探索神秘的宇宙世界希望將來我也能成為一名勇敢的太空人'
+            },
+            {
+                id: 'learning_secret',
+                title: '勵志短文：勤奮學習的秘訣',
+                level: '高級進階',
+                desc: '鍛鍊結構較複雜的繁體中文拆碼技巧',
+                text: '學習任何新技能都需要耐心和毅力就像學習倉頡輸入法一樣剛開始記字根和拆碼規則時可能會覺得有點困難甚至想放棄但是只要我們把不會打的字記錄下來每天反覆練習請教老師和父母很快就能掌握其中的奧秘堅持下去你一定會成為打字高手'
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. 工具函式：過濾標點符號、拆碼解析、音效與剪貼簿
+         * ============================================================================
+         */
+
+        // 嚴格過濾非漢字字元（確保文章絕對沒有任何標點符號、空白、英數字）
+        function stripPunctuationAndNonChinese(rawText) {
+            if (!rawText) return '';
+            // 僅保留 CJK 統一表意文字（繁體/通用漢字區塊）
+            return rawText.replace(/[^\u4e00-\u9fff\u3400-\u4dbf]/g, '');
+        }
+
+        // 取得單字的倉頡拆碼資訊（包含英文字母與中文字根）
+        function getCangjieInfo(char) {
+            const code = CANGJIE_DICT[char];
+            if (!code) {
+                return null;
+            }
+            const radicals = code
+                .split('')
+                .map(letter => (KEY_MAP[letter] ? KEY_MAP[letter].radical : letter))
+                .join('');
+            return {
+                code,
+                radicals
+            };
+        }
+
+        // 音效控制器（使用 Tone.js 合成輕柔提示音，無外部音檔依賴）
+        const SoundFX = {
+            enabled: true,
+            synth: null,
+            init() {
+                if (!this.synth && window.Tone) {
+                    this.synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.3 }
+                    }).toDestination();
+                    this.synth.volume.value = -10;
+                }
+            },
+            async playCorrect() {
+                if (!this.enabled) return;
+                try {
+                    if (window.Tone && Tone.context.state !== 'running') await Tone.start();
+                    this.init();
+                    if (this.synth) this.synth.triggerAttackRelease(['C5', 'E5'], '16n');
+                } catch (e) { /* 忽略瀏覽器自動播放限制 */ }
+            },
+            async playSkip() {
+                if (!this.enabled) return;
+                try {
+                    if (window.Tone && Tone.context.state !== 'running') await Tone.start();
+                    this.init();
+                    if (this.synth) this.synth.triggerAttackRelease(['A4', 'D4'], '16n');
+                } catch (e) {}
+            },
+            async playError() {
+                if (!this.enabled) return;
+                try {
+                    if (window.Tone && Tone.context.state !== 'running') await Tone.start();
+                    this.init();
+                    if (this.synth) this.synth.triggerAttackRelease(['E3'], '16n');
+                } catch (e) {}
+            },
+            async playComplete() {
+                if (!this.enabled) return;
+                try {
+                    if (window.Tone && Tone.context.state !== 'running') await Tone.start();
+                    this.init();
+                    if (this.synth) {
+                        const now = Tone.now();
+                        this.synth.triggerAttackRelease('C5', '16n', now);
+                        this.synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                        this.synth.triggerAttackRelease('G5', '16n', now + 0.2);
+                        this.synth.triggerAttackRelease('C6', '8n', now + 0.3);
+                    }
+                } catch (e) {}
+            }
+        };
+
+        // 複製文字到剪貼簿（遵循環境規範使用 document.execCommand('copy')）
+        function copyTextToClipboard(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            textArea.style.top = '0';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            let success = false;
+            try {
+                success = document.execCommand('copy');
+            } catch (err) {
+                success = false;
+            }
+            document.body.removeChild(textArea);
+            return success;
+        }
+
+        // 顯示非阻塞 Toast 通知
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-800 text-white border-slate-700',
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                warning: 'bg-amber-500 text-white border-amber-400'
+            };
+            toast.className = `px-4 py-3 rounded-xl shadow-lg border text-sm font-bold animate-pop pointer-events-auto flex items-center gap-2 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 2600);
+        }
+
+        /**
+         * ============================================================================
+         * 3. 應用程式狀態管理（含 localStorage 持久化不會打的字）
+         * ============================================================================
+         */
+        const STORAGE_KEY = 'cangjie_parent_kid_missed_v1';
+
+        const state = {
+            activeArticleId: BUILTIN_ARTICLES[0].id,
+            articleTitle: BUILTIN_ARTICLES[0].title,
+            characters: stripPunctuationAndNonChinese(BUILTIN_ARTICLES[0].text).split(''),
+            currentIndex: 0,
+            completedSet: new Set(),
+            skippedInSessionSet: new Set(),
+            missedWords: {}, // 格式: { '龜': { count: 2, updatedAt: 1730000000 } }
+            isComposing: false,
+            showParentHint: false,
+            showCollectionCodes: true,
+            showKeyboard: true
+        };
+
+        // 從 localStorage 載入已保存的生字
+        function loadMissedWordsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        state.missedWords = parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('無法讀取本機生字紀錄:', e);
+            }
+        }
+
+        // 儲存生字至 localStorage
+        function saveMissedWordsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.missedWords));
+            } catch (e) {
+                console.warn('無法儲存本機生字紀錄:', e);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 4. UI 渲染與互動更新邏輯
+         * ============================================================================
+         */
+
+        // 渲染內置文章卡片
+        function renderBuiltinArticleCards() {
+            const container = document.getElementById('builtin-cards');
+            container.innerHTML = '';
+
+            BUILTIN_ARTICLES.forEach(article => {
+                const cleanLen = stripPunctuationAndNonChinese(article.text).length;
+                const isSelected = state.activeArticleId === article.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `text-left p-3.5 rounded-xl border-2 transition flex flex-col justify-between gap-1.5 ${
+                    isSelected
+                        ? 'border-indigo-600 bg-indigo-50/70 shadow-sm'
+                        : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-md ${
+                            isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+                        }">${article.level}</span>
+                        <span class="text-xs text-slate-400 font-medium">${cleanLen} 字</span>
+                    </div>
+                    <div class="font-bold text-slate-800 text-sm sm:text-base mt-0.5">${article.title}</div>
+                    <p class="text-xs text-slate-500 line-clamp-1">${article.desc}</p>
+                `;
+                btn.addEventListener('click', () => {
+                    loadArticle(article.id, article.title, article.text);
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        // 載入指定文章進行練習
+        function loadArticle(id, title, rawText) {
+            const cleaned = stripPunctuationAndNonChinese(rawText);
+            if (!cleaned || cleaned.length === 0) {
+                showToast('請輸入至少一個繁體中文字再開始練習喔！', 'warning');
+                return;
+            }
+
+            state.activeArticleId = id;
+            state.articleTitle = title;
+            state.characters = cleaned.split('');
+            state.currentIndex = 0;
+            state.completedSet.clear();
+            state.skippedInSessionSet.clear();
+
+            document.getElementById('completion-banner').classList.add('hidden');
+            document.getElementById('practice-stage').classList.remove('hidden');
+
+            renderBuiltinArticleCards();
+            updatePracticeUI();
+
+            const inputEl = document.getElementById('cangjie-input');
+            inputEl.value = '';
+            inputEl.focus();
+
+            setFeedback(`已載入「${title}」（共 ${state.characters.length} 字，無標點），請開始打字！`, 'info');
+        }
+
+        // 更新主練習舞台畫面
+        function updatePracticeUI() {
+            const total = state.characters.length;
+            const currentIdx = state.currentIndex;
+
+            document.getElementById('current-article-title').textContent = state.articleTitle;
+
+            // 更新文章文字流
+            const passageEl = document.getElementById('passage-display');
+            passageEl.innerHTML = '';
+
+            state.characters.forEach((char, idx) => {
+                const span = document.createElement('span');
+                span.textContent = char;
+                span.id = `char-token-${idx}`;
+
+                if (idx === currentIdx) {
+                    // 當前目標字高亮
+                    span.className = 'px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-black shadow-sm scale-110 transition-all';
+                } else if (state.completedSet.has(idx)) {
+                    // 已正確輸入
+                    span.className = 'px-1 py-0.5 rounded text-emerald-600 bg-emerald-50/80 font-bold';
+                } else if (state.skippedInSessionSet.has(idx)) {
+                    // 本輪不會打而跳過的字（標示琥珀色提醒）
+                    span.className = 'px-1 py-0.5 rounded text-amber-600 bg-amber-100/80 font-bold underline decoration-amber-400';
+                } else {
+                    // 尚未練習
+                    span.className = 'px-1 py-0.5 text-slate-700';
+                }
+                passageEl.appendChild(span);
+            });
+
+            // 自動將當前字捲動至可視範圍
+            const activeToken = document.getElementById(`char-token-${currentIdx}`);
+            if (activeToken) {
+                activeToken.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            // 更新進度文字與進度條
+            const displayStep = Math.min(currentIdx + 1, total);
+            document.getElementById('progress-text').textContent = `${displayStep} / ${total}`;
+            const percent = total > 0 ? Math.round((currentIdx / total) * 100) : 0;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            // 更新目標大字卡片與家長提示
+            if (currentIdx < total) {
+                const targetChar = state.characters[currentIdx];
+                document.getElementById('target-char').textContent = targetChar;
+                updateParentHintDisplay(targetChar);
+            }
+        }
+
+        // 更新家長當前字拆碼提示
+        function updateParentHintDisplay(char) {
+            const hintBox = document.getElementById('parent-hint-box');
+            if (!state.showParentHint) {
+                hintBox.classList.add('hidden');
+                return;
+            }
+            hintBox.classList.remove('hidden');
+            const info = getCangjieInfo(char);
+            if (info) {
+                document.getElementById('parent-hint-radicals').textContent = info.radicals;
+                document.getElementById('parent-hint-keys').textContent = `(${info.code})`;
+            } else {
+                document.getElementById('parent-hint-radicals').textContent = '自定義字詞';
+                document.getElementById('parent-hint-keys').textContent = '(可依字首字尾拆碼)';
+            }
+        }
+
+        // 設定回饋訊息欄
+        function setFeedback(message, status = 'info') {
+            const banner = document.getElementById('feedback-banner');
+            const textEl = document.getElementById('feedback-text');
+            const iconEl = banner.firstElementChild;
+
+            const styles = {
+                info: { cls: 'bg-slate-100 text-slate-600', icon: '💡' },
+                success: { cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200', icon: '✅' },
+                warning: { cls: 'bg-amber-50 text-amber-800 border border-amber-200', icon: '📝' },
+                error: { cls: 'bg-rose-50 text-rose-700 border border-rose-200', icon: '❌' }
+            };
+
+            const cfg = styles[status] || styles.info;
+            banner.className = `min-h-[38px] px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition ${cfg.cls}`;
+            iconEl.textContent = cfg.icon;
+            textEl.textContent = message;
+        }
+
+        // 處理整篇文章完成
+        function handleArticleCompleted() {
+            SoundFX.playComplete();
+            document.getElementById('progress-bar').style.width = '100%';
+            document.getElementById('practice-stage').classList.add('hidden');
+
+            const banner = document.getElementById('completion-banner');
+            banner.classList.remove('hidden');
+
+            const total = state.characters.length;
+            const skippedCount = state.skippedInSessionSet.size;
+            const summary = document.getElementById('completion-summary');
+            summary.innerHTML = `本篇共 <strong>${total}</strong> 字，正確完成 <strong>${state.completedSet.size}</strong> 字，其中有 <strong>${skippedCount}</strong> 個不會打的字已自動收錄至下方生字收集箱。`;
+        }
+
+        // 記錄「不會打的字」並自動跳至下一字
+        function skipAndRecordCurrentChar() {
+            if (state.currentIndex >= state.characters.length) return;
+
+            const targetChar = state.characters[state.currentIndex];
+            // 寫入或累加不會打的字收集箱
+            if (!state.missedWords[targetChar]) {
+                state.missedWords[targetChar] = { count: 1, updatedAt: Date.now() };
+            } else {
+                state.missedWords[targetChar].count += 1;
+                state.missedWords[targetChar].updatedAt = Date.now();
+            }
+            saveMissedWordsToStorage();
+            renderMissedWordsCollection();
+
+            state.skippedInSessionSet.add(state.currentIndex);
+            SoundFX.playSkip();
+            showToast(`已將「${targetChar}」自動收錄至生字收集箱！`, 'warning');
+
+            // 推進至下一字
+            state.currentIndex += 1;
+            const inputEl = document.getElementById('cangjie-input');
+            inputEl.value = '';
+            inputEl.focus();
+
+            if (state.currentIndex >= state.characters.length) {
+                updatePracticeUI();
+                handleArticleCompleted();
+            } else {
+                const nextChar = state.characters[state.currentIndex];
+                setFeedback(`已收錄「${targetChar}」，請繼續練習下一個字「${nextChar}」。`, 'warning');
+                updatePracticeUI();
+            }
+        }
+
+        // 渲染「不會打的字自動收集區」
+        function renderMissedWordsCollection() {
+            const grid = document.getElementById('missed-words-grid');
+            const emptyState = document.getElementById('missed-empty-state');
+            const entries = Object.entries(state.missedWords).sort((a, b) => b[1].updatedAt - a[1].updatedAt);
+            const totalCount = entries.length;
+
+            // 更新各處數量徽章
+            document.getElementById('header-missed-count').textContent = totalCount;
+            document.getElementById('collection-badge').textContent = `${totalCount} 字`;
+            document.getElementById('tab-missed-count').textContent = totalCount;
+
+            grid.innerHTML = '';
+
+            if (totalCount === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            entries.forEach(([char, meta]) => {
+                const info = getCangjieInfo(char);
+                const card = document.createElement('div');
+                card.className = 'bg-amber-50/50 hover:bg-amber-50 border border-amber-200/90 rounded-2xl p-3 flex flex-col items-center justify-between gap-2 relative transition group';
+
+                const codeHtml = state.showCollectionCodes
+                    ? (info
+                        ? `<div class="text-center">
+                               <div class="text-sm font-black text-indigo-700 tracking-wider">${info.radicals}</div>
+                               <div class="text-[11px] font-mono text-slate-400">${info.code}</div>
+                           </div>`
+                        : `<div class="text-[11px] text-slate-400 py-1">自定義生字</div>`)
+                    : '';
+
+                card.innerHTML = `
+                    <div class="w-full flex items-center justify-between text-[11px]">
+                        <span class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 font-bold">不會 ×${meta.count}</span>
+                        <button type="button" data-remove-char="${char}" title="已學會，從收集箱移除"
+                            class="text-slate-400 hover:text-emerald-600 font-bold px-1.5 py-0.5 rounded hover:bg-emerald-50 transition">
+                            ✓ 學會
+                        </button>
+                    </div>
+                    <div class="text-4xl sm:text-5xl font-black text-slate-800 my-1 select-all">${char}</div>
+                    ${codeHtml}
+                `;
+
+                // 綁定單字「已學會」移除事件
+                const removeBtn = card.querySelector('[data-remove-char]');
+                removeBtn.addEventListener('click', () => {
+                    delete state.missedWords[char];
+                    saveMissedWordsToStorage();
+                    renderMissedWordsCollection();
+                    showToast(`太棒了！「${char}」已標記為學會並移出收集箱。`, 'success');
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        // 渲染互動倉頡鍵盤對照表
+        function renderCangjieKeyboard() {
+            const container = document.getElementById('cangjie-keyboard');
+            container.innerHTML = '';
+
+            const groupStyles = {
+                philo: 'bg-amber-50 border-amber-300 text-amber-900',
+                stroke: 'bg-sky-50 border-sky-300 text-sky-900',
+                body: 'bg-emerald-50 border-emerald-300 text-emerald-900',
+                shape: 'bg-purple-50 border-purple-300 text-purple-900',
+                special: 'bg-slate-100 border-slate-300 text-slate-700'
+            };
+
+            KEYBOARD_ROWS.forEach((rowKeys, rowIdx) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'flex justify-center gap-1.5';
+                if (rowIdx === 1) rowDiv.style.paddingLeft = '1.25rem';
+                if (rowIdx === 2) rowDiv.style.paddingLeft = '2.75rem';
+
+                rowKeys.forEach(letter => {
+                    const info = KEY_MAP[letter];
+                    const keyEl = document.createElement('div');
+                    keyEl.id = `kb-key-${letter}`;
+                    keyEl.className = `w-14 h-14 rounded-xl border-b-2 border flex flex-col items-center justify-center transition-all duration-100 ${groupStyles[info.group]}`;
+                    keyEl.innerHTML = `
+                        <span class="text-[10px] font-mono font-bold opacity-60 leading-none">${letter}</span>
+                        <span class="text-lg font-black leading-tight mt-0.5">${info.radical}</span>
+                    `;
+                    rowDiv.appendChild(keyEl);
+                });
+
+                container.appendChild(rowDiv);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 5. 輸入法事件監聽（精準處理中文組字 composition 事件）
+         * ============================================================================
+         */
+        function evaluateCommittedInput(rawVal) {
+            if (!rawVal || state.currentIndex >= state.characters.length) return;
+
+            const inputEl = document.getElementById('cangjie-input');
+            const targetChar = state.characters[state.currentIndex];
+
+            // 檢查是否包含目標繁體字
+            if (rawVal.includes(targetChar)) {
+                // 答對了！
+                state.completedSet.add(state.currentIndex);
+                SoundFX.playCorrect();
+                inputEl.value = '';
+
+                state.currentIndex += 1;
+                if (state.currentIndex >= state.characters.length) {
+                    updatePracticeUI();
+                    handleArticleCompleted();
+                } else {
+                    const nextChar = state.characters[state.currentIndex];
+                    setFeedback(`太棒了！「${targetChar}」輸入正確！請繼續輸入「${nextChar}」。`, 'success');
+                    updatePracticeUI();
+                }
+                return;
+            }
+
+            // 檢查是否包含其他中文字（代表打錯了別的字）
+            const chineseChars = stripPunctuationAndNonChinese(rawVal);
+            if (chineseChars.length > 0) {
+                SoundFX.playError();
+                const card = document.getElementById('target-char-card');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth; // 觸發重繪以重播動畫
+                card.classList.add('animate-shake');
+
+                setFeedback(`輸入了「${chineseChars}」，與目標字「${targetChar}」不同喔！請再試一次，或按「不會打」收集起來。`, 'error');
+                inputEl.value = '';
+                return;
+            }
+
+            // 若使用者在未組字狀態下直接送出英文字母或空白，給予友善提示
+            if (/^[a-zA-Z\s]+$/.test(rawVal) && rawVal.length >= 2) {
+                setFeedback('偵測到英文字母，請先將電腦/手機切換至「繁體倉頡輸入法」喔！', 'warning');
+                inputEl.value = '';
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 6. 事件綁定與初始化
+         * ============================================================================
+         */
+        function initApp() {
+            loadMissedWordsFromStorage();
+            renderBuiltinArticleCards();
+            renderCangjieKeyboard();
+            renderMissedWordsCollection();
+            updatePracticeUI();
+
+            const inputEl = document.getElementById('cangjie-input');
+
+            // IME 組字開始與結束事件（確保倉頡選字完成後才驗證）
+            inputEl.addEventListener('compositionstart', () => {
+                state.isComposing = true;
+            });
+
+            inputEl.addEventListener('compositionend', (e) => {
+                state.isComposing = false;
+                evaluateCommittedInput(e.target.value);
+            });
+
+            inputEl.addEventListener('input', (e) => {
+                if (!state.isComposing) {
+                    evaluateCommittedInput(e.target.value);
+                }
+            });
+
+            // 鍵盤快速鍵與實體按鍵亮燈視覺回饋
+            document.addEventListener('keydown', (e) => {
+                const upperKey = e.key.toUpperCase();
+                if (KEY_MAP[upperKey]) {
+                    const keyEl = document.getElementById(`kb-key-${upperKey}`);
+                    if (keyEl) {
+                        keyEl.classList.add('scale-95', 'ring-2', 'ring-indigo-500', 'bg-indigo-100');
+                        setTimeout(() => {
+                            keyEl.classList.remove('scale-95', 'ring-2', 'ring-indigo-500', 'bg-indigo-100');
+                        }, 180);
+                    }
+                }
+
+                // 按 Escape 鍵快速觸發「不會打並跳過」
+                if (e.key === 'Escape' && document.activeElement === inputEl) {
+                    e.preventDefault();
+                    skipAndRecordCurrentChar();
+                }
+            });
+
+            // 「不會打（自動收集並跳過）」按鈕
+            document.getElementById('btn-skip-record').addEventListener('click', skipAndRecordCurrentChar);
+
+            // 上一字按鈕
+            document.getElementById('btn-prev-char').addEventListener('click', () => {
+                if (state.currentIndex > 0) {
+                    state.currentIndex -= 1;
+                    updatePracticeUI();
+                    inputEl.value = '';
+                    inputEl.focus();
+                    setFeedback(`已回到上一字「${state.characters[state.currentIndex]}」。`, 'info');
+                }
+            });
+
+            // 重新開始本篇按鈕
+            const restartCurrentArticle = () => {
+                state.currentIndex = 0;
+                state.completedSet.clear();
+                state.skippedInSessionSet.clear();
+                document.getElementById('completion-banner').classList.add('hidden');
+                document.getElementById('practice-stage').classList.remove('hidden');
+                updatePracticeUI();
+                inputEl.value = '';
+                inputEl.focus();
+                setFeedback('已重新開始本篇文章，加油！', 'info');
+            };
+            document.getElementById('btn-restart-article').addEventListener('click', restartCurrentArticle);
+            document.getElementById('btn-complete-restart').addEventListener('click', restartCurrentArticle);
+
+            // 完成後立即重練生字
+            const startMissedPractice = (shuffle = false) => {
+                const chars = Object.keys(state.missedWords);
+                if (chars.length === 0) {
+                    showToast('目前生字收集箱是空的，沒有需要重練的字喔！', 'info');
+                    return;
+                }
+                const list = shuffle ? [...chars].sort(() => Math.random() - 0.5) : chars;
+                loadArticle('missed_drill', shuffle ? '生字特訓（隨機順序）' : '生字特訓（依序練習）', list.join(''));
+            };
+            document.getElementById('btn-complete-practice-missed').addEventListener('click', () => startMissedPractice(false));
+            document.getElementById('btn-start-missed-order').addEventListener('click', () => startMissedPractice(false));
+            document.getElementById('btn-start-missed-shuffle').addEventListener('click', () => startMissedPractice(true));
+
+            // 頂部分頁切換（內置文章 / 家長自定義 / 生字重練）
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetTab = btn.getAttribute('data-tab');
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.classList.remove('text-indigo-600', 'border-indigo-600', 'bg-white');
+                        b.classList.add('text-slate-500', 'border-transparent');
+                    });
+                    btn.classList.add('text-indigo-600', 'border-indigo-600', 'bg-white');
+                    btn.classList.remove('text-slate-500', 'border-transparent');
+
+                    ['builtin', 'custom', 'missed'].forEach(panelName => {
+                        const panel = document.getElementById(`panel-${panelName}`);
+                        if (panelName === targetTab) {
+                            panel.classList.remove('hidden');
+                        } else {
+                            panel.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // 家長自定義文章：即時預覽過濾標點符號後的結果
+            const customTextarea = document.getElementById('custom-textarea');
+            customTextarea.addEventListener('input', () => {
+                const cleaned = stripPunctuationAndNonChinese(customTextarea.value);
+                document.getElementById('custom-clean-count').textContent = cleaned.length;
+                document.getElementById('custom-clean-preview').textContent =
+                    cleaned.length > 0 ? `預覽：${cleaned}` : '尚未輸入有效中文字';
+            });
+
+            document.getElementById('btn-apply-custom').addEventListener('click', () => {
+                const raw = customTextarea.value;
+                const cleaned = stripPunctuationAndNonChinese(raw);
+                if (!cleaned) {
+                    showToast('請先輸入繁體中文內容（系統會自動去除標點符號）', 'warning');
+                    return;
+                }
+                loadArticle('custom_text', '家長自定義練習文章', cleaned);
+                showToast(`已自動過濾標點符號，載入共 ${cleaned.length} 個繁體字！`, 'success');
+            });
+
+            // 家長即時拆碼提示開關
+            document.getElementById('toggle-parent-hint').addEventListener('change', (e) => {
+                state.showParentHint = e.target.checked;
+                if (state.currentIndex < state.characters.length) {
+                    updateParentHintDisplay(state.characters[state.currentIndex]);
+                }
+            });
+
+            // 收集箱拆碼顯示開關
+            document.getElementById('toggle-collection-codes').addEventListener('change', (e) => {
+                state.showCollectionCodes = e.target.checked;
+                renderMissedWordsCollection();
+            });
+
+            // 鍵盤顯示切換
+            document.getElementById('btn-keyboard-toggle').addEventListener('click', () => {
+                state.showKeyboard = !state.showKeyboard;
+                const kbSection = document.getElementById('keyboard-section');
+                kbSection.classList.toggle('hidden', !state.showKeyboard);
+            });
+
+            // 音效開關
+            document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+                SoundFX.enabled = !SoundFX.enabled;
+                document.getElementById('sound-icon').textContent = SoundFX.enabled ? '🔊' : '🔇';
+                document.getElementById('sound-label').textContent = SoundFX.enabled ? '音效開' : '音效關';
+            });
+
+            // 頂部生字收集箱快捷跳轉
+            document.getElementById('btn-jump-missed').addEventListener('click', () => {
+                document.getElementById('missed-collection-section').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // 一鍵複製所有生字
+            document.getElementById('btn-copy-missed').addEventListener('click', () => {
+                const chars = Object.keys(state.missedWords);
+                if (chars.length === 0) {
+                    showToast('目前還沒有收集到不會打的字喔！', 'warning');
+                    return;
+                }
+                const text = chars.join(' ');
+                if (copyTextToClipboard(text)) {
+                    showToast(`已複製 ${chars.length} 個不會打的字：${text}`, 'success');
+                } else {
+                    showToast('複製失敗，請手動選取文字複製', 'warning');
+                }
+            });
+
+            // 一鍵複製含倉頡拆碼的教學清單
+            document.getElementById('btn-copy-missed-with-codes').addEventListener('click', () => {
+                const entries = Object.entries(state.missedWords);
+                if (entries.length === 0) {
+                    showToast('目前還沒有收集到不會打的字喔！', 'warning');
+                    return;
+                }
+                const lines = entries.map(([char, meta]) => {
+                    const info = getCangjieInfo(char);
+                    const codeStr = info ? `${info.radicals} (${info.code})` : '自定義字詞';
+                    return `${char} ： ${codeStr} [不會 ${meta.count} 次]`;
+                });
+                const fullText = `【倉頡生字教學清單】\n` + lines.join('\n');
+                if (copyTextToClipboard(fullText)) {
+                    showToast('已複製完整「生字＋倉頡拆碼」教學清單！', 'success');
+                }
+            });
+
+            // 清空全部生字（行內確認互動）
+            const confirmBar = document.getElementById('clear-confirm-bar');
+            document.getElementById('btn-clear-missed-trigger').addEventListener('click', () => {
+                if (Object.keys(state.missedWords).length === 0) {
+                    showToast('收集箱已經是空的囉！', 'info');
+                    return;
+                }
+                confirmBar.classList.remove('hidden');
+            });
+
+            document.getElementById('btn-confirm-clear-no').addEventListener('click', () => {
+                confirmBar.classList.add('hidden');
+            });
+
+            document.getElementById('btn-confirm-clear-yes').addEventListener('click', () => {
+                state.missedWords = {};
+                saveMissedWordsToStorage();
+                renderMissedWordsCollection();
+                confirmBar.classList.add('hidden');
+                showToast('已清空所有生字紀錄！', 'success');
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
