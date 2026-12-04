@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>合併果子 — C++ 互動演算法課件</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入字體：Inter, Noto Sans TC, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        orchard: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂平滑滾動與微動畫 */
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Noto Sans TC', 'Inter', sans-serif; }
+
+        .code-line {
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .code-line-active {
+            background-color: rgba(250, 204, 21, 0.22);
+            border-left: 4px solid #eab308;
+        }
+        .fruit-card {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .fruit-card:hover {
+            transform: translateY(-4px);
+        }
+        .fruit-card.selected {
+            transform: translateY(-6px) scale(1.04);
+            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.45);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.75); opacity: 0; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s ease-out forwards;
+        }
+        /* 自訂捲軸 */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.05);
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.4);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-xl shadow-md">
+                    🍎
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">合併果子 · C++ 互動課件</h1>
+                    <p class="text-xs text-slate-500">貪心演算法（Greedy）與優先隊列（Min-Heap）</p>
+                </div>
+            </div>
+
+            <!-- 階段切換按鈕 -->
+            <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" aria-label="學習階段">
+                <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+                    1. 動手試試
+                </button>
+                <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+                    2. 演算法思維
+                </button>
+                <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+                    3. C++ 單步追蹤
+                </button>
+                <button onclick="switchTab(4)" id="tab-btn-4" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer">
+                    4. 隨堂測驗
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 提示訊息 Toast 容器（取代 alert） -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ======================================================= -->
+        <!-- 階段 1：題目理解與動手合併果子沙盒                         -->
+        <!-- ======================================================= -->
+        <section id="stage-1" class="stage-section space-y-6">
+            <!-- 題目說明卡片 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">階段一 · 認識題目</span>
+                        <h2 class="text-xl font-bold mt-1.5">多多合併果子的煩惱</h2>
+                    </div>
+                    <div class="text-xs sm:text-sm bg-black/15 px-3 py-1.5 rounded-xl">
+                        輸入範圍：1 ≤ n ≤ 10000，1 ≤ aᵢ ≤ 20000
+                    </div>
+                </div>
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-3 text-slate-700 leading-relaxed text-sm sm:text-base">
+                        <p>
+                            在果園裡，多多把所有果子打下來，並按種類分成了 <strong class="text-emerald-700">n 堆</strong>。現在多多要把所有果子合併成 <strong>1 堆</strong>。
+                        </p>
+                        <ul class="space-y-2 bg-emerald-50/70 border border-emerald-100 rounded-xl p-4 text-sm">
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 font-bold">●</span>
+                                <span><strong>合併規則：</strong>每一次合併，只能挑選<strong>兩堆</strong>果子合在一起，消耗的體力等於<strong>兩堆果子的重量之和</strong>。</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 font-bold">●</span>
+                                <span><strong>合併次數：</strong>共有 n 堆果子，經過 <strong>n - 1 次</strong>合併後，就只剩下一堆。</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 font-bold">●</span>
+                                <span><strong>任務目標：</strong>設計合併的先後次序，讓多多總共消耗的體力<strong>最少</strong>！</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- 範例輸入輸出 -->
+                    <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono text-xs sm:text-sm flex flex-col justify-between">
+                        <div>
+                            <div class="text-emerald-400 font-semibold mb-1">// 範例輸入 (Sample Input)</div>
+                            <div class="bg-slate-800 rounded-lg p-2.5 mb-3">
+                                3<br>
+                                1 2 9
+                            </div>
+                            <div class="text-amber-400 font-semibold mb-1">// 範例輸出 (Sample Output)</div>
+                            <div class="bg-slate-800 rounded-lg p-2.5">
+                                15
+                            </div>
+                        </div>
+                        <p class="text-slate-400 text-xs mt-3 font-sans">
+                            提示：先合併 1 和 2 得 3（耗費 3），再合併 3 和 9 得 12（耗費 12），總計 3 + 12 = 15。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互動沙盒：學生自己點選合併 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span>🎮</span> 動手實驗：找出最省體力的合併方法！
+                        </h3>
+                        <p class="text-sm text-slate-500 mt-0.5">點擊任意<strong>兩堆</strong>果子將它們合併，看看你能做到多省體力？</p>
+                    </div>
+
+                    <!-- 關卡選擇與自訂輸入 -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500">選擇測資：</span>
+                        <button onclick="initSandbox([1, 2, 9])" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 transition cursor-pointer">
+                            範例 [1, 2, 9]
+                        </button>
+                        <button onclick="initSandbox([4, 5, 2, 8])" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 transition cursor-pointer">
+                            進階 [4, 5, 2, 8]
+                        </button>
+                        <button onclick="initSandbox([6, 1, 3, 2, 5])" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 transition cursor-pointer">
+                            挑戰 [6, 1, 3, 2, 5]
+                        </button>
+                        <button onclick="resetSandbox()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer">
+                            ↺ 重新開始
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 統計數據列 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                        <div class="text-xs text-slate-500">剩餘果子堆數</div>
+                        <div id="sb-remaining" class="text-2xl font-black text-slate-800 mt-0.5">3</div>
+                    </div>
+                    <div class="bg-amber-50 rounded-xl p-3.5 border border-amber-200">
+                        <div class="text-xs text-amber-700">目前已消耗體力</div>
+                        <div id="sb-cost" class="text-2xl font-black text-amber-600 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-xl p-3.5 border border-emerald-200">
+                        <div class="text-xs text-emerald-700">合併次數</div>
+                        <div id="sb-steps" class="text-2xl font-black text-emerald-600 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-indigo-50 rounded-xl p-3.5 border border-indigo-200">
+                        <div class="text-xs text-indigo-700">目前狀態</div>
+                        <div id="sb-status" class="text-sm font-bold text-indigo-700 mt-1.5">請點選第 1 堆果子</div>
+                    </div>
+                </div>
+
+                <!-- 果子堆互動區 -->
+                <div id="sb-piles-area" class="min-h-[160px] bg-gradient-to-b from-slate-50 to-emerald-50/40 rounded-2xl border-2 border-dashed border-slate-200 p-6 flex flex-wrap items-center justify-center gap-4">
+                    <!-- 動態生成果子卡片 -->
+                </div>
+
+                <!-- 合併結果評語區（完成時顯示） -->
+                <div id="sb-result-banner" class="hidden mt-5 rounded-2xl p-5 border animate-pop"></div>
+
+                <!-- 合併歷史紀錄 -->
+                <div class="mt-5">
+                    <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">合併步驟紀錄</div>
+                    <div id="sb-history" class="flex flex-wrap gap-2 text-sm text-slate-600">
+                        <span class="text-slate-400 italic text-xs">尚未進行任何合併...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="switchTab(2)" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md hover:shadow-lg transition flex items-center gap-2 cursor-pointer">
+                    下一步：探索背後的演算法思維 <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 階段 2：核心演算法思維（貪心策略 + 為什麼用小頂堆）          -->
+        <!-- ======================================================= -->
+        <section id="stage-2" class="stage-section hidden space-y-6">
+            <!-- 為什麼要選最小的兩堆？ -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <span class="text-xs font-semibold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">核心思考 1 · 貪心策略 (Greedy)</span>
+                <h2 class="text-xl font-bold text-slate-900 mt-2">為什麼每次都要選「最輕的兩堆」合併？</h2>
+                <p class="text-slate-600 mt-2 leading-relaxed">
+                    觀察一下：<strong>越早被合併的果子，它會成為新果子堆的一部分，在之後的合併中會被「重複搬運、重複計算」更多次！</strong>
+                    因此，我們應該讓<strong>重量越大的果子越晚合併</strong>，把<strong>最輕的兩堆</strong>先合併，這樣重複計算的代價才會最小（這其實就是著名的<strong>哈夫曼樹 / Huffman Coding</strong> 思想）。
+                </p>
+
+                <!-- 對比圖示：好策略 vs 壞策略 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+                    <!-- 壞策略 -->
+                    <div class="rounded-2xl border-2 border-rose-200 bg-rose-50/50 p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-bold text-rose-700">❌ 隨便合併（先把重的合起來）</span>
+                            <span class="px-2.5 py-1 bg-rose-200 text-rose-800 rounded-lg text-xs font-bold">總耗費：23</span>
+                        </div>
+                        <div class="space-y-2.5 text-sm">
+                            <div class="bg-white p-3 rounded-xl border border-rose-100 flex items-center justify-between">
+                                <span>第 1 步：合併 <strong class="text-rose-600">9</strong> 和 <strong>2</strong> → 得 11</span>
+                                <span class="font-mono text-xs bg-rose-100 text-rose-700 px-2 py-0.5 rounded">+11</span>
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-rose-100 flex items-center justify-between">
+                                <span>第 2 步：合併 <strong>11</strong> 和 <strong>1</strong> → 得 12</span>
+                                <span class="font-mono text-xs bg-rose-100 text-rose-700 px-2 py-0.5 rounded">+12</span>
+                            </div>
+                            <div class="text-xs text-rose-700 pt-1">
+                                拆開看：<strong>9 被加了 2 次</strong>（9×2 + 2×2 + 1×1 = 23），非常浪費體力！
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 好策略 -->
+                    <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-bold text-emerald-700">✅ 貪心策略（每次挑最小的兩堆）</span>
+                            <span class="px-2.5 py-1 bg-emerald-200 text-emerald-800 rounded-lg text-xs font-bold">總耗費：15</span>
+                        </div>
+                        <div class="space-y-2.5 text-sm">
+                            <div class="bg-white p-3 rounded-xl border border-emerald-100 flex items-center justify-between">
+                                <span>第 1 步：合併 <strong>1</strong> 和 <strong>2</strong> → 得 3</span>
+                                <span class="font-mono text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">+3</span>
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-emerald-100 flex items-center justify-between">
+                                <span>第 2 步：合併 <strong>3</strong> 和 <strong class="text-emerald-700">9</strong> → 得 12</span>
+                                <span class="font-mono text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">+12</span>
+                            </div>
+                            <div class="text-xs text-emerald-700 pt-1">
+                                拆開看：<strong>9 只被加了 1 次</strong>（1×2 + 2×2 + 9×1 = 15），這是最省力的！
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 為什麼需要 priority_queue（小頂堆）？ -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <span class="text-xs font-semibold uppercase tracking-wider bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-full">核心思考 2 · 資料結構選擇</span>
+                <h2 class="text-xl font-bold text-slate-900 mt-2">為什麼不用普通陣列排序，而要用「小頂堆 (Min-Heap)」？</h2>
+                <p class="text-slate-600 mt-2 text-sm sm:text-base leading-relaxed">
+                    注意題目條件：果子堆數最多有 <strong>n = 10,000</strong> 堆。每次合併完，我們會產生一個「新的果子堆」，並把它放回集合中，然後又要馬上找出「目前最小的兩堆」。
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                            <span class="text-rose-500">🐢</span> 方法 A：每次合併後重新 sort()
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-2">
+                            總共合併 n-1 次，每次都重新排序整個陣列 O(n log n)，總時間複雜度高達 <code class="bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded font-mono">O(n² log n)</code>。當 n=10000 時運算量破億，容易超時 (TLE)！
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                        <h4 class="font-bold text-indigo-900 flex items-center gap-2">
+                            <span class="text-emerald-600">🚀</span> 方法 B：使用 C++ 小頂堆 priority_queue
+                        </h4>
+                        <p class="text-xs sm:text-sm text-indigo-900/80 mt-2">
+                            堆頂永遠保持最小值！取出最小值 <code class="bg-white px-1 rounded font-mono">pop()</code> 和放入新值 <code class="bg-white px-1 rounded font-mono">push()</code> 都只需要 <code class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-mono">O(log n)</code>。總時間複雜度僅 <code class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-mono">O(n log n)</code>，毫秒內完成！
+                        </p>
+                    </div>
+                </div>
+
+                <!-- C++ 語法重點解說卡片 -->
+                <div class="mt-6 bg-slate-900 text-slate-100 rounded-2xl p-5">
+                    <div class="text-xs font-semibold text-amber-400 uppercase tracking-wider mb-2">C++ 必背語法拆解</div>
+                    <div class="font-mono text-sm sm:text-base bg-slate-800 p-3.5 rounded-xl overflow-x-auto border border-slate-700">
+                        <span class="text-sky-400">priority_queue</span>&lt;<span class="text-emerald-400">int</span>, <span class="text-purple-400">vector&lt;int&gt;</span>, <span class="text-amber-400">greater&lt;int&gt;</span>&gt; pq;
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-xs sm:text-sm">
+                        <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700/80">
+                            <div class="font-mono text-emerald-400 font-bold">1. int</div>
+                            <div class="text-slate-300 mt-1">堆裡存放的元素型別（果子堆的重量）。</div>
+                        </div>
+                        <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700/80">
+                            <div class="font-mono text-purple-400 font-bold">2. vector&lt;int&gt;</div>
+                            <div class="text-slate-300 mt-1">底層用來儲存這棵二元樹的動態陣列容器。</div>
+                        </div>
+                        <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700/80">
+                            <div class="font-mono text-amber-400 font-bold">3. greater&lt;int&gt;</div>
+                            <div class="text-slate-300 mt-1">關鍵！預設是大頂堆（大的先出），加上 <code class="text-amber-300">greater&lt;int&gt;</code> 才會變成<strong>小頂堆（小的先出）</strong>。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="switchTab(1)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold transition cursor-pointer">
+                    ← 返回動手試試
+                </button>
+                <button onclick="switchTab(3)" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md hover:shadow-lg transition flex items-center gap-2 cursor-pointer">
+                    下一步：C++ 程式碼單步執行追蹤 <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 階段 3：C++ 程式碼逐行單步追蹤 + 小頂堆即時視覺化            -->
+        <!-- ======================================================= -->
+        <section id="stage-3" class="stage-section hidden space-y-5">
+            <!-- 控制列與測資輸入 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold text-slate-500">輸入果子重量（空白分隔）：</span>
+                        <input id="sim-input" type="text" value="1 2 9" class="px-3 py-1.5 rounded-xl border border-slate-300 font-mono text-sm w-40 sm:w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="例如: 1 2 9">
+                        <button onclick="loadSimulationFromInput()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                            載入執行
+                        </button>
+                        <div class="flex items-center gap-1 ml-1">
+                            <button onclick="setSimPreset('1 2 9')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-mono cursor-pointer">1 2 9</button>
+                            <button onclick="setSimPreset('4 2 7 1')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-mono cursor-pointer">4 2 7 1</button>
+                            <button onclick="setSimPreset('5 1 3 2 6')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-mono cursor-pointer">5 1 3 2 6</button>
+                        </div>
+                    </div>
+
+                    <!-- 播放控制器 -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="stepReset()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer" title="回到起點">
+                            ⏮ 重置
+                        </button>
+                        <button onclick="stepPrev()" id="btn-prev" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition cursor-pointer">
+                            ◀ 上一步
+                        </button>
+                        <button onclick="toggleAutoPlay()" id="btn-play" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
+                            ▶ 自動播放
+                        </button>
+                        <button onclick="stepNext()" id="btn-next" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
+                            下一步 ▶
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 進度條與即時解說 -->
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+                        <span id="step-counter" class="font-bold text-slate-700">步驟 1 / 1</span>
+                        <div class="flex items-center gap-2">
+                            <span>播放速度：</span>
+                            <input id="play-speed" type="range" min="300" max="2000" step="100" value="1000" class="w-24 accent-emerald-600 cursor-pointer" style="direction: rtl;">
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-3">
+                        <div id="step-progress-bar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <!-- 動態步驟解說框 -->
+                    <div id="step-explanation" class="bg-amber-50 border border-amber-200 text-amber-950 rounded-xl p-3.5 text-sm font-medium flex items-start gap-2.5">
+                        <span class="text-lg leading-none">💡</span>
+                        <span id="step-explanation-text">準備就緒！點擊「下一步」開始追蹤 C++ 程式碼的執行過程。</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 左右雙欄：左邊程式碼，右邊視覺化狀態 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- 左欄：C++ 程式碼檢視器 -->
+                <div class="lg:col-span-6 bg-slate-900 rounded-2xl shadow-md overflow-hidden border border-slate-800">
+                    <div class="flex items-center justify-between px-4 py-3 bg-slate-950/70 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <span class="ml-2 text-xs font-mono text-slate-400">merging_fruits.cpp</span>
+                        </div>
+                        <button onclick="copyCppCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer">
+                            📋 複製程式碼
+                        </button>
+                    </div>
+                    <div id="code-container" class="p-3 font-mono text-xs sm:text-[13px] leading-6 overflow-x-auto custom-scroll max-h-[600px] overflow-y-auto text-slate-200">
+                        <!-- 由 JS 渲染逐行程式碼 -->
+                    </div>
+                    <div class="px-4 py-2 bg-slate-950/50 border-t border-slate-800 text-[11px] text-slate-400">
+                        小提示：點擊任意一行程式碼，下方會顯示該行的語法說明。
+                    </div>
+                </div>
+
+                <!-- 右欄：變數面板 + 小頂堆二元樹視覺化 + 終端輸出 -->
+                <div class="lg:col-span-6 space-y-5">
+                    <!-- 變數監控面板 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                            <span>📊</span> 記憶體變數即時監控
+                        </h3>
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                <div class="text-[11px] font-mono text-slate-500">n</div>
+                                <div id="var-n" class="text-lg font-mono font-bold text-slate-800 mt-0.5">-</div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                <div class="text-[11px] font-mono text-slate-500">a</div>
+                                <div id="var-a" class="text-lg font-mono font-bold text-slate-800 mt-0.5">-</div>
+                            </div>
+                            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+                                <div class="text-[11px] font-mono text-sky-700">first</div>
+                                <div id="var-first" class="text-lg font-mono font-bold text-sky-700 mt-0.5">-</div>
+                            </div>
+                            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+                                <div class="text-[11px] font-mono text-sky-700">second</div>
+                                <div id="var-second" class="text-lg font-mono font-bold text-sky-700 mt-0.5">-</div>
+                            </div>
+                            <div class="bg-purple-50 border border-purple-200 rounded-xl p-2.5">
+                                <div class="text-[11px] font-mono text-purple-700">merged</div>
+                                <div id="var-merged" class="text-lg font-mono font-bold text-purple-700 mt-0.5">-</div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5">
+                                <div class="text-[11px] font-mono text-amber-800 font-bold">total_cost</div>
+                                <div id="var-total" class="text-lg font-mono font-bold text-amber-600 mt-0.5">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 小頂堆 (priority_queue) 視覺化 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <span>🌲</span> 小頂堆 <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded text-emerald-700">pq</code> 內部狀態
+                            </h3>
+                            <span id="pq-size-badge" class="text-xs font-mono bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold">
+                                pq.size() = 0
+                            </span>
+                        </div>
+
+                        <!-- 排序清單視角（由小到大） -->
+                        <div class="mb-4">
+                            <div class="text-[11px] text-slate-500 mb-1.5">出隊優先順序（最左邊是 <code class="font-mono text-emerald-700 font-bold">pq.top()</code> 最小值）：</div>
+                            <div id="pq-sorted-view" class="flex flex-wrap items-center gap-2 min-h-[42px] bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+                                <span class="text-xs text-slate-400 italic">（空）</span>
+                            </div>
+                        </div>
+
+                        <!-- 二元堆樹狀圖 SVG -->
+                        <div>
+                            <div class="text-[11px] text-slate-500 mb-1.5">底層二元小頂堆結構（父節點永遠 ≤ 子節點）：</div>
+                            <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex items-center justify-center min-h-[190px]">
+                                <svg id="heap-svg" viewBox="0 0 460 195" class="w-full h-48"></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 合併紀錄 & 終端機輸出 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                            <div class="text-xs font-bold text-slate-700 mb-2">📝 程式合併紀錄</div>
+                            <div id="sim-merge-log" class="space-y-1.5 max-h-28 overflow-y-auto custom-scroll text-xs">
+                                <span class="text-slate-400 italic">尚未開始合併...</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900 text-emerald-400 rounded-2xl p-4 font-mono text-xs flex flex-col justify-between">
+                            <div class="text-slate-400 mb-2">$ ./merging_fruits (標準輸出)</div>
+                            <div id="sim-stdout" class="text-xl font-bold text-emerald-400 min-h-[32px]">_</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 語法小百科彈出提示區（點擊程式碼行時更新） -->
+            <div id="line-syntax-tip" class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-sm text-indigo-900 hidden">
+                <div class="font-bold flex items-center gap-2">
+                    <span>🔍</span> <span id="syntax-tip-title">語法解析</span>
+                </div>
+                <p id="syntax-tip-body" class="mt-1 text-indigo-800/90"></p>
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="switchTab(2)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold transition cursor-pointer">
+                    ← 返回演算法思維
+                </button>
+                <button onclick="switchTab(4)" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md hover:shadow-lg transition flex items-center gap-2 cursor-pointer">
+                    下一步：挑戰互動隨堂測驗 <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 階段 4：互動隨堂測驗                                      -->
+        <!-- ======================================================= -->
+        <section id="stage-4" class="stage-section hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider bg-purple-100 text-purple-800 px-2.5 py-1 rounded-full">階段四 · 學習檢核</span>
+                        <h2 class="text-xl font-bold text-slate-900 mt-1.5">互動隨堂測驗</h2>
+                        <p class="text-sm text-slate-500">檢驗看看你是否已經完全掌握「合併果子」的演算法與 C++ 實作細節！</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-center">
+                        <div class="text-xs text-emerald-700 font-semibold">目前得分</div>
+                        <div id="quiz-score" class="text-2xl font-black text-emerald-600">0 / 4</div>
+                    </div>
+                </div>
+
+                <div id="quiz-container" class="space-y-6 mt-6">
+                    <!-- 由 JS 動態生成測驗題目 -->
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center">
+                    <button onclick="switchTab(3)" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold transition cursor-pointer">
+                        ← 返回程式碼追蹤
+                    </button>
+                    <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm transition cursor-pointer">
+                        ↺ 重新作答
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-auto py-5 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
+        合併果子 (Merging Fruits) · C++ 演算法互動教學課件
+    </footer>
+
+    <!-- =========================================================== -->
+    <!-- JavaScript 核心邏輯                                          -->
+    <!-- =========================================================== -->
+    <script>
+        // =========================================================
+        // 通用工具：Toast 提示訊息（不使用 alert）
+        // =========================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-800 text-white',
+                success: 'bg-emerald-600 text-white',
+                warn: 'bg-amber-500 text-white',
+                error: 'bg-rose-600 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium animate-pop pointer-events-auto`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // =========================================================
+        // 頁籤切換邏輯
+        // =========================================================
+        let currentTab = 1;
+        function switchTab(tabIndex) {
+            currentTab = tabIndex;
+            // 若正在自動播放，切頁時暫停
+            if (autoPlayTimer) toggleAutoPlay();
+
+            document.querySelectorAll('.stage-section').forEach((sec, idx) => {
+                sec.classList.toggle('hidden', idx + 1 !== tabIndex);
+            });
+            document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+                if (idx + 1 === tabIndex) {
+                    btn.className = 'tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-emerald-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200';
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================
+        // 階段 1：互動沙盒（動手合併果子）
+        // =========================================================
+        const FRUIT_ICONS = ['🍎', '🍊', '🍐', '🍑', '🍇', '🍓', '🥝', '🥭'];
+        let sbInitialArr = [1, 2, 9];
+        let sbPiles = [];
+        let sbSelectedIds = [];
+        let sbTotalCost = 0;
+        let sbHistory = [];
+        let sbNextId = 1;
+
+        // 計算理論最小體力（正確貪心解）
+        function computeOptimalCost(arr) {
+            if (arr.length <= 1) return 0;
+            const pq = new MinHeap();
+            arr.forEach(v => pq.push(v));
+            let cost = 0;
+            while (pq.size() > 1) {
+                const a = pq.pop();
+                const b = pq.pop();
+                const sum = a + b;
+                cost += sum;
+                pq.push(sum);
+            }
+            return cost;
+        }
+
+        function initSandbox(arr) {
+            sbInitialArr = [...arr];
+            sbPiles = arr.map((val, idx) => ({
+                id: sbNextId++,
+                weight: val,
+                icon: FRUIT_ICONS[idx % FRUIT_ICONS.length],
+                isMerged: false
+            }));
+            sbSelectedIds = [];
+            sbTotalCost = 0;
+            sbHistory = [];
+            document.getElementById('sb-result-banner').classList.add('hidden');
+            renderSandbox();
+        }
+
+        function resetSandbox() {
+            initSandbox(sbInitialArr);
+            showToast('已重置本關果子堆！', 'info');
+        }
+
+        function handlePileClick(pileId) {
+            if (sbPiles.length <= 1) return;
+
+            const idx = sbSelectedIds.indexOf(pileId);
+            if (idx !== -1) {
+                // 取消選取
+                sbSelectedIds.splice(idx, 1);
+                renderSandbox();
+                return;
+            }
+
+            sbSelectedIds.push(pileId);
+            if (sbSelectedIds.length === 2) {
+                // 執行合併
+                const p1 = sbPiles.find(p => p.id === sbSelectedIds[0]);
+                const p2 = sbPiles.find(p => p.id === sbSelectedIds[1]);
+                const mergedWeight = p1.weight + p2.weight;
+
+                sbTotalCost += mergedWeight;
+                sbHistory.push({ w1: p1.weight, w2: p2.weight, sum: mergedWeight });
+
+                sbPiles = sbPiles.filter(p => p.id !== p1.id && p.id !== p2.id);
+                sbPiles.push({
+                    id: sbNextId++,
+                    weight: mergedWeight,
+                    icon: '🧺',
+                    isMerged: true
+                });
+                sbSelectedIds = [];
+                renderSandbox();
+
+                // 檢查是否全部合併完成
+                if (sbPiles.length === 1) {
+                    showSandboxResult();
+                }
+            } else {
+                renderSandbox();
+            }
+        }
+
+        function renderSandbox() {
+            document.getElementById('sb-remaining').textContent = sbPiles.length;
+            document.getElementById('sb-cost').textContent = sbTotalCost;
+            document.getElementById('sb-steps').textContent = sbHistory.length;
+
+            const statusEl = document.getElementById('sb-status');
+            if (sbPiles.length <= 1) {
+                statusEl.textContent = '🎉 合併完成！';
+            } else if (sbSelectedIds.length === 0) {
+                statusEl.textContent = '請點選第 1 堆果子';
+            } else {
+                statusEl.textContent = '請點選第 2 堆來合併';
+            }
+
+            const area = document.getElementById('sb-piles-area');
+            area.innerHTML = '';
+
+            sbPiles.forEach(pile => {
+                const isSelected = sbSelectedIds.includes(pile.id);
+                const btn = document.createElement('button');
+                btn.onclick = () => handlePileClick(pile.id);
+                btn.className = `fruit-card animate-pop relative flex flex-col items-center justify-center w-24 h-28 sm:w-28 sm:h-32 rounded-2xl border-2 cursor-pointer select-none ${
+                    isSelected
+                        ? 'selected bg-amber-50 border-amber-400 ring-4 ring-amber-200/70'
+                        : pile.isMerged
+                            ? 'bg-emerald-50 border-emerald-300 hover:border-emerald-500 shadow-sm'
+                            : 'bg-white border-slate-200 hover:border-emerald-400 shadow-sm'
+                }`;
+
+                btn.innerHTML = `
+                    ${isSelected ? '<span class="absolute -top-2.5 -right-2.5 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">已選</span>' : ''}
+                    ${pile.isMerged ? '<span class="absolute -top-2.5 left-2 bg-emerald-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">新堆</span>' : ''}
+                    <span class="text-3xl sm:text-4xl mb-1">${pile.icon}</span>
+                    <span class="text-xl sm:text-2xl font-black text-slate-800">${pile.weight}</span>
+                    <span class="text-[11px] text-slate-400">重量</span>
+                `;
+                area.appendChild(btn);
+            });
+
+            // 渲染歷史紀錄
+            const histEl = document.getElementById('sb-history');
+            if (sbHistory.length === 0) {
+                histEl.innerHTML = '<span class="text-slate-400 italic text-xs">尚未進行任何合併...</span>';
+            } else {
+                histEl.innerHTML = sbHistory.map((h, i) => `
+                    <span class="inline-flex items-center gap-1 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full text-xs font-mono">
+                        <strong class="text-emerald-700">#${i + 1}</strong>
+                        ${h.w1} + ${h.w2} = <strong>${h.sum}</strong>
+                    </span>
+                `).join('');
+            }
+        }
+
+        function showSandboxResult() {
+            const optimal = computeOptimalCost(sbInitialArr);
+            const banner = document.getElementById('sb-result-banner');
+            banner.classList.remove('hidden');
+
+            if (sbTotalCost === optimal) {
+                banner.className = 'mt-5 rounded-2xl p-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 animate-pop';
+                banner.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-lg font-black text-emerald-800">🏆 太棒了！你找到了最佳解！</h4>
+                            <p class="text-sm mt-1">你總共只消耗了 <strong>${sbTotalCost}</strong> 點體力，這正是理論上的最小體力耗費值！你已經直覺地用出了「每次挑最小兩堆」的貪心策略。</p>
+                        </div>
+                        <button onclick="switchTab(2)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold whitespace-nowrap cursor-pointer">
+                            去看看背後原理 →
+                        </button>
+                    </div>
+                `;
+            } else {
+                banner.className = 'mt-5 rounded-2xl p-5 border-2 border-amber-300 bg-amber-50 text-amber-900 animate-pop';
+                banner.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-lg font-black text-amber-800">💪 完成了！但還可以更省體力喔！</h4>
+                            <p class="text-sm mt-1">你本次消耗了 <strong>${sbTotalCost}</strong> 點體力，但其實最少只需要 <strong>${optimal}</strong> 點體力（多花了 ${sbTotalCost - optimal} 點）。試試看<strong>每次都挑目前最輕的兩堆</strong>來合併！</p>
+                        </div>
+                        <button onclick="resetSandbox()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold whitespace-nowrap cursor-pointer">
+                            ↺ 再挑戰一次
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // =========================================================
+        // 真實 Min-Heap 資料結構（用於模擬 C++ priority_queue）
+        // =========================================================
+        class MinHeap {
+            constructor() {
+                this.data = [];
+            }
+            size() { return this.data.length; }
+            top() { return this.data[0]; }
+            snapshot() { return [...this.data]; }
+            push(val) {
+                this.data.push(val);
+                let idx = this.data.length - 1;
+                while (idx > 0) {
+                    const parent = Math.floor((idx - 1) / 2);
+                    if (this.data[parent] <= this.data[idx]) break;
+                    [this.data[parent], this.data[idx]] = [this.data[idx], this.data[parent]];
+                    idx = parent;
+                }
+                return idx; // 返回最終落點索引
+            }
+            pop() {
+                if (this.data.length === 0) return null;
+                const min = this.data[0];
+                const last = this.data.pop();
+                if (this.data.length > 0) {
+                    this.data[0] = last;
+                    let idx = 0;
+                    const len = this.data.length;
+                    while (true) {
+                        let smallest = idx;
+                        const left = 2 * idx + 1;
+                        const right = 2 * idx + 2;
+                        if (left < len && this.data[left] < this.data[smallest]) smallest = left;
+                        if (right < len && this.data[right] < this.data[smallest]) smallest = right;
+                        if (smallest === idx) break;
+                        [this.data[idx], this.data[smallest]] = [this.data[smallest], this.data[idx]];
+                        idx = smallest;
+                    }
+                }
+                return min;
+            }
+        }
+
+        // =========================================================
+        // 階段 3：C++ 程式碼定義、語法解析與單步執行引擎
+        // =========================================================
+        const CPP_LINES = [
+            '#include <bits/stdc++.h>',
+            'using namespace std;',
+            '',
+            'int main() {',
+            '    // 優化輸入輸出速度',
+            '    ios::sync_with_stdio(false);',
+            '    cin.tie(nullptr);',
+            '',
+            '    int n;',
+            '    if (!(cin >> n)) return 0;',
+            '',
+            '    // 宣告一個小頂堆（數值越小的越優先出隊）',
+            '    priority_queue<int, vector<int>, greater<int>> pq;',
+            '',
+            '    for (int i = 0; i < n; ++i) {',
+            '        int a;',
+            '        cin >> a;',
+            '        pq.push(a);',
+            '    }',
+            '',
+            '    long long total_cost = 0; // 使用 long long 避免溢位',
+            '',
+            '    // 當堆中還有超過 1 堆果子時，持續合併',
+            '    while (pq.size() > 1) {',
+            '        // 取出最小的第一堆',
+            '        int first = pq.top();',
+            '        pq.pop();',
+            '',
+            '        // 取出最小的第二堆',
+            '        int second = pq.top();',
+            '        pq.pop();',
+            '',
+            '        // 計算本次合併消耗的體力，並累加到總體力中',
+            '        int merged = first + second;',
+            '        total_cost += merged;',
+            '',
+            '        // 將合併後的新果子堆放回優先隊列',
+            '        pq.push(merged);',
+            '    }',
+            '',
+            '    cout << total_cost << "\\n";',
+            '',
+            '    return 0;',
+            '}'
+        ];
+
+        const LINE_TIPS = {
+            1: '萬用標頭檔，一次引入 vector、queue、iostream 等常用標準函式庫，在演算法競賽中很常見。',
+            6: '關閉 C++ cin/cout 與 C 語言 scanf/printf 的同步，讓大量輸入輸出變快許多。',
+            7: '解除 cin 與 cout 的綁定，避免每次 cin 前自動刷新 cout 緩衝區，進一步加速 I/O。',
+            10: '讀取果子種類數 n；如果讀取失敗（例如檔案結束）就直接結束程式。',
+            13: '宣告小頂堆！預設 priority_queue<int> 是大頂堆，加上 vector<int> 與 greater<int> 才會讓「最小的元素」排在堆頂。',
+            18: '將讀入的每堆果子重量推進優先隊列，小頂堆會自動調整結構，把最小值浮到堆頂（耗時 O(log n)）。',
+            21: '使用 64 位元整數 long long 累加總體力，是演算法競賽中防止整數溢位（Overflow）的好習慣。',
+            24: '只要堆裡還有超過 1 堆果子，就代表還沒合併完成；當只剩 1 堆時迴圈自動結束。',
+            26: 'pq.top() 只能「查看」目前堆頂的最小值，不會把它移除。',
+            27: 'pq.pop() 會把堆頂元素移除，並自動將剩下的元素中最小的遞補到堆頂。',
+            34: '將最小的兩堆合併成新的一堆，本次消耗的體力就是兩者重量之和。',
+            35: '把本次合併消耗的體力累加進總體力 total_cost。',
+            38: '關鍵一步！合併後的新果子堆還需要參與後續的合併，所以必須重新 push 回小頂堆中。',
+            41: '輸出最終計算出的最小總體力耗費值，使用 "\\n" 比 endl 更快。'
+        };
+
+        // 簡易 C++ 語法高亮器
+        function highlightCpp(line) {
+            let escaped = line
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            // 處理註解
+            const commentIdx = escaped.indexOf('//');
+            let codePart = escaped;
+            let commentPart = '';
+            if (commentIdx !== -1) {
+                codePart = escaped.slice(0, commentIdx);
+                commentPart = `<span class="text-slate-500 italic">${escaped.slice(commentIdx)}</span>`;
+            }
+
+            // 標頭檔與字串
+            codePart = codePart.replace(/(#include\s+&lt;[^&]+&gt;)/g, '<span class="text-pink-400">$1</span>');
+            codePart = codePart.replace(/(".*?")/g, '<span class="text-amber-300">$1</span>');
+
+            // 關鍵字與型別
+            const keywords = /\b(using|namespace|int|long|if|return|for|while|nullptr|false)\b/g;
+            codePart = codePart.replace(keywords, '<span class="text-purple-400 font-semibold">$1</span>');
+
+            const types = /\b(priority_queue|vector|greater|ios|cin|cout|std)\b/g;
+            codePart = codePart.replace(types, '<span class="text-sky-400">$1</span>');
+
+            return codePart + commentPart;
+        }
+
+        function renderCodePanel() {
+            const container = document.getElementById('code-container');
+            container.innerHTML = CPP_LINES.map((line, index) => {
+                const lineNum = index + 1;
+                return `
+                    <div id="code-line-${lineNum}" onclick="showLineTip(${lineNum})" class="code-line flex items-start px-2 py-0.5 rounded cursor-pointer hover:bg-slate-800/80 border-l-4 border-transparent">
+                        <span class="w-7 text-right pr-3 text-slate-600 select-none shrink-0">${lineNum}</span>
+                        <pre class="whitespace-pre font-mono">${highlightCpp(line) || ' '}</pre>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showLineTip(lineNum) {
+            const tipBox = document.getElementById('line-syntax-tip');
+            const titleEl = document.getElementById('syntax-tip-title');
+            const bodyEl = document.getElementById('syntax-tip-body');
+            if (LINE_TIPS[lineNum]) {
+                titleEl.textContent = `第 ${lineNum} 行語法解析：${CPP_LINES[lineNum - 1].trim()}`;
+                bodyEl.textContent = LINE_TIPS[lineNum];
+                tipBox.classList.remove('hidden');
+            } else {
+                tipBox.classList.add('hidden');
+            }
+        }
+
+        // 模擬步驟生成
+        let simSteps = [];
+        let simCurrentStep = 0;
+        let autoPlayTimer = null;
+
+        function generateSimulationSteps(arr) {
+            const steps = [];
+            const pq = new MinHeap();
+            const n = arr.length;
+            let total_cost = 0;
+            const mergeLog = [];
+
+            const pushStep = (line, vars, msg, highlightIdx = -1, stdout = '') => {
+                steps.push({
+                    line,
+                    vars: { ...vars },
+                    heap: pq.snapshot(),
+                    highlightIdx,
+                    mergeLog: [...mergeLog],
+                    stdout,
+                    msg
+                });
+            };
+
+            const vars = { n: '-', a: '-', first: '-', second: '-', merged: '-', total_cost: 0 };
+
+            pushStep(6, vars, '執行 I/O 加速設定（ios::sync_with_stdio(false) 與 cin.tie(nullptr)），讓讀寫速度更快。');
+
+            vars.n = n;
+            pushStep(10, vars, `從輸入讀取果子種類數 n = ${n}。`);
+
+            pushStep(13, vars, '宣告一個小頂堆 pq（使用 greater<int>），準備存放所有果子堆，保證堆頂永遠是最小值。');
+
+            for (let i = 0; i < n; i++) {
+                vars.a = arr[i];
+                pushStep(17, vars, `第 ${i + 1} 次迴圈：讀取第 ${i + 1} 堆果子的重量 a = ${arr[i]}。`);
+
+                const insertedIdx = pq.push(arr[i]);
+                pushStep(18, vars, `呼叫 pq.push(${arr[i]}) 將它放進小頂堆。堆會自動調整，目前最小值 pq.top() 為 ${pq.top()}。`, insertedIdx);
+            }
+
+            vars.a = '-';
+            pushStep(21, vars, '初始化總消耗體力 total_cost = 0（使用 long long 型別避免溢位）。');
+
+            let round = 1;
+            while (pq.size() > 1) {
+                pushStep(24, vars, `檢查迴圈條件：目前 pq.size() = ${pq.size()} > 1，還有多於 1 堆果子，進入第 ${round} 輪合併！`, 0);
+
+                vars.first = pq.top();
+                pushStep(26, vars, `查看目前堆頂最小值：first = pq.top() = ${vars.first}。`, 0);
+
+                pq.pop();
+                pushStep(27, vars, `執行 pq.pop()，將 ${vars.first} 移出小頂堆，剩下的最小值自動補上堆頂。`);
+
+                vars.second = pq.top();
+                pushStep(30, vars, `查看新的堆頂最小值：second = pq.top() = ${vars.second}。`, 0);
+
+                pq.pop();
+                pushStep(31, vars, `執行 pq.pop()，將 ${vars.second} 移出小頂堆。`);
+
+                vars.merged = vars.first + vars.second;
+                pushStep(34, vars, `計算本次合併的新堆重量與消耗體力：merged = ${vars.first} + ${vars.second} = ${vars.merged}。`);
+
+                total_cost += vars.merged;
+                vars.total_cost = total_cost;
+                mergeLog.push(`${vars.first} + ${vars.second} = ${vars.merged}（累計 ${total_cost}）`);
+                pushStep(35, vars, `將本次體力 ${vars.merged} 累加到總體力：total_cost 變為 ${total_cost}。`);
+
+                const newIdx = pq.push(vars.merged);
+                pushStep(38, vars, `呼叫 pq.push(${vars.merged})，將合併後的新果子堆放回小頂堆中，等待後續合併！`, newIdx);
+
+                round++;
+            }
+
+            vars.first = '-';
+            vars.second = '-';
+            vars.merged = '-';
+            pushStep(24, vars, `檢查迴圈條件：目前 pq.size() = ${pq.size()}，只剩下最後 1 大堆果子，跳出 while 迴圈！`, 0);
+
+            pushStep(41, vars, `輸出最終答案：最小體力耗費值為 ${total_cost}！`, -1, String(total_cost));
+
+            pushStep(43, vars, '程式正常結束（return 0）。你已經完整走完一次合併果子的 C++ 執行流程！', -1, String(total_cost));
+
+            return steps;
+        }
+
+        function setSimPreset(str) {
+            document.getElementById('sim-input').value = str;
+            loadSimulationFromInput();
+        }
+
+        function loadSimulationFromInput() {
+            if (autoPlayTimer) toggleAutoPlay();
+            const raw = document.getElementById('sim-input').value.trim();
+            const nums = raw.split(/[\s,]+/).map(Number).filter(n => !isNaN(n) && n > 0);
+
+            if (nums.length === 0) {
+                showToast('請輸入至少 1 個正整數，以空白隔開！', 'error');
+                return;
+            }
+            if (nums.length > 10) {
+                showToast('為了讓二元樹視覺化更清晰，建議輸入不超過 10 堆果子喔！', 'warn');
+                nums.length = 10;
+                document.getElementById('sim-input').value = nums.join(' ');
+            }
+
+            simSteps = generateSimulationSteps(nums);
+            simCurrentStep = 0;
+            renderSimStep();
+            showToast(`已載入 ${nums.length} 堆果子 [${nums.join(', ')}]`, 'success');
+        }
+
+        function renderSimStep() {
+            if (!simSteps.length) return;
+            const step = simSteps[simCurrentStep];
+
+            // 1. 高亮程式碼行
+            document.querySelectorAll('.code-line').forEach(el => el.classList.remove('code-line-active'));
+            const activeLineEl = document.getElementById(`code-line-${step.line}`);
+            if (activeLineEl) {
+                activeLineEl.classList.add('code-line-active');
+                activeLineEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            // 2. 更新進度與解說
+            document.getElementById('step-counter').textContent = `步驟 ${simCurrentStep + 1} / ${simSteps.length}（第 ${step.line} 行）`;
+            const pct = ((simCurrentStep + 1) / simSteps.length) * 100;
+            document.getElementById('step-progress-bar').style.width = `${pct}%`;
+            document.getElementById('step-explanation-text').textContent = step.msg;
+
+            // 按鈕狀態
+            document.getElementById('btn-prev').disabled = simCurrentStep === 0;
+            document.getElementById('btn-prev').classList.toggle('opacity-50', simCurrentStep === 0);
+            document.getElementById('btn-next').disabled = simCurrentStep === simSteps.length - 1;
+            document.getElementById('btn-next').classList.toggle('opacity-50', simCurrentStep === simSteps.length - 1);
+
+            // 3. 更新變數監控
+            document.getElementById('var-n').textContent = step.vars.n;
+            document.getElementById('var-a').textContent = step.vars.a;
+            document.getElementById('var-first').textContent = step.vars.first;
+            document.getElementById('var-second').textContent = step.vars.second;
+            document.getElementById('var-merged').textContent = step.vars.merged;
+            document.getElementById('var-total').textContent = step.vars.total_cost;
+
+            // 4. 更新優先隊列排序視角
+            document.getElementById('pq-size-badge').textContent = `pq.size() = ${step.heap.length}`;
+            const sortedView = document.getElementById('pq-sorted-view');
+            if (step.heap.length === 0) {
+                sortedView.innerHTML = '<span class="text-xs text-slate-400 italic">（目前為空）</span>';
+            } else {
+                const sortedArr = [...step.heap].sort((a, b) => a - b);
+                sortedView.innerHTML = sortedArr.map((val, idx) => `
+                    <div class="px-3 py-1 rounded-lg font-mono text-sm font-bold flex items-center gap-1 ${
+                        idx === 0
+                            ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-200'
+                            : 'bg-white border border-slate-300 text-slate-700'
+                    }">
+                        ${idx === 0 ? '<span class="text-[10px] bg-white/20 px-1 rounded">TOP</span>' : ''}
+                        ${val}
+                    </div>
+                `).join('<span class="text-slate-300 text-xs">→</span>');
+            }
+
+            // 5. 繪製二元小頂堆 SVG
+            renderHeapSVG(step.heap, step.highlightIdx);
+
+            // 6. 合併紀錄與標準輸出
+            const logEl = document.getElementById('sim-merge-log');
+            if (step.mergeLog.length === 0) {
+                logEl.innerHTML = '<span class="text-slate-400 italic">尚未開始合併...</span>';
+            } else {
+                logEl.innerHTML = step.mergeLog.map((item, idx) => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 font-mono text-slate-700">
+                        <span class="text-emerald-600 font-bold">#${idx + 1}</span> ${item}
+                    </div>
+                `).join('');
+            }
+            document.getElementById('sim-stdout').textContent = step.stdout ? step.stdout : '_';
+        }
+
+        // 繪製真實二元堆樹狀圖
+        function renderHeapSVG(heap, highlightIdx) {
+            const svg = document.getElementById('heap-svg');
+            if (heap.length === 0) {
+                svg.innerHTML = `<text x="230" y="100" text-anchor="middle" fill="#94a3b8" font-size="13">小頂堆目前為空</text>`;
+                return;
+            }
+
+            // 計算每個節點的 (x, y) 座標（最多支援 4 層，15 個節點）
+            const coords = [];
+            const levelY = [32, 82, 132, 175];
+            for (let i = 0; i < heap.length; i++) {
+                const level = Math.floor(Math.log2(i + 1));
+                const levelStart = Math.pow(2, level) - 1;
+                const posInLevel = i - levelStart;
+                const nodesInLevel = Math.pow(2, level);
+                const x = (460 / (nodesInLevel + 1)) * (posInLevel + 1);
+                const y = levelY[Math.min(level, 3)];
+                coords.push({ x, y });
+            }
+
+            let svgContent = '';
+            // 先畫連線
+            for (let i = 1; i < heap.length; i++) {
+                const parent = Math.floor((i - 1) / 2);
+                svgContent += `
+                    <line x1="${coords[parent].x}" y1="${coords[parent].y}"
+                          x2="${coords[i].x}" y2="${coords[i].y}"
+                          stroke="#cbd5e1" stroke-width="2" />
+                `;
+            }
+
+            // 再畫節點圓圈與數值
+            for (let i = 0; i < heap.length; i++) {
+                const { x, y } = coords[i];
+                const isRoot = i === 0;
+                const isHighlighted = i === highlightIdx;
+
+                let fill = '#ffffff';
+                let stroke = '#94a3b8';
+                let textFill = '#1e293b';
+
+                if (isHighlighted) {
+                    fill = '#fef08a';
+                    stroke = '#eab308';
+                    textFill = '#854d0e';
+                } else if (isRoot) {
+                    fill = '#10b981';
+                    stroke = '#059669';
+                    textFill = '#ffffff';
+                }
+
+                svgContent += `
+                    <g>
+                        <circle cx="${x}" cy="${y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+                        <text x="${x}" y="${y + 5}" text-anchor="middle" fill="${textFill}" font-family="JetBrains Mono, monospace" font-weight="700" font-size="13">${heap[i]}</text>
+                        ${isRoot ? `<text x="${x}" y="${y - 22}" text-anchor="middle" fill="#059669" font-size="10" font-weight="700">top()</text>` : ''}
+                    </g>
+                `;
+            }
+
+            svg.innerHTML = svgContent;
+        }
+
+        function stepNext() {
+            if (simCurrentStep < simSteps.length - 1) {
+                simCurrentStep++;
+                renderSimStep();
+            } else if (autoPlayTimer) {
+                toggleAutoPlay();
+            }
+        }
+
+        function stepPrev() {
+            if (simCurrentStep > 0) {
+                simCurrentStep--;
+                renderSimStep();
+            }
+        }
+
+        function stepReset() {
+            if (autoPlayTimer) toggleAutoPlay();
+            simCurrentStep = 0;
+            renderSimStep();
+        }
+
+        function toggleAutoPlay() {
+            const btn = document.getElementById('btn-play');
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+                btn.innerHTML = '▶ 自動播放';
+                btn.classList.replace('bg-rose-500', 'bg-amber-500');
+                btn.classList.replace('hover:bg-rose-600', 'hover:bg-amber-600');
+            } else {
+                if (simCurrentStep >= simSteps.length - 1) {
+                    simCurrentStep = 0;
+                    renderSimStep();
+                }
+                const speed = Number(document.getElementById('play-speed').value);
+                btn.innerHTML = '⏸ 暫停播放';
+                btn.classList.replace('bg-amber-500', 'bg-rose-500');
+                btn.classList.replace('hover:bg-amber-600', 'hover:bg-rose-600');
+                autoPlayTimer = setInterval(() => {
+                    if (simCurrentStep < simSteps.length - 1) {
+                        stepNext();
+                    } else {
+                        toggleAutoPlay();
+                    }
+                }, speed);
+            }
+        }
+
+        // 複製程式碼（使用 execCommand 相容 iFrame 環境）
+        function copyCppCode() {
+            const textarea = document.createElement('textarea');
+            textarea.value = CPP_LINES.join('\n');
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製完整 C++ 程式碼到剪貼簿！', 'success');
+            } catch (err) {
+                showToast('複製失敗，請手動選取複製。', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // =========================================================
+        // 階段 4：互動隨堂測驗
+        // =========================================================
+        const QUIZ_QUESTIONS = [
+            {
+                q: '1. 假設有 4 堆果子，重量分別為 [2, 3, 4, 6]。請問使用貪心策略合併成 1 堆，最少需要消耗多少體力？',
+                options: [
+                    'A. 29',
+                    'B. 28',
+                    'C. 30',
+                    'D. 32'
+                ],
+                answer: 0,
+                explain: '步驟：① 合併 2 和 3 得 5（耗費 5），剩下 [4, 5, 6]；② 合併 4 和 5 得 9（耗費 9），剩下 [6, 9]；③ 合併 6 和 9 得 15（耗費 15）。總計 5 + 9 + 15 = 29！'
+            },
+            {
+                q: '2. 在 C++ 中，如果只寫 priority_queue<int> pq; 而沒有加上 greater<int>，會發生什麼事？',
+                options: [
+                    'A. 編譯錯誤，無法執行',
+                    'B. 預設會變成「大頂堆」，每次取出的都是最重的那堆，導致答案錯誤',
+                    'C. 程式依然正確，因為預設就是小頂堆',
+                    'D. 變成普通佇列（先進先出）'
+                ],
+                answer: 1,
+                explain: 'C++ 的 std::priority_queue 預設使用 less<int>，也就是「大頂堆」（最大值在堆頂）。所以這題一定要寫 priority_queue<int, vector<int>, greater<int>> 才能建立小頂堆！'
+            },
+            {
+                q: '3. 在迴圈 while (pq.size() > 1) 中，為什麼合併完 merged = first + second 後，還要執行 pq.push(merged)？',
+                options: [
+                    'A. 只是為了最後輸出堆的大小',
+                    'B. 因為合併後的新果子堆還要參與後續的合併，而且它不一定是目前最輕或最重的',
+                    'C. 因為 pop() 了兩次，必須 push() 兩次才平衡',
+                    'D. 沒有特別作用，可以刪掉'
+                ],
+                answer: 1,
+                explain: '合併產生的新果子堆必須重新參與排序！例如 [2, 3, 4, 6] 合併 2+3=5 後，5 比 4 重、比 6 輕，放回小頂堆後下一輪才會正確選出 4 和 5。'
+            },
+            {
+                q: '4. 使用小頂堆實作「合併果子」的時間複雜度是多少？',
+                options: [
+                    'A. O(n)',
+                    'B. O(n²)',
+                    'C. O(n log n)',
+                    'D. O(log n)'
+                ],
+                answer: 2,
+                explain: '總共有 n-1 次合併，每次合併會執行 2 次 pop 與 1 次 push，每次操作耗時 O(log n)，因此總時間複雜度為 O(n log n)，非常高效！'
+            }
+        ];
+
+        let quizAnswers = [];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => {
+                const userAns = quizAnswers[qIdx];
+                const answered = userAns !== undefined;
+                return `
+                    <div class="p-5 rounded-2xl border ${answered ? (userAns === item.answer ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30') : 'border-slate-200 bg-slate-50/50'}">
+                        <h4 class="font-bold text-slate-900 text-sm sm:text-base mb-3">${item.q}</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${item.options.map((opt, optIdx) => {
+                                let btnClass = 'bg-white border-slate-200 hover:border-emerald-400 text-slate-700';
+                                if (answered) {
+                                    if (optIdx === item.answer) {
+                                        btnClass = 'bg-emerald-600 border-emerald-600 text-white font-bold';
+                                    } else if (optIdx === userAns) {
+                                        btnClass = 'bg-rose-500 border-rose-500 text-white font-bold';
+                                    } else {
+                                        btnClass = 'bg-white/60 border-slate-200 text-slate-400';
+                                    }
+                                }
+                                return `
+                                    <button onclick="answerQuiz(${qIdx}, ${optIdx})" ${answered ? 'disabled' : ''} class="text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition ${answered ? 'cursor-default' : 'cursor-pointer'} ${btnClass}">
+                                        ${opt}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${answered ? `
+                            <div class="mt-3 text-xs sm:text-sm p-3 rounded-xl ${userAns === item.answer ? 'bg-emerald-100/80 text-emerald-900' : 'bg-rose-100/80 text-rose-900'}">
+                                <strong>${userAns === item.answer ? '✅ 答對了！' : '❌ 答錯了！'}</strong> ${item.explain}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            const score = quizAnswers.reduce((acc, ans, idx) => acc + (ans === QUIZ_QUESTIONS[idx].answer ? 1 : 0), 0);
+            document.getElementById('quiz-score').textContent = `${score} / ${QUIZ_QUESTIONS.length}`;
+        }
+
+        function answerQuiz(qIdx, optIdx) {
+            if (quizAnswers[qIdx] !== undefined) return;
+            quizAnswers[qIdx] = optIdx;
+            renderQuiz();
+            if (optIdx === QUIZ_QUESTIONS[qIdx].answer) {
+                showToast('答對了！繼續保持！', 'success');
+            } else {
+                showToast('再看看解析，馬上就會懂喔！', 'warn');
+            }
+        }
+
+        function resetQuiz() {
+            quizAnswers = [];
+            renderQuiz();
+            showToast('測驗已重置！', 'info');
+        }
+
+        // =========================================================
+        // 初始化所有模組
+        // =========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            switchTab(1);
+            initSandbox([1, 2, 9]);
+            renderCodePanel();
+            loadSimulationFromInput();
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>
