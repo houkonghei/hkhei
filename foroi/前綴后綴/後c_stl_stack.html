@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ STL stack 後綴運算互動課件</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Fira Code"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            surface: {
+              850: '#161b26',
+              900: '#0f141e',
+              950: '#0a0e17',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter, Noto Sans TC, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 自訂捲軸樣式，提升程式碼與歷史紀錄表的視覺質感 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    .dark ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* 堆疊推入動畫 */
+    @keyframes stackPushIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-22px) scale(0.92);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(3px) scale(1.03);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-stack-push {
+      animation: stackPushIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 輸出項目彈出動畫 */
+    @keyframes tokenPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.75) translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-token-in {
+      animation: tokenPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 程式碼行高亮平滑過渡 */
+    .code-line {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* C++ 語法高亮配色（深色與淺色主題自適應） */
+    .tok-kw { color: #c084fc; font-weight: 600; }
+    .tok-type { color: #38bdf8; font-weight: 600; }
+    .tok-stl { color: #fbbf24; font-weight: 600; }
+    .tok-str { color: #fb923c; }
+    .tok-num { color: #34d399; }
+    .tok-cmt { color: #64748b; font-style: italic; }
+    .tok-pre { color: #f472b6; }
+
+    html:not(.dark) .tok-kw { color: #9333ea; }
+    html:not(.dark) .tok-type { color: #0284c7; }
+    html:not(.dark) .tok-stl { color: #b45309; }
+    html:not(.dark) .tok-str { color: #c2410c; }
+    html:not(.dark) .tok-num { color: #059669; }
+    html:not(.dark) .tok-cmt { color: #64748b; }
+    html:not(.dark) .tok-pre { color: #db2777; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-surface-950 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-surface-900/90 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 標題與課程識別 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+          <!-- Stack Icon SVG -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 13l10 5 10-5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 18l10 5 10-5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+            C++ STL <code class="font-mono text-indigo-600 dark:text-cyan-400">std::stack</code> 後綴運算互動課件
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+            中綴轉後綴 (Infix → Postfix) 與後綴求值 (Postfix Evaluation) 逐步視覺化教學
+          </p>
+        </div>
+      </div>
+
+      <!-- 右側工具：鍵盤提示 & 深淺色切換 -->
+      <div class="flex items-center gap-2">
+        <span class="hidden lg:inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+          <kbd class="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 shadow-sm text-[11px]">←</kbd>
+          <kbd class="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 shadow-sm text-[11px]">→</kbd>
+          單步切換
+          <span class="mx-1 opacity-40">|</span>
+          <kbd class="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 shadow-sm text-[11px]">Space</kbd>
+          播放/暫停
+        </span>
+        <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer" title="切換深色/淺色教室主題">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">淺色模式</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 模組分頁導覽列 -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2.5 overflow-x-auto">
+      <nav class="flex items-center gap-2 min-w-max" role="tablist">
+        <button data-tab="intro" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+          <span>📚</span> 1. 概念與範例對照
+        </button>
+        <button data-tab="infix" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+          <span>🔄</span> 2. 階段一：中綴轉後綴
+        </button>
+        <button data-tab="postfix" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+          <span>🧮</span> 3. 階段二：後綴式求值
+        </button>
+        <button data-tab="codequiz" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+          <span>💻</span> 4. 完整 C++ 與隨堂測驗
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 浮動提示訊息 (取代 alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- 分頁 1：概念與經典範例對照表                               -->
+    <!-- ========================================================= -->
+    <section id="tab-intro" class="tab-panel space-y-6">
+      <!-- 核心概念卡片 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-surface-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">1</span>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">為什麼電腦喜歡「後綴式」？</h2>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            人類習慣寫<strong class="text-slate-900 dark:text-white">中綴式 (Infix)</strong> 如 <code class="font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-cyan-400">(3 + 5) * 2 - 4</code>，需要靠「括號」和「先乘除後加減」判斷順序。
+          </p>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-2">
+            而<strong class="text-slate-900 dark:text-white">後綴式 (Postfix)</strong> 如 <code class="font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400">3 5 + 2 * 4 -</code> <strong class="text-amber-600 dark:text-amber-400">完全不需要括號</strong>！電腦只需從左到右線性掃描一次，搭配「堆疊 (Stack)」就能瞬間算出答案。
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-surface-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">2</span>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">核心結構：C++ STL <code class="font-mono">stack</code></h2>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+            堆疊遵循 <strong class="text-purple-600 dark:text-purple-400">LIFO（後進先出，Last In First Out）</strong> 原則，就像疊盤子一樣，只能從最頂端放入或取出：
+          </p>
+          <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <span class="text-amber-600 dark:text-amber-400 font-bold">st.push(x)</span>
+              <div class="text-slate-500 dark:text-slate-400 font-sans mt-0.5">推入元素到頂端</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <span class="text-rose-600 dark:text-rose-400 font-bold">st.pop()</span>
+              <div class="text-slate-500 dark:text-slate-400 font-sans mt-0.5">彈出頂端（無回傳值！）</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <span class="text-cyan-600 dark:text-cyan-400 font-bold">st.top()</span>
+              <div class="text-slate-500 dark:text-slate-400 font-sans mt-0.5">查看頂端元素</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold">st.empty()</span>
+              <div class="text-slate-500 dark:text-slate-400 font-sans mt-0.5">檢查堆疊是否為空</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-surface-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">3</span>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">兩階段解題流程</h2>
+          </div>
+          <ol class="text-sm text-slate-600 dark:text-slate-300 space-y-2.5">
+            <li class="flex items-start gap-2">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 shrink-0 mt-0.5">階段一</span>
+              <span>使用 <code class="font-mono text-xs text-cyan-600 dark:text-cyan-400">stack&lt;char&gt;</code> 暫存<strong>運算子與括號</strong>，依優先級將中綴轉成後綴。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shrink-0 mt-0.5">階段二</span>
+              <span>使用 <code class="font-mono text-xs text-cyan-600 dark:text-cyan-400">stack&lt;double&gt;</code> 暫存<strong>數字</strong>，遇到運算子就彈出兩個數字計算（<strong class="text-rose-600 dark:text-rose-400">先彈出右邊，後彈出左邊</strong>）再推回！</span>
+            </li>
+          </ol>
+          <div class="mt-4 flex gap-2">
+            <button onclick="switchTab('infix')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition cursor-pointer">
+              進入階段一演示 →
+            </button>
+            <button onclick="switchTab('postfix')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition cursor-pointer">
+              進入階段二演示 →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 經典範例對照表 (對應教材圖片 例子.png) -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">經典範例對照表（由淺入深）</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">點擊右側「載入模擬」按鈕，可直接跳轉並逐步觀察該題的堆疊變化！</p>
+          </div>
+          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+            互動課堂範例
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-3.5 px-4 font-bold">難度 / 情境</th>
+                <th class="py-3.5 px-4 font-bold">中綴 (Infix)</th>
+                <th class="py-3.5 px-4 font-bold">前綴 (Prefix)</th>
+                <th class="py-3.5 px-4 font-bold">後綴 (Postfix)</th>
+                <th class="py-3.5 px-4 font-bold">運算順序解析</th>
+                <th class="py-3.5 px-4 font-bold text-right">互動操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">1. 基礎單一運算</td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">A + B</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">+ A B</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">A B +</code></td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">最基本的結構：運算子移到最後。</td>
+                <td class="py-3.5 px-4 text-right">
+                  <button onclick="loadInfixAndGo('A + B')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 transition cursor-pointer">轉換演示</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">2. 括號改變優先級</td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">(A + B) * C</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">* + A B C</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">A B + C *</code></td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">先算 <code class="font-mono">A+B</code>（變成 <code class="font-mono">AB+</code>），再與 <code class="font-mono">C</code> 相乘。</td>
+                <td class="py-3.5 px-4 text-right">
+                  <button onclick="loadInfixAndGo('(A + B) * C')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 transition cursor-pointer">轉換演示</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">3. 雙括號獨立運算</td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">(A + B) * (C - D)</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">* + A B - C D</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">A B + C D - *</code></td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">左邊與右邊各自轉換後，再用 <code class="font-mono">*</code> 結合。</td>
+                <td class="py-3.5 px-4 text-right">
+                  <button onclick="loadInfixAndGo('(A + B) * (C - D)')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 transition cursor-pointer">轉換演示</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">4. 連續同級運算</td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">A - B + C</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">+ - A B C</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">A B - C +</code></td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">同級由左至右：先算 <code class="font-mono">(A-B)</code>，再把結果與 <code class="font-mono">C</code> 相加。</td>
+                <td class="py-3.5 px-4 text-right">
+                  <button onclick="loadInfixAndGo('A - B + C')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 transition cursor-pointer">轉換演示</button>
+                </td>
+              </tr>
+              <tr class="bg-amber-50/50 dark:bg-amber-500/5 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition">
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <span class="text-amber-500">★</span> 5. 實際數字計算
+                </td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold">(3 + 5) * 2 - 4</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">- * + 3 5 2 4</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-bold">3 5 + 2 * 4 -</code></td>
+                <td class="py-3.5 px-4 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium">最終結果為 <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono font-bold">12</span></td>
+                <td class="py-3.5 px-4 text-right">
+                  <div class="inline-flex gap-1.5">
+                    <button onclick="loadInfixAndGo('(3 + 5) * 2 - 4')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer">轉換</button>
+                    <button onclick="loadPostfixAndGo('3 5 + 2 * 4 -')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">求值</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 電腦思考方式速覽 (對應教材圖片 后綴計算結果過程.png) -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-2">
+          💡 體驗電腦的思考方式：後綴式 <code class="font-mono text-emerald-600 dark:text-emerald-400">3 5 + 2 * 4 -</code> 如何一步步變成 <code class="font-mono text-amber-600 dark:text-amber-400">12</code>？
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+          規則：從左往右看，每看到一個運算子，就抓取它「緊鄰的前兩個數字」來算（在程式中就是從 <code class="font-mono">std::stack</code> 彈出頂端兩個數字）。
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+            <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1.5">第 1 次化簡</div>
+            <div class="font-mono text-sm mb-2">
+              <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold">3 5 +</span> 2 * 4 -
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">看到 <code class="font-mono font-bold">+</code>，抓前面的 <strong>3</strong> 和 <strong>5</strong> 相加變成 <strong class="text-emerald-600 dark:text-emerald-400">8</strong></p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+            <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1.5">第 2 次化簡</div>
+            <div class="font-mono text-sm mb-2">
+              <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold">8 2 *</span> 4 -
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">看到 <code class="font-mono font-bold">*</code>，抓前面的 <strong>8</strong> 和 <strong>2</strong> 相乘變成 <strong class="text-emerald-600 dark:text-emerald-400">16</strong></p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+            <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1.5">第 3 次化簡（結束）</div>
+            <div class="font-mono text-sm mb-2">
+              <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold">16 4 -</span> → <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">12</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">看到 <code class="font-mono font-bold">-</code>，抓前面的 <strong>16</strong> 減 <strong>4</strong> 變成最終答案 <strong class="text-emerald-600 dark:text-emerald-400">12</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 2：階段一：中綴轉後綴視覺化 (Infix -> Postfix)        -->
+    <!-- ========================================================= -->
+    <section id="tab-infix" class="tab-panel hidden space-y-5">
+      <!-- 控制與輸入面板 -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
+          <div class="flex-1 flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <label for="infixInput" class="sr-only">輸入中綴算式</label>
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 uppercase">中綴算式</span>
+              <input id="infixInput" type="text" value="(3 + 5) * 2 - 4"
+                class="w-full pl-24 pr-4 py-2.5 rounded-xl font-mono text-sm sm:text-base bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="例如: (3 + 5) * 2 - 4" />
+            </div>
+            <button id="infixRunBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/20 transition shrink-0 cursor-pointer">
+              載入並分析
+            </button>
+          </div>
+
+          <!-- 預設範例按鈕 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">範例：</span>
+            <button onclick="setInfixPreset('(3 + 5) * 2 - 4')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">(3+5)*2-4</button>
+            <button onclick="setInfixPreset('(A + B) * (C - D)')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">(A+B)*(C-D)</button>
+            <button onclick="setInfixPreset('A - B + C')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">A-B+C</button>
+            <button onclick="setInfixPreset('10 + 2 * (8 - 3) / 5')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">多數位算式</button>
+          </div>
+        </div>
+
+        <!-- 錯誤提示區 -->
+        <div id="infixError" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold"></div>
+
+        <!-- 播放控制列 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <button id="infixResetBtn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="回到起點">⏮</button>
+            <button id="infixPrevBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">◀ 上一步</button>
+            <button id="infixPlayBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition min-w-[104px] cursor-pointer">▶ 自動播放</button>
+            <button id="infixNextBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition cursor-pointer">下一步 ▶</button>
+          </div>
+
+          <!-- 步驟進度條與速度 -->
+          <div class="flex flex-wrap items-center gap-4 flex-1 justify-end">
+            <div class="flex items-center gap-2 min-w-[160px] flex-1 max-w-xs">
+              <span id="infixStepCounter" class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">步驟 0 / 0</span>
+              <input id="infixScrubber" type="range" min="0" max="0" value="0" class="w-full accent-indigo-500 cursor-pointer" />
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <span>速度</span>
+              <select id="infixSpeed" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-mono text-xs cursor-pointer">
+                <option value="1800">0.5x (慢速講解)</option>
+                <option value="1100" selected>1.0x (標準)</option>
+                <option value="650">1.5x (快速)</option>
+                <option value="350">2.5x (極速)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主視覺化區域：左圖解、右同步 C++ 程式碼 -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- 左側 (7欄)：輸入串流 + 堆疊容器 + 輸出區 + 說明 -->
+        <div class="xl:col-span-7 space-y-4">
+          <!-- 動作說明橫幅 -->
+          <div id="infixExplanationBox" class="rounded-2xl p-4 border-l-4 border-indigo-500 bg-indigo-50/80 dark:bg-indigo-500/10 border border-indigo-200/70 dark:border-indigo-500/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span id="infixActionBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">準備就緒</span>
+              <span id="infixRuleHint" class="text-xs font-mono text-indigo-700 dark:text-indigo-300 font-semibold"></span>
+            </div>
+            <p id="infixExplanationText" class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+              點擊「下一步 ▶」或按鍵盤右方向鍵開始逐步觀察中綴轉後綴的過程。
+            </p>
+          </div>
+
+          <!-- 輸入 Token 掃描列 -->
+          <div class="bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">輸入算式掃描器 (Input Tokens)</h3>
+              <span class="text-xs text-slate-400">優先級：<code class="font-mono text-amber-600 dark:text-amber-400">* / (2)</code> &gt; <code class="font-mono text-cyan-600 dark:text-cyan-400">+ - (1)</code></span>
+            </div>
+            <div id="infixTokenStream" class="flex flex-wrap items-center gap-2 min-h-[56px]"></div>
+          </div>
+
+          <!-- 堆疊視覺化與輸出串列 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- std::stack<char> 視覺容器 -->
+            <div class="md:col-span-5 bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-xs font-bold font-mono text-indigo-600 dark:text-cyan-400">std::stack&lt;char&gt; st</h3>
+                  <p class="text-[11px] text-slate-400">運算子堆疊（後進先出）</p>
+                </div>
+                <span id="infixStackSizeBadge" class="text-xs font-mono px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">size: 0</span>
+              </div>
+
+              <!-- 桶狀堆疊區 -->
+              <div class="flex-1 flex flex-col justify-end min-h-[220px] p-3 rounded-b-2xl rounded-t-md border-x-4 border-b-4 border-slate-300 dark:border-slate-600 bg-slate-50/70 dark:bg-slate-950/60 relative">
+                <div class="absolute top-1.5 right-2 text-[10px] font-mono text-slate-400 uppercase">↑ TOP (開口)</div>
+                <div id="infixStackVisual" class="flex flex-col-reverse gap-2 w-full">
+                  <!-- JS 動態插入堆疊元素 -->
+                </div>
+                <div id="infixStackEmptyMsg" class="m-auto text-xs font-mono text-slate-400 text-center py-8">
+                  [ 堆疊為空 ]<br />
+                  <span class="text-[11px] opacity-75">st.empty() == true</span>
+                </div>
+              </div>
+              <div class="text-center text-[11px] font-mono text-slate-400 mt-1.5">BOTTOM (堆疊底部)</div>
+            </div>
+
+            <!-- 輸出結果 (Output) -->
+            <div class="md:col-span-7 bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 class="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400">string output (後綴輸出結果)</h3>
+                    <p class="text-[11px] text-slate-400">數字直接進入；彈出的運算子接在後方</p>
+                  </div>
+                </div>
+                <div id="infixOutputStream" class="flex flex-wrap items-center gap-2 min-h-[110px] p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-dashed border-slate-300 dark:border-slate-700 content-start">
+                  <span class="text-xs font-mono text-slate-400 italic">尚未有輸出...</span>
+                </div>
+              </div>
+
+              <!-- 變數監控面板 -->
+              <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">即時 C++ 變數狀態 (Watch)</div>
+                <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">tok</div>
+                    <div id="infixWatchTok" class="font-bold text-amber-600 dark:text-amber-400 truncate">-</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">st.top()</div>
+                    <div id="infixWatchTop" class="font-bold text-cyan-600 dark:text-cyan-400 truncate">N/A</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">st.empty()</div>
+                    <div id="infixWatchEmpty" class="font-bold text-purple-600 dark:text-purple-400">true</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 轉換完成後，一鍵帶入階段二求值 -->
+              <div id="infixToEvalBanner" class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                  🎉 轉換完成！這是純數字後綴式，可直接進入階段二求值！
+                </div>
+                <button id="sendToPostfixBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition cursor-pointer">
+                  帶入階段二求值 →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側 (5欄)：同步高亮 C++ STL 程式碼 -->
+        <div class="xl:col-span-5 bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="ml-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-200">infix_to_postfix.cpp</span>
+            </div>
+            <button onclick="copyCodeBlock('infix')" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition cursor-pointer">
+              📋 複製程式碼
+            </button>
+          </div>
+          <div id="infixCodeContainer" class="p-3 font-mono text-[12px] sm:text-[13px] leading-6 overflow-x-auto bg-white dark:bg-[#0d1117]">
+            <!-- JS 動態渲染程式碼行 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 階段一完整步驟紀錄表 (對應教材圖片 中轉后1.png / 中轉后2.png) -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">堆疊變化紀錄表（點擊任意列可跳轉至該步驟）</h3>
+          </div>
+          <span class="text-xs font-mono text-slate-400">堆疊狀態格式：[底 → 頂]</span>
+        </div>
+        <div class="overflow-x-auto max-h-[300px] overflow-y-auto" id="infixTableScroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-2.5 px-4 font-bold w-16">步驟</th>
+                <th class="py-2.5 px-4 font-bold w-24">讀取字元</th>
+                <th class="py-2.5 px-4 font-bold">動作說明</th>
+                <th class="py-2.5 px-4 font-bold">堆疊狀態 [底 → 頂]</th>
+                <th class="py-2.5 px-4 font-bold">目前輸出結果 (Output)</th>
+              </tr>
+            </thead>
+            <tbody id="infixHistoryBody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 3：階段二：後綴運算式求值視覺化 (Postfix Evaluation)  -->
+    <!-- ========================================================= -->
+    <section id="tab-postfix" class="tab-panel hidden space-y-5">
+      <!-- 控制與輸入面板 -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
+          <div class="flex-1 flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <label for="postfixInput" class="sr-only">輸入後綴算式（以空白分隔）</label>
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 uppercase">後綴算式</span>
+              <input id="postfixInput" type="text" value="3 5 + 2 * 4 -"
+                class="w-full pl-24 pr-4 py-2.5 rounded-xl font-mono text-sm sm:text-base bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                placeholder="以空白分隔，例如: 3 5 + 2 * 4 -" />
+            </div>
+            <button id="postfixRunBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-500/20 transition shrink-0 cursor-pointer">
+              載入並求值
+            </button>
+          </div>
+
+          <!-- 預設範例按鈕 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">範例：</span>
+            <button onclick="setPostfixPreset('3 5 + 2 * 4 -')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">3 5 + 2 * 4 -</button>
+            <button onclick="setPostfixPreset('10 2 - 4 /')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">減除順序陷阱</button>
+            <button onclick="setPostfixPreset('10 2 8 3 - * 5 / +')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">綜合多數位</button>
+          </div>
+        </div>
+
+        <div id="postfixError" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold"></div>
+
+        <!-- 播放控制列 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <button id="postfixResetBtn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="回到起點">⏮</button>
+            <button id="postfixPrevBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">◀ 上一步</button>
+            <button id="postfixPlayBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition min-w-[104px] cursor-pointer">▶ 自動播放</button>
+            <button id="postfixNextBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition cursor-pointer">下一步 ▶</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 flex-1 justify-end">
+            <div class="flex items-center gap-2 min-w-[160px] flex-1 max-w-xs">
+              <span id="postfixStepCounter" class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">步驟 0 / 0</span>
+              <input id="postfixScrubber" type="range" min="0" max="0" value="0" class="w-full accent-emerald-500 cursor-pointer" />
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <span>速度</span>
+              <select id="postfixSpeed" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-mono text-xs cursor-pointer">
+                <option value="1800">0.5x (慢速講解)</option>
+                <option value="1100" selected>1.0x (標準)</option>
+                <option value="650">1.5x (快速)</option>
+                <option value="350">2.5x (極速)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主視覺化區域：左圖解 + CPU 運算暫存區、右同步 C++ 程式碼 -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- 左側 (7欄) -->
+        <div class="xl:col-span-7 space-y-4">
+          <!-- 動作說明橫幅 -->
+          <div id="postfixExplanationBox" class="rounded-2xl p-4 border-l-4 border-emerald-500 bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span id="postfixActionBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">準備就緒</span>
+              <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">⚠️ 鐵則：先彈出右運算元 (b)，後彈出左運算元 (a)</span>
+            </div>
+            <p id="postfixExplanationText" class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+              點擊「下一步 ▶」觀察電腦如何利用堆疊求值。
+            </p>
+          </div>
+
+          <!-- 後綴 Token 掃描列 -->
+          <div class="bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">後綴算式掃描器 (Postfix Tokens)</h3>
+              <span class="text-xs text-slate-400">從左到右線性掃描一次 O(N)</span>
+            </div>
+            <div id="postfixTokenStream" class="flex flex-wrap items-center gap-2 min-h-[56px]"></div>
+          </div>
+
+          <!-- 堆疊容器 + ALU 運算台 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- std::stack<double> 數值堆疊 -->
+            <div class="md:col-span-5 bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400">std::stack&lt;double&gt; st</h3>
+                  <p class="text-[11px] text-slate-400">數值堆疊（存放運算元）</p>
+                </div>
+                <span id="postfixStackSizeBadge" class="text-xs font-mono px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">size: 0</span>
+              </div>
+
+              <div class="flex-1 flex flex-col justify-end min-h-[220px] p-3 rounded-b-2xl rounded-t-md border-x-4 border-b-4 border-slate-300 dark:border-slate-600 bg-slate-50/70 dark:bg-slate-950/60 relative">
+                <div class="absolute top-1.5 right-2 text-[10px] font-mono text-slate-400 uppercase">↑ TOP (開口)</div>
+                <div id="postfixStackVisual" class="flex flex-col-reverse gap-2 w-full"></div>
+                <div id="postfixStackEmptyMsg" class="m-auto text-xs font-mono text-slate-400 text-center py-8">
+                  [ 堆疊為空 ]<br />
+                  <span class="text-[11px] opacity-75">st.empty() == true</span>
+                </div>
+              </div>
+              <div class="text-center text-[11px] font-mono text-slate-400 mt-1.5">BOTTOM (堆疊底部)</div>
+            </div>
+
+            <!-- CPU 運算暫存台 (強調 a 與 b 的彈出順序！) -->
+            <div class="md:col-span-7 bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">運算暫存區 (ALU 計算台)</h3>
+
+                <!-- 視覺化 a [op] b = res -->
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+                  <div class="grid grid-cols-5 items-center gap-2 text-center font-mono">
+                    <!-- 左運算元 a (第2個彈出) -->
+                    <div class="flex flex-col items-center">
+                      <span class="text-[10px] font-sans font-bold text-cyan-600 dark:text-cyan-400 mb-1">左運算元 a</span>
+                      <div id="aluSlotA" class="w-full py-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-lg font-extrabold text-slate-400 transition">?</div>
+                      <span class="text-[10px] font-sans text-slate-400 mt-1">② 後彈出</span>
+                    </div>
+
+                    <!-- 運算子 op -->
+                    <div class="flex flex-col items-center">
+                      <span class="text-[10px] font-sans text-slate-400 mb-1">運算子</span>
+                      <div id="aluSlotOp" class="w-11 h-11 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-lg font-extrabold text-slate-500 dark:text-slate-400 transition">?</div>
+                      <span class="text-[10px] opacity-0 mt-1">.</span>
+                    </div>
+
+                    <!-- 右運算元 b (第1個彈出) -->
+                    <div class="flex flex-col items-center">
+                      <span class="text-[10px] font-sans font-bold text-rose-600 dark:text-rose-400 mb-1">右運算元 b</span>
+                      <div id="aluSlotB" class="w-full py-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-lg font-extrabold text-slate-400 transition">?</div>
+                      <span class="text-[10px] font-sans text-rose-500 dark:text-rose-400 font-bold mt-1">① 先彈出!</span>
+                    </div>
+
+                    <!-- 等號 -->
+                    <div class="text-xl font-bold text-slate-400">=</div>
+
+                    <!-- 結果 res -->
+                    <div class="flex flex-col items-center">
+                      <span class="text-[10px] font-sans font-bold text-emerald-600 dark:text-emerald-400 mb-1">結果 res</span>
+                      <div id="aluSlotRes" class="w-full py-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-lg font-extrabold text-slate-400 transition">?</div>
+                      <span class="text-[10px] font-sans text-emerald-600 dark:text-emerald-400 mt-1">③ 推回堆疊</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 最終答案慶祝框 -->
+              <div id="postfixFinalBanner" class="hidden p-3.5 rounded-xl bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 border border-emerald-400/50 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">✅ 掃描結束！堆疊最後剩下的數字就是答案：</div>
+                  <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">return st.top();</div>
+                </div>
+                <div id="postfixFinalAnswer" class="text-2xl font-mono font-black px-4 py-1.5 rounded-xl bg-emerald-600 text-white shadow-md">12</div>
+              </div>
+
+              <!-- 變數監控面板 -->
+              <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">即時 C++ 變數狀態 (Watch)</div>
+                <div class="grid grid-cols-4 gap-2 font-mono text-xs">
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">tok</div>
+                    <div id="postfixWatchTok" class="font-bold text-amber-600 dark:text-amber-400 truncate">-</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">b (右)</div>
+                    <div id="postfixWatchB" class="font-bold text-rose-600 dark:text-rose-400 truncate">-</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">a (左)</div>
+                    <div id="postfixWatchA" class="font-bold text-cyan-600 dark:text-cyan-400 truncate">-</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">res</div>
+                    <div id="postfixWatchRes" class="font-bold text-emerald-600 dark:text-emerald-400 truncate">-</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側 (5欄)：同步高亮 C++ STL 求值程式碼 -->
+        <div class="xl:col-span-5 bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="ml-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-200">evaluate_postfix.cpp</span>
+            </div>
+            <button onclick="copyCodeBlock('postfix')" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition cursor-pointer">
+              📋 複製程式碼
+            </button>
+          </div>
+          <div id="postfixCodeContainer" class="p-3 font-mono text-[12px] sm:text-[13px] leading-6 overflow-x-auto bg-white dark:bg-[#0d1117]">
+            <!-- JS 動態渲染程式碼行 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 階段二步驟紀錄表 -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">求值堆疊變化紀錄表（點擊任意列可跳轉）</h3>
+          <span class="text-xs font-mono text-slate-400">堆疊狀態格式：[底 → 頂]</span>
+        </div>
+        <div class="overflow-x-auto max-h-[300px] overflow-y-auto" id="postfixTableScroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-2.5 px-4 font-bold w-16">步驟</th>
+                <th class="py-2.5 px-4 font-bold w-24">讀取 Token</th>
+                <th class="py-2.5 px-4 font-bold">動作與運算說明</th>
+                <th class="py-2.5 px-4 font-bold">數值堆疊 [底 → 頂]</th>
+              </tr>
+            </thead>
+            <tbody id="postfixHistoryBody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 4：完整可編譯 C++ 程式碼與隨堂測驗                    -->
+    <!-- ========================================================= -->
+    <section id="tab-codequiz" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左側：完整 C++ 程式與初學者常見地雷 -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">完整可編譯 C++17 程式碼（中綴轉後綴 + 求值）</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">可直接複製到 Dev-C++ / VS Code / OnlineGDB 編譯執行</p>
+              </div>
+              <button onclick="copyCodeBlock('full')" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition cursor-pointer">
+                📋 複製完整程式碼
+              </button>
+            </div>
+            <div id="fullCppContainer" class="p-4 font-mono text-xs sm:text-[13px] leading-6 overflow-x-auto max-h-[540px] overflow-y-auto bg-white dark:bg-[#0d1117]"></div>
+          </div>
+
+          <!-- C++ STL stack 常見地雷提醒 -->
+          <div class="bg-amber-50/90 dark:bg-amber-500/10 rounded-2xl p-5 border border-amber-200 dark:border-amber-500/30 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-2">
+              ⚠️ C++ 初學者使用 <code class="font-mono">std::stack</code> 的 3 大地雷
+            </h3>
+            <ul class="text-xs sm:text-sm text-amber-900/90 dark:text-amber-200/90 space-y-2 list-disc list-inside">
+              <li><strong>地雷 1：<code class="font-mono">int x = st.pop();</code> 會編譯錯誤！</strong> C++ 的 <code class="font-mono">pop()</code> 回傳型別是 <code class="font-mono">void</code>，必須先 <code class="font-mono">x = st.top();</code> 再 <code class="font-mono">st.pop();</code>。</li>
+              <li><strong>地雷 2：對空堆疊呼叫 <code class="font-mono">top()</code> 或 <code class="font-mono">pop()</code> 會導致程式當機 (Segmentation Fault)！</strong> 使用前務必檢查 <code class="font-mono">!st.empty()</code>。</li>
+              <li><strong>地雷 3：減法與除法寫反順序！</strong> 因為後進先出，先取出的是右邊數字 <code class="font-mono">b</code>，後取出的是左邊數字 <code class="font-mono">a</code>，計算時必須寫 <code class="font-mono">a - b</code> 與 <code class="font-mono">a / b</code>。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 右側：互動隨堂小測驗 -->
+        <div class="lg:col-span-5 bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🎯 隨堂互動小測驗</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">檢驗學生對後綴運算與 C++ stack 的理解</p>
+            </div>
+            <span id="quizScoreBadge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">得分: 0 / 5</span>
+          </div>
+
+          <div id="quizContainer" class="p-5 space-y-5">
+            <!-- JS 動態生成題目 -->
+          </div>
+
+          <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+            <button id="resetQuizBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 transition cursor-pointer">
+              🔄 重新作答
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    C++ STL <code class="font-mono">std::stack</code> 演算法視覺化互動課件 · 適用於課堂投影與學生自主演練
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- 核心互動邏輯與模擬引擎 (JavaScript)                         -->
+  <!-- ========================================================= -->
+  <script>
+    'use strict';
+
+    /* =========================================================
+     * 1. 程式碼範本定義 (與視覺化步驟行號 1-to-1 對應)
+     * ========================================================= */
+    const INFIX_CPP_LINES = [
+      '#include <stack>',
+      '#include <string>',
+      '#include <vector>',
+      'using namespace std;',
+      '',
+      'int prec(char op) {',
+      '    if (op == \'+\' || op == \'-\') return 1;',
+      '    if (op == \'*\' || op == \'/\') return 2;',
+      '    return 0;',
+      '}',
+      '',
+      'string infixToPostfix(vector<string>& tokens) {',
+      '    stack<char> st;           // 運算子堆疊',
+      '    string output = "";',
+      '    for (string tok : tokens) {',
+      '        if (isalnum(tok[0])) {          // 1. 數字或變數',
+      '            output += tok + " ";        //    直接加入輸出',
+      '        } else if (tok == "(") {        // 2. 左括號',
+      '            st.push(\'(\');               //    直接推入堆疊',
+      '        } else if (tok == ")") {        // 3. 右括號',
+      '            while (!st.empty() && st.top() != \'(\') {',
+      '                output += string(1, st.top()) + " ";',
+      '                st.pop();               //    彈出直到遇見 \'(\'',
+      '            }',
+      '            if (!st.empty()) st.pop();  //    丟棄 \'(\'',
+      '        } else {                        // 4. 運算子 + - * /',
+      '            char op = tok[0];',
+      '            while (!st.empty() && st.top() != \'(\' && prec(st.top()) >= prec(op)) {',
+      '                output += string(1, st.top()) + " ";',
+      '                st.pop();               //    先彈出高/同級運算子',
+      '            }',
+      '            st.push(op);                //    推入當前運算子',
+      '        }',
+      '    }',
+      '    while (!st.empty()) {               // 5. 清空剩餘堆疊',
+      '        output += string(1, st.top()) + " ";',
+      '        st.pop();',
+      '    }',
+      '    return output;',
+      '}'
+    ];
+
+    const POSTFIX_CPP_LINES = [
+      '#include <stack>',
+      '#include <sstream>',
+      '#include <string>',
+      'using namespace std;',
+      '',
+      'double evaluatePostfix(string postfix) {',
+      '    stack<double> st;            // 數值堆疊 (LIFO)',
+      '    stringstream ss(postfix);    // 按空白切割 Token',
+      '    string tok;',
+      '    while (ss >> tok) {',
+      '        if (tok == "+" || tok == "-" || tok == "*" || tok == "/") {',
+      '            // ⚠️ 先彈出右運算元 b，再彈出左運算元 a',
+      '            double b = st.top(); // 1. 讀取右運算元 b',
+      '            st.pop();            //    彈出頂端',
+      '            double a = st.top(); // 2. 讀取左運算元 a',
+      '            st.pop();            //    彈出頂端',
+      '            double res = 0;      // 3. 計算 a op b',
+      '            if (tok == "+")      res = a + b;',
+      '            else if (tok == "-") res = a - b;',
+      '            else if (tok == "*") res = a * b;',
+      '            else if (tok == "/") res = a / b;',
+      '            st.push(res);        // 4. 結果推回堆疊',
+      '        } else {',
+      '            double num = stod(tok); // 遇到數字：字串轉數值',
+      '            st.push(num);           // 推入堆疊',
+      '        }',
+      '    }',
+      '    return st.top();             // 最後剩下的就是答案',
+      '}'
+    ];
+
+    const FULL_CPP_CODE = `#include <iostream>
+#include <stack>
+#include <string>
+#include <sstream>
+#include <vector>
+#include <cctype>
+using namespace std;
+
+// 定義運算子優先級
+int prec(char op) {
+    if (op == '+' || op == '-') return 1;
+    if (op == '*' || op == '/') return 2;
+    return 0;
+}
+
+// 將中綴算式切分為 Token（支援多數位數字與括號）
+vector<string> tokenize(const string& expr) {
+    vector<string> tokens;
+    for (size_t i = 0; i < expr.size(); ) {
+        if (isspace(expr[i])) {
+            i++;
+        } else if (isdigit(expr[i])) {
+            string num;
+            while (i < expr.size() && isdigit(expr[i])) num += expr[i++];
+            tokens.push_back(num);
+        } else {
+            tokens.push_back(string(1, expr[i++]));
+        }
+    }
+    return tokens;
+}
+
+// 階段一：中綴轉後綴 (使用 std::stack<char>)
+string infixToPostfix(const string& expr) {
+    vector<string> tokens = tokenize(expr);
+    stack<char> st;
+    string output = "";
+
+    for (const string& tok : tokens) {
+        if (isalnum(tok[0])) {
+            output += tok + " ";
+        } else if (tok == "(") {
+            st.push('(');
+        } else if (tok == ")") {
+            while (!st.empty() && st.top() != '(') {
+                output += string(1, st.top()) + " ";
+                st.pop();
+            }
+            if (!st.empty()) st.pop(); // 丟棄左括號 '('
+        } else {
+            char op = tok[0];
+            while (!st.empty() && st.top() != '(' && prec(st.top()) >= prec(op)) {
+                output += string(1, st.top()) + " ";
+                st.pop();
+            }
+            st.push(op);
+        }
+    }
+
+    while (!st.empty()) {
+        output += string(1, st.top()) + " ";
+        st.pop();
+    }
+    return output;
+}
+
+// 階段二：後綴運算式求值 (使用 std::stack<double>)
+double evaluatePostfix(const string& postfix) {
+    stack<double> st;
+    stringstream ss(postfix);
+    string tok;
+
+    while (ss >> tok) {
+        if (tok == "+" || tok == "-" || tok == "*" || tok == "/") {
+            // 注意 LIFO 順序：先彈出的是右運算元 b，後彈出的是左運算元 a
+            double b = st.top(); st.pop();
+            double a = st.top(); st.pop();
+
+            if (tok == "+") st.push(a + b);
+            else if (tok == "-") st.push(a - b);
+            else if (tok == "*") st.push(a * b);
+            else if (tok == "/") st.push(a / b);
+        } else {
+            st.push(stod(tok));
+        }
+    }
+    return st.top();
+}
+
+int main() {
+    string expr = "(3 + 5) * 2 - 4";
+    string postfix = infixToPostfix(expr);
+    double ans = evaluatePostfix(postfix);
+
+    cout << "中綴算式: " << expr << endl;
+    cout << "後綴算式: " << postfix << endl;
+    cout << "計算結果: " << ans << endl;
+    return 0;
+}`;
+
+    /* =========================================================
+     * 2. 工具函式：安全 HTML 跳脫、C++ 簡易語法高亮、Toast 與剪貼簿
+     * ========================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function highlightCppLine(rawLine) {
+      // 分離單行註解 //
+      const cmtIdx = rawLine.indexOf('//');
+      let codePart = cmtIdx >= 0 ? rawLine.slice(0, cmtIdx) : rawLine;
+      let cmtPart = cmtIdx >= 0 ? rawLine.slice(cmtIdx) : '';
+
+      let escaped = escapeHtml(codePart);
+
+      // 處理 #include
+      if (/^\s*#include/.test(codePart)) {
+        return `<span class="tok-pre">${escaped}</span>${cmtPart ? `<span class="tok-cmt">${escapeHtml(cmtPart)}</span>` : ''}`;
+      }
+
+      // 保護字串與字元常數，避免內部關鍵字被誤染
+      const placeholders = [];
+      escaped = escaped.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, (m) => {
+        placeholders.push(`<span class="tok-str">${m}</span>`);
+        return `__PH_${placeholders.length - 1}__`;
+      });
+
+      // 關鍵字、型別、STL 方法與數字高亮
+      escaped = escaped.replace(/\b(using|namespace|std|if|else|while|for|return|const)\b/g, '<span class="tok-kw">$1</span>');
+      escaped = escaped.replace(/\b(int|char|double|string|vector|stack|stringstream|size_t|void)\b/g, '<span class="tok-type">$1</span>');
+      escaped = escaped.replace(/\.(push|pop|top|empty|size|push_back)\b/g, '.<span class="tok-stl">$1</span>');
+      escaped = escaped.replace(/\b(isalnum|isdigit|isspace|stod|prec|cout|endl)\b/g, '<span class="tok-stl">$1</span>');
+      escaped = escaped.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
+
+      // 還原字串
+      escaped = escaped.replace(/__PH_(\d+)__/g, (_, i) => placeholders[Number(i)]);
+
+      if (cmtPart) {
+        escaped += `<span class="tok-cmt">${escapeHtml(cmtPart)}</span>`;
+      }
+      return escaped || '&nbsp;';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg border ${colors[type] || colors.info} animate-token-in`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    }
+
+    function copyTextFallback(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast('✅ 已複製 C++ 程式碼到剪貼簿！', 'success');
+        } else {
+          showToast('複製失敗，請手動選取複製', 'error');
+        }
+      } catch (err) {
+        showToast('無法存取剪貼簿，請手動複製', 'error');
+      }
+    }
+
+    window.copyCodeBlock = function(which) {
+      if (which === 'infix') copyTextFallback(INFIX_CPP_LINES.join('\n'));
+      else if (which === 'postfix') copyTextFallback(POSTFIX_CPP_LINES.join('\n'));
+      else copyTextFallback(FULL_CPP_CODE);
+    };
+
+    function formatNumber(n) {
+      if (Number.isInteger(n)) return String(n);
+      return Number(n.toFixed(4)).toString();
+    }
+
+    /* =========================================================
+     * 3. 階段一演算法引擎：中綴轉後綴步驟產生器
+     * ========================================================= */
+    function precedence(op) {
+      if (op === '+' || op === '-') return 1;
+      if (op === '*' || op === '/') return 2;
+      return 0;
+    }
+
+    function tokenizeInfix(expr) {
+      const tokens = [];
+      let i = 0;
+      while (i < expr.length) {
+        const ch = expr[i];
+        if (/\s/.test(ch)) {
+          i++;
+        } else if (/\d/.test(ch)) {
+          let num = '';
+          while (i < expr.length && /\d/.test(expr[i])) {
+            num += expr[i++];
+          }
+          tokens.push(num);
+        } else if (/[A-Za-z]/.test(ch)) {
+          tokens.push(ch);
+          i++;
+        } else if ('+-*/()'.includes(ch)) {
+          tokens.push(ch);
+          i++;
+        } else {
+          throw new Error(`發現不支援的字元：「${ch}」。請使用數字、英文字母、括號 ( ) 與運算子 + - * /。`);
+        }
+      }
+      if (tokens.length === 0) {
+        throw new Error('請輸入有效的中綴算式！');
+      }
+      // 檢查括號配對
+      let bal = 0;
+      for (const t of tokens) {
+        if (t === '(') bal++;
+        else if (t === ')') bal--;
+        if (bal < 0) throw new Error('括號配對錯誤：出現多餘的右括號 ")"！');
+      }
+      if (bal !== 0) throw new Error('括號配對錯誤：尚有未閉合的左括號 "("！');
+
+      return tokens;
+    }
+
+    function generateInfixSteps(expr) {
+      const tokens = tokenizeInfix(expr);
+      const st = [];
+      const output = [];
+      const steps = [];
+
+      // 步驟 0：初始化
+      steps.push({
+        stepNo: 0,
+        tokIdx: -1,
+        readChar: '(開始)',
+        actionType: 'INIT',
+        badge: '初始化',
+        ruleHint: '建立空堆疊 stack<char> st',
+        explanation: `準備掃描中綴算式「${tokens.join(' ')}」。初始化空堆疊 st 與空輸出字串 output。`,
+        stack: [],
+        output: [],
+        lines: [13, 14],
+        highlightPush: false,
+        highlightOutput: false,
+        isDone: false
+      });
+
+      let stepCounter = 1;
+
+      for (let idx = 0; idx < tokens.length; idx++) {
+        const tok = tokens[idx];
+
+        if (/^[A-Za-z0-9]+$/.test(tok)) {
+          // 數字或變數直接輸出
+          output.push(tok);
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readChar: tok,
+            actionType: 'OUTPUT',
+            badge: '直接輸出',
+            ruleHint: 'isalnum(tok[0]) == true',
+            explanation: `讀取到運算元「${tok}」：不需進入堆疊，直接附加到輸出結果 output 尾端。`,
+            stack: [...st],
+            output: [...output],
+            lines: [16, 17],
+            highlightPush: false,
+            highlightOutput: true,
+            isDone: false
+          });
+        } else if (tok === '(') {
+          // 左括號直接推入
+          st.push('(');
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readChar: '(',
+            actionType: 'PUSH',
+            badge: 'Push 左括號',
+            ruleHint: 'st.push(\'(\')',
+            explanation: `讀取到左括號「(」：直接推入 (Push) 堆疊，作為子算式的邊界保護。`,
+            stack: [...st],
+            output: [...output],
+            lines: [18, 19],
+            highlightPush: true,
+            highlightOutput: false,
+            isDone: false
+          });
+        } else if (tok === ')') {
+          // 右括號：不斷彈出直到遇見 '('
+          while (st.length > 0 && st[st.length - 1] !== '(') {
+            const popped = st.pop();
+            output.push(popped);
+            steps.push({
+              stepNo: stepCounter++,
+              tokIdx: idx,
+              readChar: ')',
+              actionType: 'POP_OUT',
+              badge: 'Pop 並輸出',
+              ruleHint: 'st.top() != \'(\' → 持續彈出',
+              explanation: `讀取到右括號「)」：堆疊頂端是「${popped}」（不是左括號），將「${popped}」彈出 (Pop) 並輸出。`,
+              stack: [...st],
+              output: [...output],
+              lines: [21, 22, 23],
+              highlightPush: false,
+              highlightOutput: true,
+              isDone: false
+            });
+          }
+          // 丟棄左括號 '('
+          if (st.length > 0 && st[st.length - 1] === '(') {
+            st.pop();
+            steps.push({
+              stepNo: stepCounter++,
+              tokIdx: idx,
+              readChar: ')',
+              actionType: 'DISCARD',
+              badge: '丟棄 (',
+              ruleHint: '配對成功，st.pop() 丟棄 \'(\'',
+              explanation: `遇見配對的左括號「(」：將「(」從堆疊彈出並直接丟棄（後綴式不需要括號）。`,
+              stack: [...st],
+              output: [...output],
+              lines: [25],
+              highlightPush: false,
+              highlightOutput: false,
+              isDone: false
+            });
+          }
+        } else {
+          // 運算子 + - * /
+          while (
+            st.length > 0 &&
+            st[st.length - 1] !== '(' &&
+            precedence(st[st.length - 1]) >= precedence(tok)
+          ) {
+            const topOp = st.pop();
+            output.push(topOp);
+            const cmpText = precedence(topOp) > precedence(tok) ? '高於' : '等於';
+            steps.push({
+              stepNo: stepCounter++,
+              tokIdx: idx,
+              readChar: tok,
+              actionType: 'POP_OUT',
+              badge: '優先級 Pop',
+              ruleHint: `prec('${topOp}')=${precedence(topOp)} >= prec('${tok}')=${precedence(tok)}`,
+              explanation: `讀取到「${tok}」：堆疊頂端「${topOp}」的優先級${cmpText}「${tok}」，必須先彈出「${topOp}」並加入輸出！`,
+              stack: [...st],
+              output: [...output],
+              lines: [28, 29, 30],
+              highlightPush: false,
+              highlightOutput: true,
+              isDone: false
+            });
+          }
+
+          const topBefore = st.length > 0 ? st[st.length - 1] : null;
+          let pushReason = '';
+          if (!topBefore) {
+            pushReason = `堆疊目前為空，將運算子「${tok}」直接推入 (Push) 堆疊。`;
+          } else if (topBefore === '(') {
+            pushReason = `堆疊頂端是左括號「(」，將運算子「${tok}」直接推入 (Push) 堆疊。`;
+          } else {
+            pushReason = `「${tok}」的優先級 (${precedence(tok)}) 高於堆疊頂端「${topBefore}」(${precedence(topBefore)})，直接推入堆疊。`;
+          }
+
+          st.push(tok);
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readChar: tok,
+            actionType: 'PUSH',
+            badge: 'Push 運算子',
+            ruleHint: `st.push('${tok}')`,
+            explanation: pushReason,
+            stack: [...st],
+            output: [...output],
+            lines: [32],
+            highlightPush: true,
+            highlightOutput: false,
+            isDone: false
+          });
+        }
+      }
+
+      // 掃描結束，清空剩餘堆疊
+      while (st.length > 0) {
+        const rem = st.pop();
+        output.push(rem);
+        steps.push({
+          stepNo: stepCounter++,
+          tokIdx: tokens.length,
+          readChar: '(結束)',
+          actionType: 'FLUSH',
+          badge: '清空剩餘',
+          ruleHint: 'while (!st.empty())',
+          explanation: `算式掃描完畢：將堆疊剩餘的運算子「${rem}」彈出並接到輸出尾端。`,
+          stack: [...st],
+          output: [...output],
+          lines: [35, 36, 37],
+          highlightPush: false,
+          highlightOutput: true,
+          isDone: false
+        });
+      }
+
+      // 最終完成步驟
+      const isPureNumeric = output.every((t) => /^\d+$/.test(t) || '+-*/'.includes(t));
+      steps.push({
+        stepNo: stepCounter++,
+        tokIdx: tokens.length,
+        readChar: '(完成)',
+        actionType: 'DONE',
+        badge: '轉換完成',
+        ruleHint: 'return output;',
+        explanation: `🎉 中綴轉後綴完成！最終後綴運算式為：「${output.join(' ')}」。`,
+        stack: [],
+        output: [...output],
+        lines: [39],
+        highlightPush: false,
+        highlightOutput: false,
+        isDone: true,
+        isPureNumeric
+      });
+
+      return { tokens, steps };
+    }
+
+    /* =========================================================
+     * 4. 階段二演算法引擎：後綴運算式求值步驟產生器
+     * ========================================================= */
+    function generatePostfixSteps(expr) {
+      const rawTokens = expr.trim().split(/\s+/).filter(Boolean);
+      if (rawTokens.length === 0) {
+        throw new Error('請輸入以空白分隔的後綴算式，例如：3 5 + 2 * 4 -');
+      }
+
+      const st = [];
+      const steps = [];
+
+      steps.push({
+        stepNo: 0,
+        tokIdx: -1,
+        readTok: '(開始)',
+        actionType: 'INIT',
+        badge: '初始化',
+        explanation: `準備線性掃描後綴算式「${rawTokens.join(' ')}」。建立空的數值堆疊 std::stack<double> st。`,
+        stack: [],
+        alu: { a: null, b: null, op: null, res: null, phase: 'idle' },
+        lines: [7, 8, 9],
+        highlightPush: false,
+        isDone: false
+      });
+
+      let stepCounter = 1;
+
+      for (let idx = 0; idx < rawTokens.length; idx++) {
+        const tok = rawTokens[idx];
+        const isOp = ['+', '-', '*', '/'].includes(tok);
+
+        if (isOp) {
+          if (st.length < 2) {
+            throw new Error(`語法錯誤：遇到運算子「${tok}」時，堆疊中不足 2 個數字可以彈出！請檢查算式是否為合法後綴式。`);
+          }
+
+          // 微步驟 1：先彈出右運算元 b
+          const b = st.pop();
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readTok: tok,
+            actionType: 'POP_B',
+            badge: '① 彈出右運算元 b',
+            explanation: `遇到運算子「${tok}」：先從堆疊頂端彈出第一個數字 ${formatNumber(b)}，存入【右運算元 b】！`,
+            stack: [...st],
+            alu: { a: null, b, op: tok, res: null, phase: 'pop_b' },
+            lines: [11, 13, 14],
+            highlightPush: false,
+            isDone: false
+          });
+
+          // 微步驟 2：再彈出左運算元 a
+          const a = st.pop();
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readTok: tok,
+            actionType: 'POP_A',
+            badge: '② 彈出左運算元 a',
+            explanation: `接著從堆疊頂端彈出第二個數字 ${formatNumber(a)}，存入【左運算元 a】！準備計算 ${formatNumber(a)} ${tok} ${formatNumber(b)}。`,
+            stack: [...st],
+            alu: { a, b, op: tok, res: null, phase: 'pop_a' },
+            lines: [15, 16],
+            highlightPush: false,
+            isDone: false
+          });
+
+          // 檢查除以 0
+          if (tok === '/' && b === 0) {
+            throw new Error(`運算錯誤：發生除以零（${formatNumber(a)} / 0）！`);
+          }
+
+          // 微步驟 3：計算結果 res = a op b
+          let res = 0;
+          let calcLine = 18;
+          if (tok === '+') { res = a + b; calcLine = 18; }
+          else if (tok === '-') { res = a - b; calcLine = 19; }
+          else if (tok === '*') { res = a * b; calcLine = 20; }
+          else if (tok === '/') { res = a / b; calcLine = 21; }
+
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readTok: tok,
+            actionType: 'CALC',
+            badge: '③ 執行運算',
+            explanation: `計算左運算元與右運算元：${formatNumber(a)} ${tok} ${formatNumber(b)} = ${formatNumber(res)}。`,
+            stack: [...st],
+            alu: { a, b, op: tok, res, phase: 'calc' },
+            lines: [17, calcLine],
+            highlightPush: false,
+            isDone: false
+          });
+
+          // 微步驟 4：將結果推回堆疊
+          st.push(res);
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readTok: tok,
+            actionType: 'PUSH_RES',
+            badge: '④ 結果 Push 回堆疊',
+            explanation: `呼叫 st.push(${formatNumber(res)})，將計算結果 ${formatNumber(res)} 推回堆疊頂端，供後續運算使用。`,
+            stack: [...st],
+            alu: { a, b, op: tok, res, phase: 'pushed' },
+            lines: [22],
+            highlightPush: true,
+            isDone: false
+          });
+
+        } else {
+          // 檢查是否為合法數字
+          const num = Number(tok);
+          if (Number.isNaN(num)) {
+            throw new Error(`無法辨識的 Token：「${tok}」。後綴求值只接受數字（以空白分隔）與運算子 + - * /。`);
+          }
+          st.push(num);
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readTok: tok,
+            actionType: 'PUSH_NUM',
+            badge: 'Push 數字',
+            explanation: `遇到數字「${formatNumber(num)}」：轉為數值並呼叫 st.push(${formatNumber(num)}) 直接推入堆疊。`,
+            stack: [...st],
+            alu: { a: null, b: null, op: null, res: null, phase: 'idle' },
+            lines: [24, 25],
+            highlightPush: true,
+            isDone: false
+          });
+        }
+      }
+
+      if (st.length !== 1) {
+        throw new Error(`後綴式不完整：掃描結束後堆疊裡剩下 ${st.length} 個數字（正確後綴式最後應剛好只剩 1 個答案）。`);
+      }
+
+      const finalAns = st[0];
+      steps.push({
+        stepNo: stepCounter++,
+        tokIdx: rawTokens.length,
+        readTok: '(結束)',
+        actionType: 'DONE',
+        badge: '求值完成',
+        explanation: `🎉 掃描結束！堆疊中最後剩下的唯一數字 st.top() = ${formatNumber(finalAns)} 就是最終答案！`,
+        stack: [...st],
+        alu: { a: null, b: null, op: null, res: finalAns, phase: 'done' },
+        lines: [28],
+        highlightPush: false,
+        isDone: true,
+        finalAnswer: finalAns
+      });
+
+      return { tokens: rawTokens, steps };
+    }
+
+    /* =========================================================
+     * 5. 應用程式狀態管理 (State)
+     * ========================================================= */
+    const state = {
+      activeTab: 'intro',
+      infix: {
+        tokens: [],
+        steps: [],
+        index: 0,
+        timer: null
+      },
+      postfix: {
+        tokens: [],
+        steps: [],
+        index: 0,
+        timer: null
+      }
+    };
+
+    /* =========================================================
+     * 6. 程式碼面板初始化與行號高亮
+     * ========================================================= */
+    function renderCodeLines(containerId, linesArray, prefix) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = linesArray.map((line, idx) => {
+        const lineNum = idx + 1;
+        return `
+          <div id="${prefix}-line-${lineNum}" class="code-line flex items-start px-2 rounded-md border-l-2 border-transparent">
+            <span class="w-8 shrink-0 text-right pr-3 select-none text-slate-400 dark:text-slate-600 text-[11px]">${lineNum}</span>
+            <pre class="whitespace-pre font-mono flex-1">${highlightCppLine(line)}</pre>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function highlightCodeLines(prefix, activeLines, totalLines, colorClass) {
+      for (let i = 1; i <= totalLines; i++) {
+        const el = document.getElementById(`${prefix}-line-${i}`);
+        if (!el) continue;
+        if (activeLines.includes(i)) {
+          el.className = `code-line flex items-start px-2 rounded-md border-l-2 ${colorClass}`;
+        } else {
+          el.className = 'code-line flex items-start px-2 rounded-md border-l-2 border-transparent';
+        }
+      }
+    }
+
+    /* =========================================================
+     * 7. 渲染：階段一 (Infix -> Postfix)
+     * ========================================================= */
+    function renderInfixStep() {
+      const { tokens, steps, index } = state.infix;
+      if (!steps.length) return;
+      const step = steps[index];
+
+      // 進度與按鈕狀態
+      document.getElementById('infixStepCounter').textContent = `步驟 ${index} / ${steps.length - 1}`;
+      const scrubber = document.getElementById('infixScrubber');
+      scrubber.max = steps.length - 1;
+      scrubber.value = index;
+
+      document.getElementById('infixPrevBtn').disabled = index === 0;
+      document.getElementById('infixNextBtn').disabled = index === steps.length - 1;
+      document.getElementById('infixPrevBtn').classList.toggle('opacity-40', index === 0);
+      document.getElementById('infixNextBtn').classList.toggle('opacity-40', index === steps.length - 1);
+
+      // 動作橫幅
+      const badgeEl = document.getElementById('infixActionBadge');
+      const badgeStyles = {
+        INIT: 'bg-slate-600 text-white',
+        OUTPUT: 'bg-emerald-600 text-white',
+        PUSH: 'bg-indigo-600 text-white',
+        POP_OUT: 'bg-amber-600 text-white',
+        DISCARD: 'bg-rose-600 text-white',
+        FLUSH: 'bg-purple-600 text-white',
+        DONE: 'bg-emerald-600 text-white'
+      };
+      badgeEl.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeStyles[step.actionType] || 'bg-indigo-600 text-white'}`;
+      badgeEl.textContent = step.badge;
+      document.getElementById('infixRuleHint').textContent = step.ruleHint;
+      document.getElementById('infixExplanationText').textContent = step.explanation;
+
+      // 輸入 Token 掃描列
+      const streamEl = document.getElementById('infixTokenStream');
+      streamEl.innerHTML = tokens.map((tok, i) => {
+        let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+        let pointer = '';
+        if (i < step.tokIdx) {
+          cls = 'bg-slate-100/50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200/50 dark:border-slate-800 line-through opacity-60';
+        } else if (i === step.tokIdx) {
+          cls = 'bg-amber-500 text-white border-amber-400 shadow-lg shadow-amber-500/30 scale-110 ring-2 ring-amber-300 dark:ring-amber-500/50';
+          pointer = '<span class="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-amber-500">▲</span>';
+        }
+        return `
+          <div class="relative px-3.5 py-2 rounded-xl font-mono text-sm sm:text-base font-bold border transition-all duration-200 ${cls}">
+            ${escapeHtml(tok)}
+            ${pointer}
+          </div>
+        `;
+      }).join('');
+
+      // 堆疊視覺化
+      const stackVisual = document.getElementById('infixStackVisual');
+      const emptyMsg = document.getElementById('infixStackEmptyMsg');
+      document.getElementById('infixStackSizeBadge').textContent = `size: ${step.stack.length}`;
+
+      if (step.stack.length === 0) {
+        stackVisual.innerHTML = '';
+        emptyMsg.classList.remove('hidden');
+      } else {
+        emptyMsg.classList.add('hidden');
+        stackVisual.innerHTML = step.stack.map((item, idx) => {
+          const isTop = idx === step.stack.length - 1;
+          const anim = (isTop && step.highlightPush) ? 'animate-stack-push' : '';
+          const color = item === '('
+            ? 'bg-purple-500/15 dark:bg-purple-500/25 border-purple-400 text-purple-700 dark:text-purple-200'
+            : 'bg-indigo-500/15 dark:bg-cyan-500/20 border-indigo-400 dark:border-cyan-400 text-indigo-800 dark:text-cyan-200';
+          return `
+            <div class="relative w-full py-2 px-3 rounded-xl border-2 font-mono font-extrabold text-center text-base shadow-sm flex items-center justify-between ${color} ${anim}">
+              <span class="text-[10px] opacity-60">#${idx}</span>
+              <span>'${escapeHtml(item)}'</span>
+              ${isTop ? '<span class="text-[10px] font-sans font-bold px-1.5 py-0.5 rounded bg-indigo-600 dark:bg-cyan-500 text-white dark:text-slate-950">TOP</span>' : '<span class="w-7"></span>'}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 輸出串流
+      const outEl = document.getElementById('infixOutputStream');
+      if (step.output.length === 0) {
+        outEl.innerHTML = '<span class="text-xs font-mono text-slate-400 italic">尚未有輸出...</span>';
+      } else {
+        outEl.innerHTML = step.output.map((tok, i) => {
+          const isLast = i === step.output.length - 1;
+          const anim = (isLast && step.highlightOutput) ? 'animate-token-in ring-2 ring-emerald-400' : '';
+          const isOp = '+-*/'.includes(tok);
+          const color = isOp
+            ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/40'
+            : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40';
+          return `<span class="px-3 py-1.5 rounded-xl font-mono font-bold text-sm sm:text-base border ${color} ${anim}">${escapeHtml(tok)}</span>`;
+        }).join('');
+      }
+
+      // 即時變數監控
+      document.getElementById('infixWatchTok').textContent = step.tokIdx >= 0 && step.tokIdx < tokens.length ? `"${tokens[step.tokIdx]}"` : '-';
+      document.getElementById('infixWatchTop').textContent = step.stack.length > 0 ? `'${step.stack[step.stack.length - 1]}'` : 'N/A (空)';
+      document.getElementById('infixWatchEmpty').textContent = step.stack.length === 0 ? 'true' : 'false';
+
+      // 一鍵帶入階段二按鈕
+      const evalBanner = document.getElementById('infixToEvalBanner');
+      if (step.isDone && step.isPureNumeric) {
+        evalBanner.classList.remove('hidden');
+      } else {
+        evalBanner.classList.add('hidden');
+      }
+
+      // 同步高亮 C++ 程式碼
+      highlightCodeLines(
+        'infix',
+        step.lines,
+        INFIX_CPP_LINES.length,
+        'bg-indigo-100/90 dark:bg-indigo-500/25 border-indigo-500'
+      );
+
+      // 高亮歷史表格當前步驟
+      const rows = document.querySelectorAll('#infixHistoryBody tr');
+      rows.forEach((tr, rIdx) => {
+        if (rIdx === index) {
+          tr.className = 'bg-indigo-50 dark:bg-indigo-500/20 font-semibold cursor-pointer transition';
+          // 僅在可見分頁內平滑滾動表格
+          if (state.activeTab === 'infix') {
+            tr.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+        } else {
+          tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition';
+        }
+      });
+    }
+
+    function buildInfixHistoryTable() {
+      const tbody = document.getElementById('infixHistoryBody');
+      tbody.innerHTML = state.infix.steps.map((s, idx) => {
+        const stackStr = s.stack.length ? `[ ${s.stack.map(c => `'${c}'`).join(', ')} ]` : '[ ]';
+        const outStr = `"${s.output.join(' ')}"`;
+        return `
+          <tr onclick="jumpInfixStep(${idx})" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition">
+            <td class="py-2.5 px-4 font-mono font-bold text-slate-500 dark:text-slate-400">${s.stepNo}</td>
+            <td class="py-2.5 px-4"><code class="font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-amber-700 dark:text-amber-300 font-bold">${escapeHtml(s.readChar)}</code></td>
+            <td class="py-2.5 px-4 text-slate-700 dark:text-slate-200">${escapeHtml(s.explanation)}</td>
+            <td class="py-2.5 px-4 font-mono text-indigo-700 dark:text-cyan-300 whitespace-nowrap">${escapeHtml(stackStr)}</td>
+            <td class="py-2.5 px-4 font-mono text-emerald-700 dark:text-emerald-300 whitespace-nowrap">${escapeHtml(outStr)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function loadInfixExpression(expr) {
+      stopInfixPlay();
+      const errBox = document.getElementById('infixError');
+      try {
+        const res = generateInfixSteps(expr);
+        errBox.classList.add('hidden');
+        state.infix.tokens = res.tokens;
+        state.infix.steps = res.steps;
+        state.infix.index = 0;
+        buildInfixHistoryTable();
+        renderInfixStep();
+      } catch (e) {
+        errBox.textContent = `❌ ${e.message}`;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function stopInfixPlay() {
+      if (state.infix.timer) {
+        clearInterval(state.infix.timer);
+        state.infix.timer = null;
+      }
+      const btn = document.getElementById('infixPlayBtn');
+      btn.textContent = '▶ 自動播放';
+      btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition min-w-[104px] cursor-pointer';
+    }
+
+    function toggleInfixPlay() {
+      if (state.infix.timer) {
+        stopInfixPlay();
+        return;
+      }
+      if (state.infix.index >= state.infix.steps.length - 1) {
+        state.infix.index = 0;
+        renderInfixStep();
+      }
+      const btn = document.getElementById('infixPlayBtn');
+      btn.textContent = '⏸ 暫停播放';
+      btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-500 text-white shadow transition min-w-[104px] cursor-pointer';
+
+      const speed = Number(document.getElementById('infixSpeed').value) || 1100;
+      state.infix.timer = setInterval(() => {
+        if (state.infix.index < state.infix.steps.length - 1) {
+          state.infix.index++;
+          renderInfixStep();
+        } else {
+          stopInfixPlay();
+        }
+      }, speed);
+    }
+
+    window.jumpInfixStep = function(idx) {
+      stopInfixPlay();
+      state.infix.index = idx;
+      renderInfixStep();
+    };
+
+    window.setInfixPreset = function(expr) {
+      document.getElementById('infixInput').value = expr;
+      loadInfixExpression(expr);
+    };
+
+    window.loadInfixAndGo = function(expr) {
+      switchTab('infix');
+      setInfixPreset(expr);
+    };
+
+    /* =========================================================
+     * 8. 渲染：階段二 (Postfix Evaluation)
+     * ========================================================= */
+    function renderPostfixStep() {
+      const { tokens, steps, index } = state.postfix;
+      if (!steps.length) return;
+      const step = steps[index];
+
+      // 進度與按鈕狀態
+      document.getElementById('postfixStepCounter').textContent = `步驟 ${index} / ${steps.length - 1}`;
+      const scrubber = document.getElementById('postfixScrubber');
+      scrubber.max = steps.length - 1;
+      scrubber.value = index;
+
+      document.getElementById('postfixPrevBtn').disabled = index === 0;
+      document.getElementById('postfixNextBtn').disabled = index === steps.length - 1;
+      document.getElementById('postfixPrevBtn').classList.toggle('opacity-40', index === 0);
+      document.getElementById('postfixNextBtn').classList.toggle('opacity-40', index === steps.length - 1);
+
+      // 動作橫幅
+      const badgeEl = document.getElementById('postfixActionBadge');
+      const badgeStyles = {
+        INIT: 'bg-slate-600 text-white',
+        PUSH_NUM: 'bg-emerald-600 text-white',
+        POP_B: 'bg-rose-600 text-white',
+        POP_A: 'bg-cyan-600 text-white',
+        CALC: 'bg-amber-600 text-white',
+        PUSH_RES: 'bg-emerald-600 text-white',
+        DONE: 'bg-emerald-600 text-white'
+      };
+      badgeEl.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeStyles[step.actionType] || 'bg-emerald-600 text-white'}`;
+      badgeEl.textContent = step.badge;
+      document.getElementById('postfixExplanationText').textContent = step.explanation;
+
+      // 後綴 Token 掃描列
+      const streamEl = document.getElementById('postfixTokenStream');
+      streamEl.innerHTML = tokens.map((tok, i) => {
+        let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+        let pointer = '';
+        if (i < step.tokIdx) {
+          cls = 'bg-slate-100/50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200/50 dark:border-slate-800 line-through opacity-60';
+        } else if (i === step.tokIdx) {
+          const activeColor = ['+', '-', '*', '/'].includes(tok)
+            ? 'bg-rose-500 border-rose-400 shadow-rose-500/30 ring-rose-300 dark:ring-rose-500/50'
+            : 'bg-emerald-500 border-emerald-400 shadow-emerald-500/30 ring-emerald-300 dark:ring-emerald-500/50';
+          cls = `${activeColor} text-white shadow-lg scale-110 ring-2`;
+          pointer = '<span class="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-amber-500">▲</span>';
+        }
+        return `
+          <div class="relative px-3.5 py-2 rounded-xl font-mono text-sm sm:text-base font-bold border transition-all duration-200 ${cls}">
+            ${escapeHtml(tok)}
+            ${pointer}
+          </div>
+        `;
+      }).join('');
+
+      // 數值堆疊視覺化
+      const stackVisual = document.getElementById('postfixStackVisual');
+      const emptyMsg = document.getElementById('postfixStackEmptyMsg');
+      document.getElementById('postfixStackSizeBadge').textContent = `size: ${step.stack.length}`;
+
+      if (step.stack.length === 0) {
+        stackVisual.innerHTML = '';
+        emptyMsg.classList.remove('hidden');
+      } else {
+        emptyMsg.classList.add('hidden');
+        stackVisual.innerHTML = step.stack.map((val, idx) => {
+          const isTop = idx === step.stack.length - 1;
+          const anim = (isTop && step.highlightPush) ? 'animate-stack-push' : '';
+          const color = (step.isDone && isTop)
+            ? 'bg-emerald-500 text-white border-emerald-400 shadow-lg shadow-emerald-500/30'
+            : 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-400 dark:border-emerald-400 text-emerald-800 dark:text-emerald-200';
+          return `
+            <div class="relative w-full py-2.5 px-3 rounded-xl border-2 font-mono font-extrabold text-center text-base shadow-sm flex items-center justify-between ${color} ${anim}">
+              <span class="text-[10px] opacity-60">#${idx}</span>
+              <span>${formatNumber(val)}</span>
+              ${isTop ? '<span class="text-[10px] font-sans font-bold px-1.5 py-0.5 rounded bg-emerald-600 dark:bg-emerald-400 text-white dark:text-slate-950">TOP</span>' : '<span class="w-7"></span>'}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ALU 運算暫存台更新
+      const { a, b, op, res, phase } = step.alu;
+      const slotA = document.getElementById('aluSlotA');
+      const slotB = document.getElementById('aluSlotB');
+      const slotOp = document.getElementById('aluSlotOp');
+      const slotRes = document.getElementById('aluSlotRes');
+
+      slotA.textContent = a !== null ? formatNumber(a) : '?';
+      slotB.textContent = b !== null ? formatNumber(b) : '?';
+      slotOp.textContent = op !== null ? op : '?';
+      slotRes.textContent = (res !== null && phase !== 'done') ? formatNumber(res) : '?';
+
+      // 動態樣式凸顯當下步驟
+      slotB.className = `w-full py-3 rounded-xl border-2 text-lg font-extrabold transition ${
+        b !== null
+          ? (phase === 'pop_b'
+            ? 'border-rose-500 bg-rose-50 dark:bg-rose-500/25 text-rose-700 dark:text-rose-200 scale-105 shadow-md ring-2 ring-rose-400/50'
+            : 'border-rose-400/70 bg-rose-50/60 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300')
+          : 'border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400'
+      }`;
+
+      slotA.className = `w-full py-3 rounded-xl border-2 text-lg font-extrabold transition ${
+        a !== null
+          ? (phase === 'pop_a'
+            ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-500/25 text-cyan-700 dark:text-cyan-200 scale-105 shadow-md ring-2 ring-cyan-400/50'
+            : 'border-cyan-400/70 bg-cyan-50/60 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300')
+          : 'border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400'
+      }`;
+
+      slotOp.className = `w-11 h-11 rounded-full flex items-center justify-center text-lg font-extrabold transition ${
+        op !== null
+          ? 'bg-amber-500 text-white shadow-md'
+          : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+      }`;
+
+      slotRes.className = `w-full py-3 rounded-xl border-2 text-lg font-extrabold transition ${
+        res !== null && phase !== 'done'
+          ? (phase === 'calc' || phase === 'pushed'
+            ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/25 text-emerald-700 dark:text-emerald-200 scale-105 shadow-md ring-2 ring-emerald-400/50'
+            : 'border-emerald-400 text-emerald-600')
+          : 'border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400'
+      }`;
+
+      // 最終答案橫幅
+      const finalBanner = document.getElementById('postfixFinalBanner');
+      if (step.isDone) {
+        finalBanner.classList.remove('hidden');
+        document.getElementById('postfixFinalAnswer').textContent = formatNumber(step.finalAnswer);
+      } else {
+        finalBanner.classList.add('hidden');
+      }
+
+      // 即時變數監控
+      document.getElementById('postfixWatchTok').textContent = step.tokIdx >= 0 && step.tokIdx < tokens.length ? `"${tokens[step.tokIdx]}"` : '-';
+      document.getElementById('postfixWatchB').textContent = b !== null ? formatNumber(b) : '-';
+      document.getElementById('postfixWatchA').textContent = a !== null ? formatNumber(a) : '-';
+      document.getElementById('postfixWatchRes').textContent = (res !== null && phase !== 'done') ? formatNumber(res) : '-';
+
+      // 同步高亮 C++ 程式碼
+      highlightCodeLines(
+        'postfix',
+        step.lines,
+        POSTFIX_CPP_LINES.length,
+        'bg-emerald-100/90 dark:bg-emerald-500/25 border-emerald-500'
+      );
+
+      // 高亮歷史表格
+      const rows = document.querySelectorAll('#postfixHistoryBody tr');
+      rows.forEach((tr, rIdx) => {
+        if (rIdx === index) {
+          tr.className = 'bg-emerald-50 dark:bg-emerald-500/20 font-semibold cursor-pointer transition';
+          if (state.activeTab === 'postfix') {
+            tr.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+        } else {
+          tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition';
+        }
+      });
+    }
+
+    function buildPostfixHistoryTable() {
+      const tbody = document.getElementById('postfixHistoryBody');
+      tbody.innerHTML = state.postfix.steps.map((s, idx) => {
+        const stackStr = s.stack.length ? `[ ${s.stack.map(formatNumber).join(', ')} ]` : '[ ]';
+        return `
+          <tr onclick="jumpPostfixStep(${idx})" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition">
+            <td class="py-2.5 px-4 font-mono font-bold text-slate-500 dark:text-slate-400">${s.stepNo}</td>
+            <td class="py-2.5 px-4"><code class="font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 font-bold">${escapeHtml(s.readTok)}</code></td>
+            <td class="py-2.5 px-4 text-slate-700 dark:text-slate-200">${escapeHtml(s.explanation)}</td>
+            <td class="py-2.5 px-4 font-mono text-emerald-700 dark:text-emerald-300 whitespace-nowrap">${escapeHtml(stackStr)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function loadPostfixExpression(expr) {
+      stopPostfixPlay();
+      const errBox = document.getElementById('postfixError');
+      try {
+        const res = generatePostfixSteps(expr);
+        errBox.classList.add('hidden');
+        state.postfix.tokens = res.tokens;
+        state.postfix.steps = res.steps;
+        state.postfix.index = 0;
+        buildPostfixHistoryTable();
+        renderPostfixStep();
+      } catch (e) {
+        errBox.textContent = `❌ ${e.message}`;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function stopPostfixPlay() {
+      if (state.postfix.timer) {
+        clearInterval(state.postfix.timer);
+        state.postfix.timer = null;
+      }
+      const btn = document.getElementById('postfixPlayBtn');
+      btn.textContent = '▶ 自動播放';
+      btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition min-w-[104px] cursor-pointer';
+    }
+
+    function togglePostfixPlay() {
+      if (state.postfix.timer) {
+        stopPostfixPlay();
+        return;
+      }
+      if (state.postfix.index >= state.postfix.steps.length - 1) {
+        state.postfix.index = 0;
+        renderPostfixStep();
+      }
+      const btn = document.getElementById('postfixPlayBtn');
+      btn.textContent = '⏸ 暫停播放';
+      btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-500 text-white shadow transition min-w-[104px] cursor-pointer';
+
+      const speed = Number(document.getElementById('postfixSpeed').value) || 1100;
+      state.postfix.timer = setInterval(() => {
+        if (state.postfix.index < state.postfix.steps.length - 1) {
+          state.postfix.index++;
+          renderPostfixStep();
+        } else {
+          stopPostfixPlay();
+        }
+      }, speed);
+    }
+
+    window.jumpPostfixStep = function(idx) {
+      stopPostfixPlay();
+      state.postfix.index = idx;
+      renderPostfixStep();
+    };
+
+    window.setPostfixPreset = function(expr) {
+      document.getElementById('postfixInput').value = expr;
+      loadPostfixExpression(expr);
+    };
+
+    window.loadPostfixAndGo = function(expr) {
+      switchTab('postfix');
+      setPostfixPreset(expr);
+    };
+
+    /* =========================================================
+     * 9. 隨堂互動小測驗 (5 題核心觀念)
+     * ========================================================= */
+    const QUIZ_DATA = [
+      {
+        q: '1. 在 C++ STL 的 std::stack 中，想取出並移除堆疊頂端元素，下列哪一種寫法是正確的？',
+        options: [
+          'int x = st.pop();',
+          'int x = st.top(); st.pop();',
+          'int x = st.front(); st.pop();',
+          'st.pop(x);'
+        ],
+        answer: 1,
+        explain: 'C++ STL 的 st.pop() 回傳值為 void（不回傳元素），必須先用 st.top() 取得數值，再呼叫 st.pop() 移除。'
+      },
+      {
+        q: '2. 計算後綴算式「10 2 -」時，先從堆疊彈出 2，再彈出 10，請問正確的運算式與結果為何？',
+        options: [
+          '2 - 10 = -8',
+          '10 - 2 = 8',
+          '10 + 2 = 12',
+          '結果無法確定'
+        ],
+        answer: 1,
+        explain: '因為堆疊是後進先出 (LIFO)，先彈出的是「右運算元 b = 2」，後彈出的是「左運算元 a = 10」，所以是 a - b = 10 - 2 = 8。'
+      },
+      {
+        q: '3. 將中綴算式「A - B + C」轉換為後綴算式，結果是什麼？',
+        options: [
+          'A B C + -',
+          'A B - C +',
+          'A - B C +',
+          '+ - A B C'
+        ],
+        answer: 1,
+        explain: '「-」與「+」屬於同級優先權，遇到「+」時必須先將堆疊內同級的「-」彈出輸出，再推入「+」，因此得到 A B - C +。'
+      },
+      {
+        q: '4. 在中綴轉後綴過程中，當讀到右括號 ")" 時，程式應該怎麼做？',
+        options: [
+          '直接把 ")" 推入堆疊',
+          '把 ")" 直接加入輸出字串',
+          '不斷彈出運算子並輸出，直到遇見 "(" 並將 "(" 彈出丟棄',
+          '清空整個堆疊並結束程式'
+        ],
+        answer: 2,
+        explain: '後綴式不需要括號。遇見 ")" 時要把括號內尚未輸出的運算子全數彈出輸出，最後再把配對的 "(" 彈出丟棄。'
+      },
+      {
+        q: '5. 後綴運算式「3 5 + 2 * 4 -」掃描至「*」剛計算並推回堆疊後，堆疊裡剩下什麼數字？',
+        options: [
+          '[ 8, 2 ]',
+          '[ 16 ]',
+          '[ 12 ]',
+          '[ 3, 10 ]'
+        ],
+        answer: 1,
+        explain: '3 與 5 相加得 8 推回堆疊；接著 2 推入變 [8, 2]；遇見 * 彈出 2 與 8 相乘得 16 並推回堆疊，此時堆疊為 [ 16 ]。'
+      }
+    ];
+
+    let quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      let score = 0;
+
+      container.innerHTML = QUIZ_DATA.map((item, qIdx) => {
+        const chosen = quizAnswers[qIdx];
+        if (chosen === item.answer) score++;
+
+        const optionsHtml = item.options.map((opt, oIdx) => {
+          let btnCls = 'bg-slate-50 hover:bg-indigo-50 dark:bg-slate-800/70 dark:hover:bg-indigo-500/15 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200';
+          let icon = '';
+          if (chosen !== null) {
+            if (oIdx === item.answer) {
+              btnCls = 'bg-emerald-50 dark:bg-emerald-500/20 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold';
+              icon = ' ✅';
+            } else if (oIdx === chosen) {
+              btnCls = 'bg-rose-50 dark:bg-rose-500/20 border-rose-500 text-rose-800 dark:text-rose-200 font-bold';
+              icon = ' ❌';
+            } else {
+              btnCls = 'bg-slate-50/50 dark:bg-slate-800/30 border-slate-200/60 dark:border-slate-800 text-slate-400 opacity-60';
+            }
+          }
+          return `
+            <button onclick="answerQuiz(${qIdx}, ${oIdx})" ${chosen !== null ? 'disabled' : ''} type="button"
+              class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border transition ${btnCls} ${chosen === null ? 'cursor-pointer' : 'cursor-default'}">
+              <span class="font-mono font-bold mr-2">${String.fromCharCode(65 + oIdx)}.</span>${escapeHtml(opt)}${icon}
+            </button>
+          `;
+        }).join('');
+
+        const feedbackHtml = chosen !== null
+          ? `<div class="mt-2 p-2.5 rounded-xl text-xs leading-relaxed ${
+              chosen === item.answer
+                ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30'
+                : 'bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30'
+            }"><strong>解析：</strong>${escapeHtml(item.explain)}</div>`
+          : '';
+
+        return `
+          <div class="space-y-2 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-b-0 last:pb-0">
+            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(item.q)}</div>
+            <div class="space-y-1.5">${optionsHtml}</div>
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('quizScoreBadge').textContent = `得分: ${score} / ${QUIZ_DATA.length}`;
+    }
+
+    window.answerQuiz = function(qIdx, oIdx) {
+      if (quizAnswers[qIdx] !== null) return;
+      quizAnswers[qIdx] = oIdx;
+      renderQuiz();
+    };
+
+    /* =========================================================
+     * 10. 分頁切換、主題切換與事件綁定
+     * ========================================================= */
+    window.switchTab = function(tabName) {
+      stopInfixPlay();
+      stopPostfixPlay();
+      state.activeTab = tabName;
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById(`tab-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === tabName;
+        if (isCurrent) {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer bg-indigo-600 text-white shadow-md shadow-indigo-500/20';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300';
+        }
+      });
+    };
+
+    function initTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeToggleBtn');
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+
+      function syncThemeUI() {
+        const isDark = html.classList.contains('dark');
+        icon.textContent = isDark ? '☀️' : '🌙';
+        label.textContent = isDark ? '淺色教室' : '深色護眼';
+      }
+
+      btn.addEventListener('click', () => {
+        html.classList.toggle('dark');
+        syncThemeUI();
+      });
+      syncThemeUI();
+    }
+
+    function bindEvents() {
+      // 分頁按鈕
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // 階段一控制
+      document.getElementById('infixRunBtn').addEventListener('click', () => {
+        loadInfixExpression(document.getElementById('infixInput').value);
+      });
+      document.getElementById('infixInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loadInfixExpression(e.target.value);
+      });
+      document.getElementById('infixResetBtn').addEventListener('click', () => {
+        stopInfixPlay();
+        state.infix.index = 0;
+        renderInfixStep();
+      });
+      document.getElementById('infixPrevBtn').addEventListener('click', () => {
+        stopInfixPlay();
+        if (state.infix.index > 0) {
+          state.infix.index--;
+          renderInfixStep();
+        }
+      });
+      document.getElementById('infixNextBtn').addEventListener('click', () => {
+        stopInfixPlay();
+        if (state.infix.index < state.infix.steps.length - 1) {
+          state.infix.index++;
+          renderInfixStep();
+        }
+      });
+      document.getElementById('infixPlayBtn').addEventListener('click', toggleInfixPlay);
+      document.getElementById('infixScrubber').addEventListener('input', (e) => {
+        stopInfixPlay();
+        state.infix.index = Number(e.target.value);
+        renderInfixStep();
+      });
+      document.getElementById('infixSpeed').addEventListener('change', () => {
+        if (state.infix.timer) {
+          stopInfixPlay();
+          toggleInfixPlay();
+        }
+      });
+      document.getElementById('sendToPostfixBtn').addEventListener('click', () => {
+        const lastStep = state.infix.steps[state.infix.steps.length - 1];
+        if (lastStep && lastStep.output.length) {
+          const generatedPostfix = lastStep.output.join(' ');
+          loadPostfixAndGo(generatedPostfix);
+          showToast(`已將後綴式「${generatedPostfix}」帶入階段二求值！`, 'success');
+        }
+      });
+
+      // 階段二控制
+      document.getElementById('postfixRunBtn').addEventListener('click', () => {
+        loadPostfixExpression(document.getElementById('postfixInput').value);
+      });
+      document.getElementById('postfixInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loadPostfixExpression(e.target.value);
+      });
+      document.getElementById('postfixResetBtn').addEventListener('click', () => {
+        stopPostfixPlay();
+        state.postfix.index = 0;
+        renderPostfixStep();
+      });
+      document.getElementById('postfixPrevBtn').addEventListener('click', () => {
+        stopPostfixPlay();
+        if (state.postfix.index > 0) {
+          state.postfix.index--;
+          renderPostfixStep();
+        }
+      });
+      document.getElementById('postfixNextBtn').addEventListener('click', () => {
+        stopPostfixPlay();
+        if (state.postfix.index < state.postfix.steps.length - 1) {
+          state.postfix.index++;
+          renderPostfixStep();
+        }
+      });
+      document.getElementById('postfixPlayBtn').addEventListener('click', togglePostfixPlay);
+      document.getElementById('postfixScrubber').addEventListener('input', (e) => {
+        stopPostfixPlay();
+        state.postfix.index = Number(e.target.value);
+        renderPostfixStep();
+      });
+      document.getElementById('postfixSpeed').addEventListener('change', () => {
+        if (state.postfix.timer) {
+          stopPostfixPlay();
+          togglePostfixPlay();
+        }
+      });
+
+      // 重設測驗
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+        renderQuiz();
+        showToast('已重設測驗題目！', 'info');
+      });
+
+      // 鍵盤快捷鍵（方便老師使用簡報筆或方向鍵逐步授課）
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (state.activeTab === 'infix') {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stopInfixPlay();
+            if (state.infix.index < state.infix.steps.length - 1) {
+              state.infix.index++;
+              renderInfixStep();
+            }
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stopInfixPlay();
+            if (state.infix.index > 0) {
+              state.infix.index--;
+              renderInfixStep();
+            }
+          } else if (e.code === 'Space') {
+            e.preventDefault();
+            toggleInfixPlay();
+          }
+        } else if (state.activeTab === 'postfix') {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stopPostfixPlay();
+            if (state.postfix.index < state.postfix.steps.length - 1) {
+              state.postfix.index++;
+              renderPostfixStep();
+            }
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stopPostfixPlay();
+            if (state.postfix.index > 0) {
+              state.postfix.index--;
+              renderPostfixStep();
+            }
+          } else if (e.code === 'Space') {
+            e.preventDefault();
+            togglePostfixPlay();
+          }
+        }
+      });
+    }
+
+    /* =========================================================
+     * 11. 啟動初始化
+     * ========================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+
+      // 渲染三個程式碼區塊
+      renderCodeLines('infixCodeContainer', INFIX_CPP_LINES, 'infix');
+      renderCodeLines('postfixCodeContainer', POSTFIX_CPP_LINES, 'postfix');
+      renderCodeLines('fullCppContainer', FULL_CPP_CODE.split('\n'), 'full');
+
+      // 載入預設經典範例
+      loadInfixExpression('(3 + 5) * 2 - 4');
+      loadPostfixExpression('3 5 + 2 * 4 -');
+
+      // 渲染測驗並綁定事件
+      renderQuiz();
+      bindEvents();
+
+      // 預設顯示第 1 分頁（概念與範例對照）
+      switchTab('intro');
+    });
+  </script>
+</body>
+</html>

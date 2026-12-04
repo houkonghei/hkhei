@@ -1,0 +1,54 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<string> tokens;
+    string s;
+
+    //讀取整行所有的運算符和運算數（自動以空格分隔）
+    while (cin >> s) {
+        tokens.push_back(s);
+    }
+
+    vector<double> ans; //模擬堆疊，存放計算過程中的浮點數
+
+    //從右往左遍歷所有符號
+    for (int i = tokens.size() - 1; i >= 0; i--) {
+        string cur = tokens[i];
+
+        //判斷是否為四則運算符
+        if (cur == "+" || cur == "-" || cur == "*" || cur == "/") {
+            // 取出堆疊頂端的兩個數字（先取出的在左邊，後取出的在右邊）
+            double a = ans.back();
+            ans.pop_back();
+            double b = ans.back();
+            ans.pop_back();
+
+            //計算後放回堆疊
+            if (cur == "+") ans.push_back(a + b);
+            else if (cur == "-") ans.push_back(a - b);
+            else if (cur == "*") ans.push_back(a * b);
+            else if (cur == "/") ans.push_back(a / b);
+        } 
+        else {
+            //如果是數字字串，使用 stod() 轉成 double 放入堆疊
+            ans.push_back(stod(cur));
+        }
+    }
+
+    // 3. 最後堆疊裡剩下的唯一數字就是答案，固定輸出小數點後 6 位
+    cout << fixed << setprecision(6) << ans.back() << endl;
+    // printf("%.6f",ans.back())
+
+    return 0;
+}
+
+//C++11
+//
+//stoi
+//stol
+//stoll
+//stoul
+//stoull
+//stof
+//stod

@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ STL stack 前綴運算互動課件</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Fira Code"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            surface: {
+              850: '#171525',
+              900: '#100f1c',
+              950: '#0a0914',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter, Noto Sans TC, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #3b3556;
+      border-radius: 999px;
+    }
+    .dark ::-webkit-scrollbar-thumb:hover {
+      background: #524a78;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* 堆疊推入動畫 */
+    @keyframes stackPushIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-22px) scale(0.92);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(3px) scale(1.03);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-stack-push {
+      animation: stackPushIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 輸出項目彈出動畫 */
+    @keyframes tokenPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.75) translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-token-in {
+      animation: tokenPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 輸出串列反轉動畫 (std::reverse 特效) */
+    @keyframes reverseFlip {
+      0% {
+        opacity: 0.3;
+        transform: rotateY(90deg) scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: rotateY(0deg) scale(1);
+      }
+    }
+    .animate-reverse-flip {
+      animation: reverseFlip 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 程式碼行高亮平滑過渡 */
+    .code-line {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* C++ 語法高亮配色（深色與淺色主題自適應） */
+    .tok-kw { color: #c084fc; font-weight: 600; }
+    .tok-type { color: #38bdf8; font-weight: 600; }
+    .tok-stl { color: #fbbf24; font-weight: 600; }
+    .tok-str { color: #fb923c; }
+    .tok-num { color: #34d399; }
+    .tok-cmt { color: #64748b; font-style: italic; }
+    .tok-pre { color: #f472b6; }
+
+    html:not(.dark) .tok-kw { color: #9333ea; }
+    html:not(.dark) .tok-type { color: #0284c7; }
+    html:not(.dark) .tok-stl { color: #b45309; }
+    html:not(.dark) .tok-str { color: #c2410c; }
+    html:not(.dark) .tok-num { color: #059669; }
+    html:not(.dark) .tok-cmt { color: #64748b; }
+    html:not(.dark) .tok-pre { color: #db2777; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-surface-950 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-surface-900/90 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 標題與課程識別 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-rose-500 flex items-center justify-center text-white shadow-md shadow-violet-500/25 shrink-0">
+          <!-- Reverse Stack / Prefix Icon SVG -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 13l10 5 10-5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 18l10 5 10-5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+            C++ STL <code class="font-mono text-violet-600 dark:text-fuchsia-400">std::stack</code> 前綴運算互動課件
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+            波蘭表示法 (Polish Notation)：中綴轉前綴 (Infix → Prefix) 與前綴求值 (Prefix Evaluation) 逐步視覺化
+          </p>
+        </div>
+      </div>
+
+      <!-- 右側工具：鍵盤提示 & 深淺色切換 -->
+      <div class="flex items-center gap-2">
+        <span class="hidden lg:inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+          <kbd class="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 shadow-sm text-[11px]">←</kbd>
+          <kbd class="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 shadow-sm text-[11px]">→</kbd>
+          單步切換
+          <span class="mx-1 opacity-40">|</span>
+          <kbd class="font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 shadow-sm text-[11px]">Space</kbd>
+          播放/暫停
+        </span>
+        <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer" title="切換深色/淺色教室主題">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">淺色教室</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 模組分頁導覽列 -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2.5 overflow-x-auto">
+      <nav class="flex items-center gap-2 min-w-max" role="tablist">
+        <button data-tab="intro" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+          <span>📚</span> 1. 前綴概念與後綴對比
+        </button>
+        <button data-tab="infix" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+          <span>⏪</span> 2. 階段一：中綴轉前綴
+        </button>
+        <button data-tab="prefix" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+          <span>🧮</span> 3. 階段二：前綴式求值
+        </button>
+        <button data-tab="codequiz" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+          <span>💻</span> 4. 完整 C++ 與隨堂測驗
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 浮動提示訊息 (取代 alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- 分頁 1：前綴概念、與後綴關鍵差異、經典範例對照表           -->
+    <!-- ========================================================= -->
+    <section id="tab-intro" class="tab-panel space-y-6">
+      <!-- 核心概念卡片 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-surface-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center font-bold">1</span>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">什麼是「前綴式 (Prefix)」？</h2>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong class="text-slate-900 dark:text-white">前綴表示法</strong>又稱<strong class="text-violet-600 dark:text-fuchsia-400">波蘭表示法 (Polish Notation)</strong>，特色是把<strong class="text-slate-900 dark:text-white">運算子放在兩個數字前面</strong>，例如 <code class="font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-violet-600 dark:text-fuchsia-400">+ 3 5</code>。
+          </p>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-2">
+            跟後綴式一樣，前綴式<strong class="text-amber-600 dark:text-amber-400">完全不需要括號</strong>，且非常適合遞迴解析（這也是 Lisp 語言與語法樹前序走訪的基礎）。
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-surface-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-lg bg-fuchsia-100 dark:bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center font-bold">2</span>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">關鍵方向：從右往左掃描 ◀</h2>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+            無論是「中綴轉前綴」還是「前綴求值」，使用 <code class="font-mono text-violet-600 dark:text-fuchsia-400">std::stack</code> 時都是<strong class="text-rose-600 dark:text-rose-400">從右往左掃描</strong>（<code class="font-mono text-xs">i = n - 1</code> 遞減至 <code class="font-mono text-xs">0</code>）：
+          </p>
+          <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <span class="text-violet-600 dark:text-violet-400 font-bold">階段一轉前綴</span>
+              <div class="text-slate-500 dark:text-slate-400 font-sans mt-0.5">右括號 <code class="font-mono">)</code> 先進堆疊，最後 <code class="font-mono">reverse</code></div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <span class="text-rose-600 dark:text-rose-400 font-bold">階段二求值</span>
+              <div class="text-slate-500 dark:text-slate-400 font-sans mt-0.5">先彈出<strong>左運算元 a</strong>，再彈出<strong>右運算元 b</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-surface-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">3</span>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">兩階段解題流程</h2>
+          </div>
+          <ol class="text-sm text-slate-600 dark:text-slate-300 space-y-2.5">
+            <li class="flex items-start gap-2">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 shrink-0 mt-0.5">階段一</span>
+              <span>用 <code class="font-mono text-xs text-fuchsia-600 dark:text-fuchsia-400">stack&lt;char&gt;</code> 由右往左掃描，遇優先級<strong>嚴格大於 (&gt;)</strong> 才彈出，結束後反轉結果。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 shrink-0 mt-0.5">階段二</span>
+              <span>用 <code class="font-mono text-xs text-fuchsia-600 dark:text-fuchsia-400">stack&lt;double&gt;</code> 由右往左掃描，遇運算子彈出兩數（<strong class="text-violet-600 dark:text-fuchsia-400">先左 a、後右 b</strong>）計算再推回！</span>
+            </li>
+          </ol>
+          <div class="mt-4 flex gap-2">
+            <button onclick="switchTab('infix')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white shadow transition cursor-pointer">
+              進入階段一演示 →
+            </button>
+            <button onclick="switchTab('prefix')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow transition cursor-pointer">
+              進入階段二演示 →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 超重要課堂對照：前綴 (Prefix) vs 後綴 (Postfix) 演算法差異表 -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-violet-500/10 via-fuchsia-500/5 to-transparent">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">⚡ 課堂核心對比：前綴 (Prefix) vs. 後綴 (Postfix) 實作差異</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">這四個差異是學生寫 C++ 程式時最容易混淆的考試重點！</p>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300">必考觀念</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-3 px-4 font-bold">比較項目</th>
+                <th class="py-3 px-4 font-bold text-indigo-600 dark:text-cyan-400">後綴 (Postfix)</th>
+                <th class="py-3 px-4 font-bold text-violet-600 dark:text-fuchsia-400">前綴 (Prefix) ← 本課重點</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">1. 掃描方向</td>
+                <td class="py-3 px-4 text-slate-600 dark:text-slate-300">從左往右 <code class="font-mono">0 → n-1</code> (▶)</td>
+                <td class="py-3 px-4 font-semibold text-violet-700 dark:text-fuchsia-300">從右往左 <code class="font-mono">n-1 → 0</code> (◀)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">2. 中綴轉換的括號處理</td>
+                <td class="py-3 px-4 text-slate-600 dark:text-slate-300">遇 <code class="font-mono">(</code> 推入；遇 <code class="font-mono">)</code> 彈出直到 <code class="font-mono">(</code></td>
+                <td class="py-3 px-4 font-semibold text-violet-700 dark:text-fuchsia-300">遇 <code class="font-mono">)</code> 推入；遇 <code class="font-mono">(</code> 彈出直到 <code class="font-mono">)</code></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">3. 運算子彈出條件與結尾</td>
+                <td class="py-3 px-4 text-slate-600 dark:text-slate-300"><code class="font-mono">prec(top) &gt;= prec(op)</code>（大於等於），不需反轉</td>
+                <td class="py-3 px-4 font-semibold text-violet-700 dark:text-fuchsia-300"><code class="font-mono">prec(top) &gt; prec(op)</code>（<strong>嚴格大於</strong>），結尾<strong>反轉輸出</strong></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">4. 求值時的彈出順序</td>
+                <td class="py-3 px-4 text-slate-600 dark:text-slate-300">先彈出<strong>右邊 b</strong>，後彈出<strong>左邊 a</strong> → <code class="font-mono">a op b</code></td>
+                <td class="py-3 px-4 font-semibold text-rose-600 dark:text-rose-400">先彈出<strong>左邊 a</strong>，後彈出<strong>右邊 b</strong> → <code class="font-mono">a op b</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 經典範例對照表 (對應教材範例) -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">經典範例對照表（由淺入深）</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">點擊右側按鈕，即可直接載入該題並逐步觀察前綴轉換或求值過程！</p>
+          </div>
+          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-200 dark:border-violet-500/30">
+            互動課堂範例
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-3.5 px-4 font-bold">難度 / 情境</th>
+                <th class="py-3.5 px-4 font-bold">中綴 (Infix)</th>
+                <th class="py-3.5 px-4 font-bold">前綴 (Prefix)</th>
+                <th class="py-3.5 px-4 font-bold">後綴 (Postfix)</th>
+                <th class="py-3.5 px-4 font-bold">運算順序解析</th>
+                <th class="py-3.5 px-4 font-bold text-right">互動操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">1. 基礎單一運算</td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">A + B</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-fuchsia-300 font-semibold">+ A B</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">A B +</code></td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">最基本的結構：運算子移到最前面。</td>
+                <td class="py-3.5 px-4 text-right">
+                  <button onclick="loadInfixAndGo('A + B')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/20 dark:hover:bg-violet-500/30 text-violet-700 dark:text-violet-300 transition cursor-pointer">轉換演示</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">2. 括號改變優先級</td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">(A + B) * C</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-fuchsia-300 font-semibold">* + A B C</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">A B + C *</code></td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">先算 <code class="font-mono">A+B</code>（變成 <code class="font-mono">+AB</code>），再與 <code class="font-mono">C</code> 相乘。</td>
+                <td class="py-3.5 px-4 text-right">
+                  <button onclick="loadInfixAndGo('(A + B) * C')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/20 dark:hover:bg-violet-500/30 text-violet-700 dark:text-violet-300 transition cursor-pointer">轉換演示</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">3. 雙括號獨立運算</td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">(A + B) * (C - D)</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-fuchsia-300 font-semibold">* + A B - C D</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">A B + C D - *</code></td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">左邊 (<code class="font-mono">+AB</code>) 與右邊 (<code class="font-mono">-CD</code>) 各自轉換後，再用 <code class="font-mono">*</code> 結合。</td>
+                <td class="py-3.5 px-4 text-right">
+                  <button onclick="loadInfixAndGo('(A + B) * (C - D)')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/20 dark:hover:bg-violet-500/30 text-violet-700 dark:text-violet-300 transition cursor-pointer">轉換演示</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">4. 連續同級運算</td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">A - B + C</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-fuchsia-300 font-semibold">+ - A B C</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">A B - C +</code></td>
+                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">同級由左至右：先算 <code class="font-mono">(A-B)</code>，驗證為什麼要用嚴格大於 <code class="font-mono">&gt;</code>！</td>
+                <td class="py-3.5 px-4 text-right">
+                  <button onclick="loadInfixAndGo('A - B + C')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/20 dark:hover:bg-violet-500/30 text-violet-700 dark:text-violet-300 transition cursor-pointer">轉換演示</button>
+                </td>
+              </tr>
+              <tr class="bg-amber-50/50 dark:bg-amber-500/5 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition">
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <span class="text-amber-500">★</span> 5. 實際數字計算
+                </td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold">(3 + 5) * 2 - 4</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-violet-100 dark:bg-violet-500/20 text-violet-800 dark:text-fuchsia-300 font-bold">- * + 3 5 2 4</code></td>
+                <td class="py-3.5 px-4"><code class="font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">3 5 + 2 * 4 -</code></td>
+                <td class="py-3.5 px-4 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium">最終結果同樣為 <span class="px-2 py-0.5 rounded bg-rose-600 text-white font-mono font-bold">12</span></td>
+                <td class="py-3.5 px-4 text-right">
+                  <div class="inline-flex gap-1.5">
+                    <button onclick="loadInfixAndGo('(3 + 5) * 2 - 4')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white transition cursor-pointer">轉換</button>
+                    <button onclick="loadPrefixAndGo('- * + 3 5 2 4')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">求值</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 電腦思考方式速覽（從右往左化簡） -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-2">
+          💡 體驗電腦的逆向思考：前綴式 <code class="font-mono text-violet-600 dark:text-fuchsia-400">- * + 3 5 2 4</code> 如何從右往左一步步變成 <code class="font-mono text-amber-600 dark:text-amber-400">12</code>？
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+          規則：<strong>從右往左看 ◀</strong>，每看到一個運算子，就抓取它「緊鄰的後兩個數字」來算（先彈出左邊數字，再彈出右邊數字）。
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+            <div class="text-xs font-bold text-violet-600 dark:text-fuchsia-400 mb-1.5">第 1 次化簡（從右往左）</div>
+            <div class="font-mono text-sm mb-2">
+              - * <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold">+ 3 5</span> 2 4
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">從右看到 <code class="font-mono font-bold">+</code>，抓緊鄰後方的 <strong>3</strong> 和 <strong>5</strong> 相加變成 <strong class="text-rose-600 dark:text-rose-400">8</strong></p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+            <div class="text-xs font-bold text-violet-600 dark:text-fuchsia-400 mb-1.5">第 2 次化簡</div>
+            <div class="font-mono text-sm mb-2">
+              - <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold">* 8 2</span> 4
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">往左看到 <code class="font-mono font-bold">*</code>，抓後方的 <strong>8</strong> 和 <strong>2</strong> 相乘變成 <strong class="text-rose-600 dark:text-rose-400">16</strong></p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+            <div class="text-xs font-bold text-violet-600 dark:text-fuchsia-400 mb-1.5">第 3 次化簡（結束）</div>
+            <div class="font-mono text-sm mb-2">
+              <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold">- 16 4</span> → <span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">12</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">最後看到 <code class="font-mono font-bold">-</code>，抓後方的 <strong>16</strong> 減 <strong>4</strong> 得出最終答案 <strong class="text-rose-600 dark:text-rose-400">12</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 2：階段一：中綴轉前綴視覺化 (Infix -> Prefix)         -->
+    <!-- ========================================================= -->
+    <section id="tab-infix" class="tab-panel hidden space-y-5">
+      <!-- 控制與輸入面板 -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
+          <div class="flex-1 flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <label for="infixInput" class="sr-only">輸入中綴算式</label>
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 uppercase">中綴算式</span>
+              <input id="infixInput" type="text" value="(3 + 5) * 2 - 4"
+                class="w-full pl-24 pr-4 py-2.5 rounded-xl font-mono text-sm sm:text-base bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                placeholder="例如: (3 + 5) * 2 - 4" />
+            </div>
+            <button id="infixRunBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-violet-600 hover:bg-violet-500 text-white shadow-md shadow-violet-500/20 transition shrink-0 cursor-pointer">
+              載入並分析
+            </button>
+          </div>
+
+          <!-- 預設範例按鈕 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">範例：</span>
+            <button onclick="setInfixPreset('(3 + 5) * 2 - 4')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-violet-100 dark:bg-slate-800 dark:hover:bg-violet-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">(3+5)*2-4</button>
+            <button onclick="setInfixPreset('(A + B) * (C - D)')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-violet-100 dark:bg-slate-800 dark:hover:bg-violet-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">(A+B)*(C-D)</button>
+            <button onclick="setInfixPreset('A - B + C')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-violet-100 dark:bg-slate-800 dark:hover:bg-violet-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">A-B+C</button>
+            <button onclick="setInfixPreset('10 + 2 * (8 - 3) / 5')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-violet-100 dark:bg-slate-800 dark:hover:bg-violet-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">多數位算式</button>
+          </div>
+        </div>
+
+        <div id="infixError" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold"></div>
+
+        <!-- 播放控制列 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <button id="infixResetBtn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="回到起點">⏮</button>
+            <button id="infixPrevBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">◀ 上一步</button>
+            <button id="infixPlayBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition min-w-[104px] cursor-pointer">▶ 自動播放</button>
+            <button id="infixNextBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-600 hover:bg-violet-500 text-white shadow transition cursor-pointer">下一步 ▶</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 flex-1 justify-end">
+            <div class="flex items-center gap-2 min-w-[160px] flex-1 max-w-xs">
+              <span id="infixStepCounter" class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">步驟 0 / 0</span>
+              <input id="infixScrubber" type="range" min="0" max="0" value="0" class="w-full accent-violet-500 cursor-pointer" />
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <span>速度</span>
+              <select id="infixSpeed" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-mono text-xs cursor-pointer">
+                <option value="1800">0.5x (慢速講解)</option>
+                <option value="1100" selected>1.0x (標準)</option>
+                <option value="650">1.5x (快速)</option>
+                <option value="350">2.5x (極速)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主視覺化區域：左圖解、右同步 C++ 程式碼 -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- 左側 (7欄) -->
+        <div class="xl:col-span-7 space-y-4">
+          <!-- 動作說明橫幅 -->
+          <div id="infixExplanationBox" class="rounded-2xl p-4 border-l-4 border-violet-500 bg-violet-50/80 dark:bg-violet-500/10 border border-violet-200/70 dark:border-violet-500/25 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span id="infixActionBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-600 text-white">準備就緒</span>
+              <span id="infixRuleHint" class="text-xs font-mono text-violet-700 dark:text-fuchsia-300 font-semibold"></span>
+            </div>
+            <p id="infixExplanationText" class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+              點擊「下一步 ▶」或按鍵盤右方向鍵，從右往左觀察中綴轉前綴的過程。
+            </p>
+          </div>
+
+          <!-- 輸入 Token 逆向掃描列 -->
+          <div class="bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">輸入算式掃描器 (Input Tokens)</h3>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-fuchsia-100 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300">◀ 從右往左掃描</span>
+              </div>
+              <span class="text-xs text-slate-400">彈出條件：<code class="font-mono text-amber-600 dark:text-amber-400">prec(top) &gt; prec(op)</code></span>
+            </div>
+            <div id="infixTokenStream" class="flex flex-wrap items-center gap-2 min-h-[56px]"></div>
+          </div>
+
+          <!-- 堆疊視覺化與輸出串列 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- std::stack<char> 視覺容器 -->
+            <div class="md:col-span-5 bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-xs font-bold font-mono text-violet-600 dark:text-fuchsia-400">std::stack&lt;char&gt; st</h3>
+                  <p class="text-[11px] text-slate-400">運算子堆疊（右括號 <code class="font-mono">)</code> 當邊界）</p>
+                </div>
+                <span id="infixStackSizeBadge" class="text-xs font-mono px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">size: 0</span>
+              </div>
+
+              <div class="flex-1 flex flex-col justify-end min-h-[220px] p-3 rounded-b-2xl rounded-t-md border-x-4 border-b-4 border-slate-300 dark:border-slate-600 bg-slate-50/70 dark:bg-slate-950/60 relative">
+                <div class="absolute top-1.5 right-2 text-[10px] font-mono text-slate-400 uppercase">↑ TOP (開口)</div>
+                <div id="infixStackVisual" class="flex flex-col-reverse gap-2 w-full"></div>
+                <div id="infixStackEmptyMsg" class="m-auto text-xs font-mono text-slate-400 text-center py-8">
+                  [ 堆疊為空 ]<br />
+                  <span class="text-[11px] opacity-75">st.empty() == true</span>
+                </div>
+              </div>
+              <div class="text-center text-[11px] font-mono text-slate-400 mt-1.5">BOTTOM (堆疊底部)</div>
+            </div>
+
+            <!-- 輸出結果 (Output：先收集反向結果，最後 reverse!) -->
+            <div class="md:col-span-7 bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h3 class="text-xs font-bold font-mono text-violet-600 dark:text-fuchsia-400">vector&lt;string&gt; output</h3>
+                    <p id="infixOutputSubtitle" class="text-[11px] text-slate-400">掃描中：暫存「反向」結果（結尾會呼叫 std::reverse 反轉）</p>
+                  </div>
+                  <span id="infixReverseTag" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">尚未反轉</span>
+                </div>
+                <div id="infixOutputStream" class="flex flex-wrap items-center gap-2 min-h-[110px] p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-dashed border-slate-300 dark:border-slate-700 content-start">
+                  <span class="text-xs font-mono text-slate-400 italic">尚未有輸出...</span>
+                </div>
+              </div>
+
+              <!-- 變數監控面板 -->
+              <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">即時 C++ 變數狀態 (Watch)</div>
+                <div class="grid grid-cols-4 gap-2 font-mono text-xs">
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">索引 i</div>
+                    <div id="infixWatchIdx" class="font-bold text-fuchsia-600 dark:text-fuchsia-400 truncate">-</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">tok</div>
+                    <div id="infixWatchTok" class="font-bold text-amber-600 dark:text-amber-400 truncate">-</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">st.top()</div>
+                    <div id="infixWatchTop" class="font-bold text-cyan-600 dark:text-cyan-400 truncate">N/A</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">st.empty()</div>
+                    <div id="infixWatchEmpty" class="font-bold text-purple-600 dark:text-purple-400">true</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 轉換完成後，一鍵帶入階段二求值 -->
+              <div id="infixToEvalBanner" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-rose-800 dark:text-rose-300">
+                  🎉 反轉完成！這是純數字前綴式，可直接帶入階段二求值！
+                </div>
+                <button id="sendToPrefixBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow transition cursor-pointer">
+                  帶入階段二求值 →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側 (5欄)：同步高亮 C++ STL 程式碼 -->
+        <div class="xl:col-span-5 bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="ml-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-200">infix_to_prefix.cpp</span>
+            </div>
+            <button onclick="copyCodeBlock('infix')" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition cursor-pointer">
+              📋 複製程式碼
+            </button>
+          </div>
+          <div id="infixCodeContainer" class="p-3 font-mono text-[12px] sm:text-[13px] leading-6 overflow-x-auto bg-white dark:bg-[#0d1117]"></div>
+        </div>
+      </div>
+
+      <!-- 階段一完整步驟紀錄表 -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">中綴轉前綴堆疊變化紀錄表（點擊任意列可跳轉）</h3>
+          <span class="text-xs font-mono text-slate-400">堆疊狀態格式：[底 → 頂]</span>
+        </div>
+        <div class="overflow-x-auto max-h-[300px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-2.5 px-4 font-bold w-16">步驟</th>
+                <th class="py-2.5 px-4 font-bold w-24">讀取字元</th>
+                <th class="py-2.5 px-4 font-bold">動作說明</th>
+                <th class="py-2.5 px-4 font-bold">堆疊狀態 [底 → 頂]</th>
+                <th class="py-2.5 px-4 font-bold">目前 output 串列</th>
+              </tr>
+            </thead>
+            <tbody id="infixHistoryBody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 3：階段二：前綴運算式求值視覺化 (Prefix Evaluation)   -->
+    <!-- ========================================================= -->
+    <section id="tab-prefix" class="tab-panel hidden space-y-5">
+      <!-- 控制與輸入面板 -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
+          <div class="flex-1 flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <label for="prefixInput" class="sr-only">輸入前綴算式（以空白分隔）</label>
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 uppercase">前綴算式</span>
+              <input id="prefixInput" type="text" value="- * + 3 5 2 4"
+                class="w-full pl-24 pr-4 py-2.5 rounded-xl font-mono text-sm sm:text-base bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+                placeholder="以空白分隔，例如: - * + 3 5 2 4" />
+            </div>
+            <button id="prefixRunBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-md shadow-rose-500/20 transition shrink-0 cursor-pointer">
+              載入並求值
+            </button>
+          </div>
+
+          <!-- 預設範例按鈕 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">範例：</span>
+            <button onclick="setPrefixPreset('- * + 3 5 2 4')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-rose-100 dark:bg-slate-800 dark:hover:bg-rose-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">- * + 3 5 2 4</button>
+            <button onclick="setPrefixPreset('/ - 10 2 4')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-rose-100 dark:bg-slate-800 dark:hover:bg-rose-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">減除順序驗證</button>
+            <button onclick="setPrefixPreset('+ 10 / * 2 - 8 3 5')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-100 hover:bg-rose-100 dark:bg-slate-800 dark:hover:bg-rose-500/25 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">綜合多數位</button>
+          </div>
+        </div>
+
+        <div id="prefixError" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold"></div>
+
+        <!-- 播放控制列 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <button id="prefixResetBtn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="回到起點">⏮</button>
+            <button id="prefixPrevBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">◀ 上一步</button>
+            <button id="prefixPlayBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition min-w-[104px] cursor-pointer">▶ 自動播放</button>
+            <button id="prefixNextBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white shadow transition cursor-pointer">下一步 ▶</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 flex-1 justify-end">
+            <div class="flex items-center gap-2 min-w-[160px] flex-1 max-w-xs">
+              <span id="prefixStepCounter" class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">步驟 0 / 0</span>
+              <input id="prefixScrubber" type="range" min="0" max="0" value="0" class="w-full accent-rose-500 cursor-pointer" />
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <span>速度</span>
+              <select id="prefixSpeed" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-mono text-xs cursor-pointer">
+                <option value="1800">0.5x (慢速講解)</option>
+                <option value="1100" selected>1.0x (標準)</option>
+                <option value="650">1.5x (快速)</option>
+                <option value="350">2.5x (極速)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主視覺化區域：左圖解 + ALU 運算台、右同步 C++ 程式碼 -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- 左側 (7欄) -->
+        <div class="xl:col-span-7 space-y-4">
+          <!-- 動作說明橫幅 -->
+          <div id="prefixExplanationBox" class="rounded-2xl p-4 border-l-4 border-rose-500 bg-rose-50/80 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/25 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span id="prefixActionBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white">準備就緒</span>
+              <span class="text-xs font-semibold text-violet-700 dark:text-fuchsia-300">⚠️ 前綴鐵則：先彈出左運算元 (a)，後彈出右運算元 (b)</span>
+            </div>
+            <p id="prefixExplanationText" class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+              點擊「下一步 ▶」觀察電腦如何從右往左利用堆疊求值。
+            </p>
+          </div>
+
+          <!-- 前綴 Token 逆向掃描列 -->
+          <div class="bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">前綴算式掃描器 (Prefix Tokens)</h3>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300">◀ 從右往左掃描 O(N)</span>
+              </div>
+              <span class="text-xs font-mono text-slate-400">for (i = n-1; i &gt;= 0; i--)</span>
+            </div>
+            <div id="prefixTokenStream" class="flex flex-wrap items-center gap-2 min-h-[56px]"></div>
+          </div>
+
+          <!-- 堆疊容器 + ALU 運算台 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- std::stack<double> 數值堆疊 -->
+            <div class="md:col-span-5 bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-xs font-bold font-mono text-rose-600 dark:text-rose-400">std::stack&lt;double&gt; st</h3>
+                  <p class="text-[11px] text-slate-400">數值堆疊（存放運算元）</p>
+                </div>
+                <span id="prefixStackSizeBadge" class="text-xs font-mono px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">size: 0</span>
+              </div>
+
+              <div class="flex-1 flex flex-col justify-end min-h-[220px] p-3 rounded-b-2xl rounded-t-md border-x-4 border-b-4 border-slate-300 dark:border-slate-600 bg-slate-50/70 dark:bg-slate-950/60 relative">
+                <div class="absolute top-1.5 right-2 text-[10px] font-mono text-slate-400 uppercase">↑ TOP (開口)</div>
+                <div id="prefixStackVisual" class="flex flex-col-reverse gap-2 w-full"></div>
+                <div id="prefixStackEmptyMsg" class="m-auto text-xs font-mono text-slate-400 text-center py-8">
+                  [ 堆疊為空 ]<br />
+                  <span class="text-[11px] opacity-75">st.empty() == true</span>
+                </div>
+              </div>
+              <div class="text-center text-[11px] font-mono text-slate-400 mt-1.5">BOTTOM (堆疊底部)</div>
+            </div>
+
+            <!-- CPU 運算暫存台 (強調前綴求值：先彈出左邊 a，後彈出右邊 b！) -->
+            <div class="md:col-span-7 bg-white dark:bg-surface-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">運算暫存區 (ALU 計算台)</h3>
+
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+                  <div class="grid grid-cols-5 items-center gap-2 text-center font-mono">
+                    <!-- 左運算元 a (前綴求值：第 1 個彈出！) -->
+                    <div class="flex flex-col items-center">
+                      <span class="text-[10px] font-sans font-bold text-violet-600 dark:text-fuchsia-400 mb-1">左運算元 a</span>
+                      <div id="aluSlotA" class="w-full py-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-lg font-extrabold text-slate-400 transition">?</div>
+                      <span class="text-[10px] font-sans text-violet-600 dark:text-fuchsia-400 font-bold mt-1">① 先彈出!</span>
+                    </div>
+
+                    <!-- 運算子 op -->
+                    <div class="flex flex-col items-center">
+                      <span class="text-[10px] font-sans text-slate-400 mb-1">運算子</span>
+                      <div id="aluSlotOp" class="w-11 h-11 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-lg font-extrabold text-slate-500 dark:text-slate-400 transition">?</div>
+                      <span class="text-[10px] opacity-0 mt-1">.</span>
+                    </div>
+
+                    <!-- 右運算元 b (前綴求值：第 2 個彈出！) -->
+                    <div class="flex flex-col items-center">
+                      <span class="text-[10px] font-sans font-bold text-cyan-600 dark:text-cyan-400 mb-1">右運算元 b</span>
+                      <div id="aluSlotB" class="w-full py-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-lg font-extrabold text-slate-400 transition">?</div>
+                      <span class="text-[10px] font-sans text-slate-400 mt-1">② 後彈出</span>
+                    </div>
+
+                    <!-- 等號 -->
+                    <div class="text-xl font-bold text-slate-400">=</div>
+
+                    <!-- 結果 res -->
+                    <div class="flex flex-col items-center">
+                      <span class="text-[10px] font-sans font-bold text-emerald-600 dark:text-emerald-400 mb-1">結果 res</span>
+                      <div id="aluSlotRes" class="w-full py-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-lg font-extrabold text-slate-400 transition">?</div>
+                      <span class="text-[10px] font-sans text-emerald-600 dark:text-emerald-400 mt-1">③ 推回堆疊</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 最終答案慶祝框 -->
+              <div id="prefixFinalBanner" class="hidden p-3.5 rounded-xl bg-gradient-to-r from-rose-500/15 to-violet-500/15 border border-rose-400/50 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-rose-700 dark:text-rose-300">✅ 掃描結束！堆疊最後剩下的數字就是答案：</div>
+                  <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">return st.top();</div>
+                </div>
+                <div id="prefixFinalAnswer" class="text-2xl font-mono font-black px-4 py-1.5 rounded-xl bg-rose-600 text-white shadow-md">12</div>
+              </div>
+
+              <!-- 變數監控面板 -->
+              <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">即時 C++ 變數狀態 (Watch)</div>
+                <div class="grid grid-cols-5 gap-2 font-mono text-xs">
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">索引 i</div>
+                    <div id="prefixWatchIdx" class="font-bold text-rose-600 dark:text-rose-400 truncate">-</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">tok</div>
+                    <div id="prefixWatchTok" class="font-bold text-amber-600 dark:text-amber-400 truncate">-</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">a (左)</div>
+                    <div id="prefixWatchA" class="font-bold text-violet-600 dark:text-fuchsia-400 truncate">-</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">b (右)</div>
+                    <div id="prefixWatchB" class="font-bold text-cyan-600 dark:text-cyan-400 truncate">-</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[10px] text-slate-400">res</div>
+                    <div id="prefixWatchRes" class="font-bold text-emerald-600 dark:text-emerald-400 truncate">-</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側 (5欄)：同步高亮 C++ STL 求值程式碼 -->
+        <div class="xl:col-span-5 bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="ml-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-200">evaluate_prefix.cpp</span>
+            </div>
+            <button onclick="copyCodeBlock('prefix')" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition cursor-pointer">
+              📋 複製程式碼
+            </button>
+          </div>
+          <div id="prefixCodeContainer" class="p-3 font-mono text-[12px] sm:text-[13px] leading-6 overflow-x-auto bg-white dark:bg-[#0d1117]"></div>
+        </div>
+      </div>
+
+      <!-- 階段二步驟紀錄表 -->
+      <div class="bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">前綴求值堆疊變化紀錄表（點擊任意列可跳轉）</h3>
+          <span class="text-xs font-mono text-slate-400">堆疊狀態格式：[底 → 頂]</span>
+        </div>
+        <div class="overflow-x-auto max-h-[300px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-2.5 px-4 font-bold w-16">步驟</th>
+                <th class="py-2.5 px-4 font-bold w-24">讀取 Token</th>
+                <th class="py-2.5 px-4 font-bold">動作與運算說明</th>
+                <th class="py-2.5 px-4 font-bold">數值堆疊 [底 → 頂]</th>
+              </tr>
+            </thead>
+            <tbody id="prefixHistoryBody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁 4：完整可編譯 C++ 程式碼與隨堂測驗                    -->
+    <!-- ========================================================= -->
+    <section id="tab-codequiz" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左側：完整 C++ 程式與前綴專屬地雷提醒 -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">完整可編譯 C++17 程式碼（中綴轉前綴 + 求值）</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">可直接複製到 Dev-C++ / VS Code / OnlineGDB 編譯執行</p>
+              </div>
+              <button onclick="copyCodeBlock('full')" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white shadow transition cursor-pointer">
+                📋 複製完整程式碼
+              </button>
+            </div>
+            <div id="fullCppContainer" class="p-4 font-mono text-xs sm:text-[13px] leading-6 overflow-x-auto max-h-[540px] overflow-y-auto bg-white dark:bg-[#0d1117]"></div>
+          </div>
+
+          <!-- 前綴運算 3 大關鍵陷阱 -->
+          <div class="bg-amber-50/90 dark:bg-amber-500/10 rounded-2xl p-5 border border-amber-200 dark:border-amber-500/30 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-2">
+              ⚠️ C++ 實作前綴運算的 3 大關鍵陷阱
+            </h3>
+            <ul class="text-xs sm:text-sm text-amber-900/90 dark:text-amber-200/90 space-y-2 list-disc list-inside">
+              <li><strong>陷阱 1：優先級條件誤寫成 <code class="font-mono">&gt;=</code>！</strong> 因為中綴轉前綴是從右往左掃描，若遇到同級運算子（如 <code class="font-mono">A - B + C</code>）提前彈出，會錯誤變成 <code class="font-mono">A - (B + C)</code>！必須使用<strong>嚴格大於 <code class="font-mono">prec(st.top()) &gt; prec(op)</code></strong>。</li>
+              <li><strong>陷阱 2：忘記反轉 Token 陣列（或對多數位字串直接反轉字元）！</strong> 如果把字串 <code class="font-mono">"10"</code> 直接字元反轉會變成 <code class="font-mono">"01"</code>！所以務必用 <code class="font-mono">vector&lt;string&gt;</code> 儲存 Token 再呼叫 <code class="font-mono">reverse(output.begin(), output.end())</code>。</li>
+              <li><strong>陷阱 3：套用後綴求值的彈出順序！</strong> 前綴求值是從右往左把數字推進堆疊，所以左邊的數字較晚進來、位於頂端：<strong>第一個彈出的是左運算元 <code class="font-mono">a</code>，第二個才是右運算元 <code class="font-mono">b</code></strong>！</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 右側：互動隨堂小測驗 -->
+        <div class="lg:col-span-5 bg-white dark:bg-surface-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🎯 前綴運算隨堂測驗</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">檢驗學生對波蘭表示法與 C++ stack 的掌握</p>
+            </div>
+            <span id="quizScoreBadge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300">得分: 0 / 5</span>
+          </div>
+
+          <div id="quizContainer" class="p-5 space-y-5"></div>
+
+          <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+            <button id="resetQuizBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 transition cursor-pointer">
+              🔄 重新作答
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    C++ STL <code class="font-mono">std::stack</code> 前綴運算（波蘭表示法）互動課件 · 適用於課堂投影與學生自主演練
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- 核心互動邏輯與模擬引擎 (JavaScript)                         -->
+  <!-- ========================================================= -->
+  <script>
+    'use strict';
+
+    /* =========================================================
+     * 1. 程式碼範本定義 (與視覺化步驟行號 1-to-1 精準對應)
+     * ========================================================= */
+    const INFIX_PREFIX_CPP_LINES = [
+      '#include <algorithm>',
+      '#include <stack>',
+      '#include <string>',
+      '#include <vector>',
+      'using namespace std;',
+      '',
+      'int prec(char op) {',
+      '    if (op == \'+\' || op == \'-\') return 1;',
+      '    if (op == \'*\' || op == \'/\') return 2;',
+      '    return 0;',
+      '}',
+      '',
+      'vector<string> infixToPrefix(vector<string>& tokens) {',
+      '    stack<char> st;                 // 運算子堆疊',
+      '    vector<string> output;          // 暫存反向結果',
+      '    for (int i = tokens.size() - 1; i >= 0; i--) { // ◀ 從右往左掃描',
+      '        string tok = tokens[i];',
+      '        if (isalnum(tok[0])) {              // 1. 數字或變數',
+      '            output.push_back(tok);          //    直接加入結果',
+      '        } else if (tok == ")") {            // 2. 右括號',
+      '            st.push(\')\');                   //    直接推入堆疊',
+      '        } else if (tok == "(") {            // 3. 左括號',
+      '            while (!st.empty() && st.top() != \')\') {',
+      '                output.push_back(string(1, st.top()));',
+      '                st.pop();                   //    彈出直到遇見 \')\'',
+      '            }',
+      '            if (!st.empty()) st.pop();      //    丟棄 \')\'',
+      '        } else {                            // 4. 運算子 + - * /',
+      '            char op = tok[0];',
+      '            // ⚠️ 注意：用嚴格大於 (>) 以維持左結合順序！',
+      '            while (!st.empty() && st.top() != \')\' && prec(st.top()) > prec(op)) {',
+      '                output.push_back(string(1, st.top()));',
+      '                st.pop();',
+      '            }',
+      '            st.push(op);                    //    推入當前運算子',
+      '        }',
+      '    }',
+      '    while (!st.empty()) {                   // 5. 清空剩餘堆疊',
+      '        output.push_back(string(1, st.top()));',
+      '        st.pop();',
+      '    }',
+      '    reverse(output.begin(), output.end());  // 6. 反轉即得前綴式！',
+      '    return output;',
+      '}'
+    ];
+
+    const PREFIX_EVAL_CPP_LINES = [
+      '#include <stack>',
+      '#include <sstream>',
+      '#include <string>',
+      '#include <vector>',
+      'using namespace std;',
+      '',
+      'double evaluatePrefix(string prefix) {',
+      '    vector<string> tokens;',
+      '    stringstream ss(prefix);',
+      '    string t; while (ss >> t) tokens.push_back(t);',
+      '    stack<double> st;               // 數值堆疊 (LIFO)',
+      '    for (int i = tokens.size() - 1; i >= 0; i--) { // ◀ 從右往左掃描',
+      '        string tok = tokens[i];',
+      '        if (tok == "+" || tok == "-" || tok == "*" || tok == "/") {',
+      '            // ⚠️ 前綴求值：先彈出左運算元 a，再彈出右運算元 b',
+      '            double a = st.top();    // 1. 讀取左運算元 a',
+      '            st.pop();               //    彈出頂端',
+      '            double b = st.top();    // 2. 讀取右運算元 b',
+      '            st.pop();               //    彈出頂端',
+      '            double res = 0;         // 3. 計算 a op b',
+      '            if (tok == "+")      res = a + b;',
+      '            else if (tok == "-") res = a - b;',
+      '            else if (tok == "*") res = a * b;',
+      '            else if (tok == "/") res = a / b;',
+      '            st.push(res);           // 4. 結果推回堆疊',
+      '        } else {',
+      '            double num = stod(tok); // 遇到數字：字串轉數值',
+      '            st.push(num);           // 推入堆疊',
+      '        }',
+      '    }',
+      '    return st.top();                // 最後剩下的就是答案',
+      '}'
+    ];
+
+    const FULL_CPP_CODE = `#include <iostream>
+#include <algorithm>
+#include <stack>
+#include <string>
+#include <sstream>
+#include <vector>
+#include <cctype>
+using namespace std;
+
+// 定義運算子優先級
+int prec(char op) {
+    if (op == '+' || op == '-') return 1;
+    if (op == '*' || op == '/') return 2;
+    return 0;
+}
+
+// 將中綴算式切分為 Token（支援多數位數字與括號）
+vector<string> tokenize(const string& expr) {
+    vector<string> tokens;
+    for (size_t i = 0; i < expr.size(); ) {
+        if (isspace(expr[i])) {
+            i++;
+        } else if (isdigit(expr[i])) {
+            string num;
+            while (i < expr.size() && isdigit(expr[i])) num += expr[i++];
+            tokens.push_back(num);
+        } else {
+            tokens.push_back(string(1, expr[i++]));
+        }
+    }
+    return tokens;
+}
+
+// 階段一：中綴轉前綴 (使用 std::stack<char> + 從右往左掃描 + reverse)
+string infixToPrefix(const string& expr) {
+    vector<string> tokens = tokenize(expr);
+    stack<char> st;
+    vector<string> output;
+
+    // ◀ 由右往左掃描每一個 Token
+    for (int i = (int)tokens.size() - 1; i >= 0; i--) {
+        const string& tok = tokens[i];
+        if (isalnum(tok[0])) {
+            output.push_back(tok);
+        } else if (tok == ")") {
+            st.push(')');
+        } else if (tok == "(") {
+            while (!st.empty() && st.top() != ')') {
+                output.push_back(string(1, st.top()));
+                st.pop();
+            }
+            if (!st.empty()) st.pop(); // 丟棄配對的右括號 ')'
+        } else {
+            char op = tok[0];
+            // ⚠️ 關鍵：對左結合運算子使用嚴格大於 (>)，避免同級運算順序顛倒
+            while (!st.empty() && st.top() != ')' && prec(st.top()) > prec(op)) {
+                output.push_back(string(1, st.top()));
+                st.pop();
+            }
+            st.push(op);
+        }
+    }
+
+    while (!st.empty()) {
+        output.push_back(string(1, st.top()));
+        st.pop();
+    }
+
+    // 反轉 Token 陣列（避免直接反轉字串導致多數位如 "10" 變成 "01"）
+    reverse(output.begin(), output.end());
+
+    string result = "";
+    for (size_t i = 0; i < output.size(); i++) {
+        result += output[i] + (i + 1 < output.size() ? " " : "");
+    }
+    return result;
+}
+
+// 階段二：前綴運算式求值 (使用 std::stack<double> + 從右往左掃描)
+double evaluatePrefix(const string& prefix) {
+    vector<string> tokens;
+    stringstream ss(prefix);
+    string t;
+    while (ss >> t) tokens.push_back(t);
+
+    stack<double> st;
+    // ◀ 由右往左掃描
+    for (int i = (int)tokens.size() - 1; i >= 0; i--) {
+        const string& tok = tokens[i];
+        if (tok == "+" || tok == "-" || tok == "*" || tok == "/") {
+            // ⚠️ 前綴求值注意：先彈出的是左運算元 a，後彈出的是右運算元 b
+            double a = st.top(); st.pop();
+            double b = st.top(); st.pop();
+
+            if (tok == "+") st.push(a + b);
+            else if (tok == "-") st.push(a - b);
+            else if (tok == "*") st.push(a * b);
+            else if (tok == "/") st.push(a / b);
+        } else {
+            st.push(stod(tok));
+        }
+    }
+    return st.top();
+}
+
+int main() {
+    string expr = "(3 + 5) * 2 - 4";
+    string prefix = infixToPrefix(expr);
+    double ans = evaluatePrefix(prefix);
+
+    cout << "中綴算式: " << expr << endl;
+    cout << "前綴算式: " << prefix << endl;
+    cout << "計算結果: " << ans << endl;
+    return 0;
+}`;
+
+    /* =========================================================
+     * 2. 工具函式：HTML 跳脫、C++ 語法高亮、Toast 與剪貼簿
+     * ========================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function highlightCppLine(rawLine) {
+      const cmtIdx = rawLine.indexOf('//');
+      let codePart = cmtIdx >= 0 ? rawLine.slice(0, cmtIdx) : rawLine;
+      let cmtPart = cmtIdx >= 0 ? rawLine.slice(cmtIdx) : '';
+
+      let escaped = escapeHtml(codePart);
+
+      if (/^\s*#include/.test(codePart)) {
+        return `<span class="tok-pre">${escaped}</span>${cmtPart ? `<span class="tok-cmt">${escapeHtml(cmtPart)}</span>` : ''}`;
+      }
+
+      const placeholders = [];
+      escaped = escaped.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, (m) => {
+        placeholders.push(`<span class="tok-str">${m}</span>`);
+        return `__PH_${placeholders.length - 1}__`;
+      });
+
+      escaped = escaped.replace(/\b(using|namespace|std|if|else|while|for|return|const)\b/g, '<span class="tok-kw">$1</span>');
+      escaped = escaped.replace(/\b(int|char|double|string|vector|stack|stringstream|size_t|void)\b/g, '<span class="tok-type">$1</span>');
+      escaped = escaped.replace(/\.(push|pop|top|empty|size|push_back|begin|end)\b/g, '.<span class="tok-stl">$1</span>');
+      escaped = escaped.replace(/\b(isalnum|isdigit|isspace|stod|prec|reverse|cout|endl)\b/g, '<span class="tok-stl">$1</span>');
+      escaped = escaped.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
+
+      escaped = escaped.replace(/__PH_(\d+)__/g, (_, i) => placeholders[Number(i)]);
+
+      if (cmtPart) {
+        escaped += `<span class="tok-cmt">${escapeHtml(cmtPart)}</span>`;
+      }
+      return escaped || '&nbsp;';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg border ${colors[type] || colors.info} animate-token-in`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    }
+
+    function copyTextFallback(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast('✅ 已複製 C++ 程式碼到剪貼簿！', 'success');
+        } else {
+          showToast('複製失敗，請手動選取複製', 'error');
+        }
+      } catch (err) {
+        showToast('無法存取剪貼簿，請手動複製', 'error');
+      }
+    }
+
+    window.copyCodeBlock = function(which) {
+      if (which === 'infix') copyTextFallback(INFIX_PREFIX_CPP_LINES.join('\n'));
+      else if (which === 'prefix') copyTextFallback(PREFIX_EVAL_CPP_LINES.join('\n'));
+      else copyTextFallback(FULL_CPP_CODE);
+    };
+
+    function formatNumber(n) {
+      if (Number.isInteger(n)) return String(n);
+      return Number(n.toFixed(4)).toString();
+    }
+
+    /* =========================================================
+     * 3. 階段一演算法引擎：中綴轉前綴 (從右往左掃描 + reverse)
+     * ========================================================= */
+    function precedence(op) {
+      if (op === '+' || op === '-') return 1;
+      if (op === '*' || op === '/') return 2;
+      return 0;
+    }
+
+    function tokenizeInfix(expr) {
+      const tokens = [];
+      let i = 0;
+      while (i < expr.length) {
+        const ch = expr[i];
+        if (/\s/.test(ch)) {
+          i++;
+        } else if (/\d/.test(ch)) {
+          let num = '';
+          while (i < expr.length && /\d/.test(expr[i])) {
+            num += expr[i++];
+          }
+          tokens.push(num);
+        } else if (/[A-Za-z]/.test(ch)) {
+          tokens.push(ch);
+          i++;
+        } else if ('+-*/()'.includes(ch)) {
+          tokens.push(ch);
+          i++;
+        } else {
+          throw new Error(`發現不支援的字元：「${ch}」。請使用數字、英文字母、括號 ( ) 與運算子 + - * /。`);
+        }
+      }
+      if (tokens.length === 0) {
+        throw new Error('請輸入有效的中綴算式！');
+      }
+      let bal = 0;
+      for (const t of tokens) {
+        if (t === '(') bal++;
+        else if (t === ')') bal--;
+        if (bal < 0) throw new Error('括號配對錯誤：出現多餘的右括號 ")"！');
+      }
+      if (bal !== 0) throw new Error('括號配對錯誤：尚有未閉合的左括號 "("！');
+
+      return tokens;
+    }
+
+    function generateInfixToPrefixSteps(expr) {
+      const tokens = tokenizeInfix(expr);
+      const st = [];
+      const output = [];
+      const steps = [];
+
+      // 步驟 0：初始化
+      steps.push({
+        stepNo: 0,
+        tokIdx: tokens.length, // 從最右端開始準備
+        readChar: '(開始)',
+        actionType: 'INIT',
+        badge: '初始化',
+        ruleHint: '建立 stack<char> st，準備由右往左掃描',
+        explanation: `準備「從右往左 ◀」掃描中綴算式「${tokens.join(' ')}」（索引 i 從 ${tokens.length - 1} 到 0）。初始化空堆疊 st 與暫存陣列 output。`,
+        stack: [],
+        output: [],
+        lines: [14, 15],
+        highlightPush: false,
+        highlightOutput: false,
+        isReversed: false,
+        justReversed: false,
+        isDone: false
+      });
+
+      let stepCounter = 1;
+
+      // ◀ 核心：從右往左掃描
+      for (let idx = tokens.length - 1; idx >= 0; idx--) {
+        const tok = tokens[idx];
+
+        if (/^[A-Za-z0-9]+$/.test(tok)) {
+          output.push(tok);
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readChar: tok,
+            actionType: 'OUTPUT',
+            badge: '直接加入 output',
+            ruleHint: 'isalnum(tok[0]) == true',
+            explanation: `讀取到運算元「${tok}」（索引 i=${idx}）：直接加入暫存陣列 output 尾端。`,
+            stack: [...st],
+            output: [...output],
+            lines: [18, 19],
+            highlightPush: false,
+            highlightOutput: true,
+            isReversed: false,
+            justReversed: false,
+            isDone: false
+          });
+        } else if (tok === ')') {
+          // 逆向掃描時，右括號 ')' 先進入堆疊當邊界
+          st.push(')');
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readChar: ')',
+            actionType: 'PUSH',
+            badge: 'Push 右括號',
+            ruleHint: 'st.push(\')\')',
+            explanation: `讀取到右括號「)」：因為是從右往左掃描，先遇到的右括號直接推入 (Push) 堆疊作為邊界保護。`,
+            stack: [...st],
+            output: [...output],
+            lines: [20, 21],
+            highlightPush: true,
+            highlightOutput: false,
+            isReversed: false,
+            justReversed: false,
+            isDone: false
+          });
+        } else if (tok === '(') {
+          // 遇到左括號 '('，不斷彈出直到遇見 ')'
+          while (st.length > 0 && st[st.length - 1] !== ')') {
+            const popped = st.pop();
+            output.push(popped);
+            steps.push({
+              stepNo: stepCounter++,
+              tokIdx: idx,
+              readChar: '(',
+              actionType: 'POP_OUT',
+              badge: 'Pop 並輸出',
+              ruleHint: 'st.top() != \')\' → 持續彈出',
+              explanation: `讀取到左括號「(」：堆疊頂端是「${popped}」（尚未遇到右括號），將「${popped}」彈出並加入 output。`,
+              stack: [...st],
+              output: [...output],
+              lines: [23, 24, 25],
+              highlightPush: false,
+              highlightOutput: true,
+              isReversed: false,
+              justReversed: false,
+              isDone: false
+            });
+          }
+          if (st.length > 0 && st[st.length - 1] === ')') {
+            st.pop();
+            steps.push({
+              stepNo: stepCounter++,
+              tokIdx: idx,
+              readChar: '(',
+              actionType: 'DISCARD',
+              badge: '丟棄 )',
+              ruleHint: '配對成功，st.pop() 丟棄 \')\'',
+              explanation: `遇見配對的右括號「)」：將「)」從堆疊彈出並直接丟棄（前綴式不需要括號）。`,
+              stack: [...st],
+              output: [...output],
+              lines: [27],
+              highlightPush: false,
+              highlightOutput: false,
+              isReversed: false,
+              justReversed: false,
+              isDone: false
+            });
+          }
+        } else {
+          // 運算子 + - * / ：⚠️ 使用嚴格大於 (>)！
+          while (
+            st.length > 0 &&
+            st[st.length - 1] !== ')' &&
+            precedence(st[st.length - 1]) > precedence(tok)
+          ) {
+            const topOp = st.pop();
+            output.push(topOp);
+            steps.push({
+              stepNo: stepCounter++,
+              tokIdx: idx,
+              readChar: tok,
+              actionType: 'POP_OUT',
+              badge: '高優先級 Pop',
+              ruleHint: `prec('${topOp}')=${precedence(topOp)} > prec('${tok}')=${precedence(tok)}`,
+              explanation: `讀取到「${tok}」：堆疊頂端「${topOp}」的優先級【嚴格高於】「${tok}」，先將「${topOp}」彈出加入 output！`,
+              stack: [...st],
+              output: [...output],
+              lines: [31, 32, 33],
+              highlightPush: false,
+              highlightOutput: true,
+              isReversed: false,
+              justReversed: false,
+              isDone: false
+            });
+          }
+
+          const topBefore = st.length > 0 ? st[st.length - 1] : null;
+          let pushReason = '';
+          let ruleNote = `st.push('${tok}')`;
+          if (!topBefore) {
+            pushReason = `堆疊目前為空，將運算子「${tok}」直接推入 (Push) 堆疊。`;
+          } else if (topBefore === ')') {
+            pushReason = `堆疊頂端是右括號「)」，將運算子「${tok}」直接推入 (Push) 堆疊。`;
+          } else if (precedence(topBefore) === precedence(tok)) {
+            pushReason = `⭐ 同級關鍵！堆疊頂端「${topBefore}」與「${tok}」優先級相同 (${precedence(tok)})，但條件為嚴格大於 (>) 所以【不彈出】，直接推入「${tok}」以保持由左至右的結合順序！`;
+            ruleNote = `同級不彈出：prec('${topBefore}') > prec('${tok}') 為 false`;
+          } else {
+            pushReason = `「${tok}」的優先級 (${precedence(tok)}) 高於堆疊頂端「${topBefore}」(${precedence(topBefore)})，直接推入堆疊。`;
+          }
+
+          st.push(tok);
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readChar: tok,
+            actionType: 'PUSH',
+            badge: 'Push 運算子',
+            ruleHint: ruleNote,
+            explanation: pushReason,
+            stack: [...st],
+            output: [...output],
+            lines: [35],
+            highlightPush: true,
+            highlightOutput: false,
+            isReversed: false,
+            justReversed: false,
+            isDone: false
+          });
+        }
+      }
+
+      // 掃描結束，清空剩餘堆疊
+      while (st.length > 0) {
+        const rem = st.pop();
+        output.push(rem);
+        steps.push({
+          stepNo: stepCounter++,
+          tokIdx: -1,
+          readChar: '(結束)',
+          actionType: 'FLUSH',
+          badge: '清空剩餘',
+          ruleHint: 'while (!st.empty())',
+          explanation: `逆向掃描完畢：將堆疊剩餘的運算子「${rem}」彈出並加入暫存陣列 output。`,
+          stack: [...st],
+          output: [...output],
+          lines: [38, 39, 40],
+          highlightPush: false,
+          highlightOutput: true,
+          isReversed: false,
+          justReversed: false,
+          isDone: false
+        });
+      }
+
+      // 步驟：反轉 output (std::reverse)
+      const reversedOutput = [...output].reverse();
+      steps.push({
+        stepNo: stepCounter++,
+        tokIdx: -1,
+        readChar: '(反轉)',
+        actionType: 'REVERSE',
+        badge: '🔄 std::reverse 反轉',
+        ruleHint: 'reverse(output.begin(), output.end());',
+        explanation: `關鍵最後一步！呼叫 std::reverse 將反向收集的 [ ${output.join(' ')} ] 整個反轉，得到正確的前綴運算式 [ ${reversedOutput.join(' ')} ]！`,
+        stack: [],
+        output: [...reversedOutput],
+        lines: [42],
+        highlightPush: false,
+        highlightOutput: false,
+        isReversed: true,
+        justReversed: true,
+        isDone: false
+      });
+
+      // 最終完成步驟
+      const isPureNumeric = reversedOutput.every((t) => /^\d+$/.test(t) || '+-*/'.includes(t));
+      steps.push({
+        stepNo: stepCounter++,
+        tokIdx: -1,
+        readChar: '(完成)',
+        actionType: 'DONE',
+        badge: '轉換完成',
+        ruleHint: 'return output;',
+        explanation: `🎉 中綴轉前綴完成！最終前綴運算式為：「${reversedOutput.join(' ')}」。`,
+        stack: [],
+        output: [...reversedOutput],
+        lines: [43],
+        highlightPush: false,
+        highlightOutput: false,
+        isReversed: true,
+        justReversed: false,
+        isDone: true,
+        isPureNumeric
+      });
+
+      return { tokens, steps };
+    }
+
+    /* =========================================================
+     * 4. 階段二演算法引擎：前綴運算式求值 (從右往左掃描)
+     * ========================================================= */
+    function generatePrefixEvalSteps(expr) {
+      const rawTokens = expr.trim().split(/\s+/).filter(Boolean);
+      if (rawTokens.length === 0) {
+        throw new Error('請輸入以空白分隔的前綴算式，例如：- * + 3 5 2 4');
+      }
+
+      const st = [];
+      const steps = [];
+
+      steps.push({
+        stepNo: 0,
+        tokIdx: rawTokens.length,
+        readTok: '(開始)',
+        actionType: 'INIT',
+        badge: '初始化',
+        explanation: `將前綴算式切割為 ${rawTokens.length} 個 Token，建立空堆疊 std::stack<double> st，準備「從右往左 ◀」掃描（i 從 ${rawTokens.length - 1} 到 0）。`,
+        stack: [],
+        alu: { a: null, b: null, op: null, res: null, phase: 'idle' },
+        lines: [8, 9, 10, 11],
+        highlightPush: false,
+        isDone: false
+      });
+
+      let stepCounter = 1;
+
+      // ◀ 核心：從右往左掃描
+      for (let idx = rawTokens.length - 1; idx >= 0; idx--) {
+        const tok = rawTokens[idx];
+        const isOp = ['+', '-', '*', '/'].includes(tok);
+
+        if (isOp) {
+          if (st.length < 2) {
+            throw new Error(`語法錯誤：在索引 ${idx} 遇到運算子「${tok}」時，堆疊中不足 2 個數字！請檢查是否為合法前綴式。`);
+          }
+
+          // 微步驟 1：先彈出左運算元 a！（與後綴相反！）
+          const a = st.pop();
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readTok: tok,
+            actionType: 'POP_A',
+            badge: '① 彈出左運算元 a',
+            explanation: `遇到運算子「${tok}」（i=${idx}）：因為是從右往左推入，堆疊頂端是較靠近運算子的數字！先彈出 ${formatNumber(a)} 存入【左運算元 a】！`,
+            stack: [...st],
+            alu: { a, b: null, op: tok, res: null, phase: 'pop_a' },
+            lines: [14, 16, 17],
+            highlightPush: false,
+            isDone: false
+          });
+
+          // 微步驟 2：再彈出右運算元 b
+          const b = st.pop();
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readTok: tok,
+            actionType: 'POP_B',
+            badge: '② 彈出右運算元 b',
+            explanation: `接著從堆疊頂端彈出第二個數字 ${formatNumber(b)}，存入【右運算元 b】！準備計算 ${formatNumber(a)} ${tok} ${formatNumber(b)}。`,
+            stack: [...st],
+            alu: { a, b, op: tok, res: null, phase: 'pop_b' },
+            lines: [18, 19],
+            highlightPush: false,
+            isDone: false
+          });
+
+          if (tok === '/' && b === 0) {
+            throw new Error(`運算錯誤：發生除以零（${formatNumber(a)} / 0）！`);
+          }
+
+          // 微步驟 3：計算結果 res = a op b
+          let res = 0;
+          let calcLine = 21;
+          if (tok === '+') { res = a + b; calcLine = 21; }
+          else if (tok === '-') { res = a - b; calcLine = 22; }
+          else if (tok === '*') { res = a * b; calcLine = 23; }
+          else if (tok === '/') { res = a / b; calcLine = 24; }
+
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readTok: tok,
+            actionType: 'CALC',
+            badge: '③ 執行運算',
+            explanation: `計算左運算元與右運算元：${formatNumber(a)} ${tok} ${formatNumber(b)} = ${formatNumber(res)}。`,
+            stack: [...st],
+            alu: { a, b, op: tok, res, phase: 'calc' },
+            lines: [20, calcLine],
+            highlightPush: false,
+            isDone: false
+          });
+
+          // 微步驟 4：將結果推回堆疊
+          st.push(res);
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readTok: tok,
+            actionType: 'PUSH_RES',
+            badge: '④ 結果 Push 回堆疊',
+            explanation: `呼叫 st.push(${formatNumber(res)})，將計算結果 ${formatNumber(res)} 推回堆疊頂端，供左側運算子使用。`,
+            stack: [...st],
+            alu: { a, b, op: tok, res, phase: 'pushed' },
+            lines: [25],
+            highlightPush: true,
+            isDone: false
+          });
+
+        } else {
+          const num = Number(tok);
+          if (Number.isNaN(num)) {
+            throw new Error(`無法辨識的 Token：「${tok}」。前綴求值只接受數字（以空白分隔）與運算子 + - * /。`);
+          }
+          st.push(num);
+          steps.push({
+            stepNo: stepCounter++,
+            tokIdx: idx,
+            readTok: tok,
+            actionType: 'PUSH_NUM',
+            badge: 'Push 數字',
+            explanation: `遇到數字「${formatNumber(num)}」（索引 i=${idx}）：轉為數值並呼叫 st.push(${formatNumber(num)}) 直接推入堆疊。`,
+            stack: [...st],
+            alu: { a: null, b: null, op: null, res: null, phase: 'idle' },
+            lines: [27, 28],
+            highlightPush: true,
+            isDone: false
+          });
+        }
+      }
+
+      if (st.length !== 1) {
+        throw new Error(`前綴式不完整：掃描結束後堆疊裡剩下 ${st.length} 個數字（正確前綴式最後應剛好只剩 1 個答案）。`);
+      }
+
+      const finalAns = st[0];
+      steps.push({
+        stepNo: stepCounter++,
+        tokIdx: -1,
+        readTok: '(結束)',
+        actionType: 'DONE',
+        badge: '求值完成',
+        explanation: `🎉 逆向掃描結束！堆疊中最後剩下的唯一數字 st.top() = ${formatNumber(finalAns)} 就是最終答案！`,
+        stack: [...st],
+        alu: { a: null, b: null, op: null, res: finalAns, phase: 'done' },
+        lines: [31],
+        highlightPush: false,
+        isDone: true,
+        finalAnswer: finalAns
+      });
+
+      return { tokens: rawTokens, steps };
+    }
+
+    /* =========================================================
+     * 5. 應用程式狀態管理 (State)
+     * ========================================================= */
+    const state = {
+      activeTab: 'intro',
+      infix: {
+        tokens: [],
+        steps: [],
+        index: 0,
+        timer: null
+      },
+      prefix: {
+        tokens: [],
+        steps: [],
+        index: 0,
+        timer: null
+      }
+    };
+
+    /* =========================================================
+     * 6. 程式碼面板初始化與行號高亮
+     * ========================================================= */
+    function renderCodeLines(containerId, linesArray, prefix) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = linesArray.map((line, idx) => {
+        const lineNum = idx + 1;
+        return `
+          <div id="${prefix}-line-${lineNum}" class="code-line flex items-start px-2 rounded-md border-l-2 border-transparent">
+            <span class="w-8 shrink-0 text-right pr-3 select-none text-slate-400 dark:text-slate-600 text-[11px]">${lineNum}</span>
+            <pre class="whitespace-pre font-mono flex-1">${highlightCppLine(line)}</pre>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function highlightCodeLines(prefix, activeLines, totalLines, colorClass) {
+      for (let i = 1; i <= totalLines; i++) {
+        const el = document.getElementById(`${prefix}-line-${i}`);
+        if (!el) continue;
+        if (activeLines.includes(i)) {
+          el.className = `code-line flex items-start px-2 rounded-md border-l-2 ${colorClass}`;
+        } else {
+          el.className = 'code-line flex items-start px-2 rounded-md border-l-2 border-transparent';
+        }
+      }
+    }
+
+    /* =========================================================
+     * 7. 渲染：階段一 (Infix -> Prefix)
+     * ========================================================= */
+    function renderInfixStep() {
+      const { tokens, steps, index } = state.infix;
+      if (!steps.length) return;
+      const step = steps[index];
+
+      // 進度與按鈕狀態
+      document.getElementById('infixStepCounter').textContent = `步驟 ${index} / ${steps.length - 1}`;
+      const scrubber = document.getElementById('infixScrubber');
+      scrubber.max = steps.length - 1;
+      scrubber.value = index;
+
+      document.getElementById('infixPrevBtn').disabled = index === 0;
+      document.getElementById('infixNextBtn').disabled = index === steps.length - 1;
+      document.getElementById('infixPrevBtn').classList.toggle('opacity-40', index === 0);
+      document.getElementById('infixNextBtn').classList.toggle('opacity-40', index === steps.length - 1);
+
+      // 動作橫幅
+      const badgeEl = document.getElementById('infixActionBadge');
+      const badgeStyles = {
+        INIT: 'bg-slate-600 text-white',
+        OUTPUT: 'bg-emerald-600 text-white',
+        PUSH: 'bg-violet-600 text-white',
+        POP_OUT: 'bg-amber-600 text-white',
+        DISCARD: 'bg-rose-600 text-white',
+        FLUSH: 'bg-fuchsia-600 text-white',
+        REVERSE: 'bg-gradient-to-r from-violet-600 to-rose-600 text-white shadow',
+        DONE: 'bg-emerald-600 text-white'
+      };
+      badgeEl.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeStyles[step.actionType] || 'bg-violet-600 text-white'}`;
+      badgeEl.textContent = step.badge;
+      document.getElementById('infixRuleHint').textContent = step.ruleHint;
+      document.getElementById('infixExplanationText').textContent = step.explanation;
+
+      // 輸入 Token 掃描列（由右往左：索引 > tokIdx 代表已掃描！）
+      const streamEl = document.getElementById('infixTokenStream');
+      streamEl.innerHTML = tokens.map((tok, i) => {
+        let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+        let pointer = '';
+        if (i > step.tokIdx) {
+          cls = 'bg-slate-100/50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200/50 dark:border-slate-800 line-through opacity-60';
+        } else if (i === step.tokIdx) {
+          cls = 'bg-fuchsia-600 text-white border-fuchsia-400 shadow-lg shadow-fuchsia-500/30 scale-110 ring-2 ring-fuchsia-300 dark:ring-fuchsia-500/50';
+          pointer = '<span class="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-fuchsia-500">▲</span>';
+        }
+        return `
+          <div class="relative flex flex-col items-center">
+            <span class="text-[9px] font-mono text-slate-400 mb-0.5">${i}</span>
+            <div class="px-3.5 py-2 rounded-xl font-mono text-sm sm:text-base font-bold border transition-all duration-200 ${cls}">
+              ${escapeHtml(tok)}
+            </div>
+            ${pointer}
+          </div>
+        `;
+      }).join('');
+
+      // 堆疊視覺化
+      const stackVisual = document.getElementById('infixStackVisual');
+      const emptyMsg = document.getElementById('infixStackEmptyMsg');
+      document.getElementById('infixStackSizeBadge').textContent = `size: ${step.stack.length}`;
+
+      if (step.stack.length === 0) {
+        stackVisual.innerHTML = '';
+        emptyMsg.classList.remove('hidden');
+      } else {
+        emptyMsg.classList.add('hidden');
+        stackVisual.innerHTML = step.stack.map((item, idx) => {
+          const isTop = idx === step.stack.length - 1;
+          const anim = (isTop && step.highlightPush) ? 'animate-stack-push' : '';
+          const color = item === ')'
+            ? 'bg-rose-500/15 dark:bg-rose-500/25 border-rose-400 text-rose-700 dark:text-rose-200'
+            : 'bg-violet-500/15 dark:bg-fuchsia-500/20 border-violet-400 dark:border-fuchsia-400 text-violet-800 dark:text-fuchsia-200';
+          return `
+            <div class="relative w-full py-2 px-3 rounded-xl border-2 font-mono font-extrabold text-center text-base shadow-sm flex items-center justify-between ${color} ${anim}">
+              <span class="text-[10px] opacity-60">#${idx}</span>
+              <span>'${escapeHtml(item)}'</span>
+              ${isTop ? '<span class="text-[10px] font-sans font-bold px-1.5 py-0.5 rounded bg-violet-600 dark:bg-fuchsia-500 text-white">TOP</span>' : '<span class="w-7"></span>'}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 輸出串流 + 反轉狀態標記
+      const outEl = document.getElementById('infixOutputStream');
+      const revTag = document.getElementById('infixReverseTag');
+      const outSub = document.getElementById('infixOutputSubtitle');
+
+      if (step.isReversed) {
+        revTag.textContent = '✅ 已反轉 (正式前綴式)';
+        revTag.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300';
+        outSub.textContent = '已呼叫 std::reverse 完成反轉，這就是最終前綴運算式！';
+      } else {
+        revTag.textContent = '⏳ 尚未反轉 (反向暫存)';
+        revTag.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300';
+        outSub.textContent = '掃描中：暫存「反向」結果（結尾會呼叫 std::reverse 反轉）';
+      }
+
+      if (step.output.length === 0) {
+        outEl.innerHTML = '<span class="text-xs font-mono text-slate-400 italic">尚未有輸出...</span>';
+      } else {
+        outEl.innerHTML = step.output.map((tok, i) => {
+          const isLast = i === step.output.length - 1;
+          let anim = '';
+          if (step.justReversed) {
+            anim = 'animate-reverse-flip ring-2 ring-violet-400';
+          } else if (isLast && step.highlightOutput) {
+            anim = 'animate-token-in ring-2 ring-fuchsia-400';
+          }
+          const isOp = '+-*/'.includes(tok);
+          const color = isOp
+            ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/40'
+            : (step.isReversed
+              ? 'bg-violet-100 dark:bg-violet-500/25 text-violet-800 dark:text-fuchsia-200 border-violet-300 dark:border-fuchsia-500/40'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-600');
+          return `<span class="px-3 py-1.5 rounded-xl font-mono font-bold text-sm sm:text-base border ${color} ${anim}">${escapeHtml(tok)}</span>`;
+        }).join('');
+      }
+
+      // 即時變數監控
+      const validIdx = step.tokIdx >= 0 && step.tokIdx < tokens.length;
+      document.getElementById('infixWatchIdx').textContent = validIdx ? String(step.tokIdx) : '-';
+      document.getElementById('infixWatchTok').textContent = validIdx ? `"${tokens[step.tokIdx]}"` : '-';
+      document.getElementById('infixWatchTop').textContent = step.stack.length > 0 ? `'${step.stack[step.stack.length - 1]}'` : 'N/A (空)';
+      document.getElementById('infixWatchEmpty').textContent = step.stack.length === 0 ? 'true' : 'false';
+
+      // 一鍵帶入階段二按鈕
+      const evalBanner = document.getElementById('infixToEvalBanner');
+      if (step.isDone && step.isPureNumeric) {
+        evalBanner.classList.remove('hidden');
+      } else {
+        evalBanner.classList.add('hidden');
+      }
+
+      // 同步高亮 C++ 程式碼
+      highlightCodeLines(
+        'infix',
+        step.lines,
+        INFIX_PREFIX_CPP_LINES.length,
+        'bg-violet-100/90 dark:bg-violet-500/25 border-violet-500'
+      );
+
+      // 高亮歷史表格當前步驟
+      const rows = document.querySelectorAll('#infixHistoryBody tr');
+      rows.forEach((tr, rIdx) => {
+        if (rIdx === index) {
+          tr.className = 'bg-violet-50 dark:bg-violet-500/20 font-semibold cursor-pointer transition';
+          if (state.activeTab === 'infix') {
+            tr.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+        } else {
+          tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition';
+        }
+      });
+    }
+
+    function buildInfixHistoryTable() {
+      const tbody = document.getElementById('infixHistoryBody');
+      tbody.innerHTML = state.infix.steps.map((s, idx) => {
+        const stackStr = s.stack.length ? `[ ${s.stack.map(c => `'${c}'`).join(', ')} ]` : '[ ]';
+        const outStr = `[ ${s.output.join(' ')} ]${s.isReversed ? ' ✓' : ''}`;
+        return `
+          <tr onclick="jumpInfixStep(${idx})" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition">
+            <td class="py-2.5 px-4 font-mono font-bold text-slate-500 dark:text-slate-400">${s.stepNo}</td>
+            <td class="py-2.5 px-4"><code class="font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-fuchsia-700 dark:text-fuchsia-300 font-bold">${escapeHtml(s.readChar)}</code></td>
+            <td class="py-2.5 px-4 text-slate-700 dark:text-slate-200">${escapeHtml(s.explanation)}</td>
+            <td class="py-2.5 px-4 font-mono text-violet-700 dark:text-violet-300 whitespace-nowrap">${escapeHtml(stackStr)}</td>
+            <td class="py-2.5 px-4 font-mono ${s.isReversed ? 'text-emerald-700 dark:text-emerald-300 font-bold' : 'text-slate-600 dark:text-slate-300'} whitespace-nowrap">${escapeHtml(outStr)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function loadInfixExpression(expr) {
+      stopInfixPlay();
+      const errBox = document.getElementById('infixError');
+      try {
+        const res = generateInfixToPrefixSteps(expr);
+        errBox.classList.add('hidden');
+        state.infix.tokens = res.tokens;
+        state.infix.steps = res.steps;
+        state.infix.index = 0;
+        buildInfixHistoryTable();
+        renderInfixStep();
+      } catch (e) {
+        errBox.textContent = `❌ ${e.message}`;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function stopInfixPlay() {
+      if (state.infix.timer) {
+        clearInterval(state.infix.timer);
+        state.infix.timer = null;
+      }
+      const btn = document.getElementById('infixPlayBtn');
+      btn.textContent = '▶ 自動播放';
+      btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition min-w-[104px] cursor-pointer';
+    }
+
+    function toggleInfixPlay() {
+      if (state.infix.timer) {
+        stopInfixPlay();
+        return;
+      }
+      if (state.infix.index >= state.infix.steps.length - 1) {
+        state.infix.index = 0;
+        renderInfixStep();
+      }
+      const btn = document.getElementById('infixPlayBtn');
+      btn.textContent = '⏸ 暫停播放';
+      btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-500 text-white shadow transition min-w-[104px] cursor-pointer';
+
+      const speed = Number(document.getElementById('infixSpeed').value) || 1100;
+      state.infix.timer = setInterval(() => {
+        if (state.infix.index < state.infix.steps.length - 1) {
+          state.infix.index++;
+          renderInfixStep();
+        } else {
+          stopInfixPlay();
+        }
+      }, speed);
+    }
+
+    window.jumpInfixStep = function(idx) {
+      stopInfixPlay();
+      state.infix.index = idx;
+      renderInfixStep();
+    };
+
+    window.setInfixPreset = function(expr) {
+      document.getElementById('infixInput').value = expr;
+      loadInfixExpression(expr);
+    };
+
+    window.loadInfixAndGo = function(expr) {
+      switchTab('infix');
+      setInfixPreset(expr);
+    };
+
+    /* =========================================================
+     * 8. 渲染：階段二 (Prefix Evaluation)
+     * ========================================================= */
+    function renderPrefixStep() {
+      const { tokens, steps, index } = state.prefix;
+      if (!steps.length) return;
+      const step = steps[index];
+
+      // 進度與按鈕狀態
+      document.getElementById('prefixStepCounter').textContent = `步驟 ${index} / ${steps.length - 1}`;
+      const scrubber = document.getElementById('prefixScrubber');
+      scrubber.max = steps.length - 1;
+      scrubber.value = index;
+
+      document.getElementById('prefixPrevBtn').disabled = index === 0;
+      document.getElementById('prefixNextBtn').disabled = index === steps.length - 1;
+      document.getElementById('prefixPrevBtn').classList.toggle('opacity-40', index === 0);
+      document.getElementById('prefixNextBtn').classList.toggle('opacity-40', index === steps.length - 1);
+
+      // 動作橫幅
+      const badgeEl = document.getElementById('prefixActionBadge');
+      const badgeStyles = {
+        INIT: 'bg-slate-600 text-white',
+        PUSH_NUM: 'bg-emerald-600 text-white',
+        POP_A: 'bg-violet-600 text-white',
+        POP_B: 'bg-cyan-600 text-white',
+        CALC: 'bg-amber-600 text-white',
+        PUSH_RES: 'bg-emerald-600 text-white',
+        DONE: 'bg-rose-600 text-white'
+      };
+      badgeEl.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeStyles[step.actionType] || 'bg-rose-600 text-white'}`;
+      badgeEl.textContent = step.badge;
+      document.getElementById('prefixExplanationText').textContent = step.explanation;
+
+      // 前綴 Token 掃描列（由右往左：i > tokIdx 代表已掃描）
+      const streamEl = document.getElementById('prefixTokenStream');
+      streamEl.innerHTML = tokens.map((tok, i) => {
+        let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+        let pointer = '';
+        if (i > step.tokIdx) {
+          cls = 'bg-slate-100/50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200/50 dark:border-slate-800 line-through opacity-60';
+        } else if (i === step.tokIdx) {
+          const activeColor = ['+', '-', '*', '/'].includes(tok)
+            ? 'bg-rose-600 border-rose-400 shadow-rose-500/30 ring-rose-300 dark:ring-rose-500/50'
+            : 'bg-emerald-600 border-emerald-400 shadow-emerald-500/30 ring-emerald-300 dark:ring-emerald-500/50';
+          cls = `${activeColor} text-white shadow-lg scale-110 ring-2`;
+          pointer = '<span class="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-rose-500">▲</span>';
+        }
+        return `
+          <div class="relative flex flex-col items-center">
+            <span class="text-[9px] font-mono text-slate-400 mb-0.5">${i}</span>
+            <div class="px-3.5 py-2 rounded-xl font-mono text-sm sm:text-base font-bold border transition-all duration-200 ${cls}">
+              ${escapeHtml(tok)}
+            </div>
+            ${pointer}
+          </div>
+        `;
+      }).join('');
+
+      // 數值堆疊視覺化
+      const stackVisual = document.getElementById('prefixStackVisual');
+      const emptyMsg = document.getElementById('prefixStackEmptyMsg');
+      document.getElementById('prefixStackSizeBadge').textContent = `size: ${step.stack.length}`;
+
+      if (step.stack.length === 0) {
+        stackVisual.innerHTML = '';
+        emptyMsg.classList.remove('hidden');
+      } else {
+        emptyMsg.classList.add('hidden');
+        stackVisual.innerHTML = step.stack.map((val, idx) => {
+          const isTop = idx === step.stack.length - 1;
+          const anim = (isTop && step.highlightPush) ? 'animate-stack-push' : '';
+          const color = (step.isDone && isTop)
+            ? 'bg-rose-600 text-white border-rose-400 shadow-lg shadow-rose-500/30'
+            : 'bg-rose-500/15 dark:bg-rose-500/20 border-rose-400 dark:border-rose-400 text-rose-800 dark:text-rose-200';
+          return `
+            <div class="relative w-full py-2.5 px-3 rounded-xl border-2 font-mono font-extrabold text-center text-base shadow-sm flex items-center justify-between ${color} ${anim}">
+              <span class="text-[10px] opacity-60">#${idx}</span>
+              <span>${formatNumber(val)}</span>
+              ${isTop ? '<span class="text-[10px] font-sans font-bold px-1.5 py-0.5 rounded bg-rose-600 dark:bg-rose-400 text-white dark:text-slate-950">TOP</span>' : '<span class="w-7"></span>'}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ALU 運算暫存台更新（先彈出 a，後彈出 b）
+      const { a, b, op, res, phase } = step.alu;
+      const slotA = document.getElementById('aluSlotA');
+      const slotB = document.getElementById('aluSlotB');
+      const slotOp = document.getElementById('aluSlotOp');
+      const slotRes = document.getElementById('aluSlotRes');
+
+      slotA.textContent = a !== null ? formatNumber(a) : '?';
+      slotB.textContent = b !== null ? formatNumber(b) : '?';
+      slotOp.textContent = op !== null ? op : '?';
+      slotRes.textContent = (res !== null && phase !== 'done') ? formatNumber(res) : '?';
+
+      slotA.className = `w-full py-3 rounded-xl border-2 text-lg font-extrabold transition ${
+        a !== null
+          ? (phase === 'pop_a'
+            ? 'border-violet-500 bg-violet-50 dark:bg-violet-500/25 text-violet-700 dark:text-fuchsia-200 scale-105 shadow-md ring-2 ring-violet-400/50'
+            : 'border-violet-400/70 bg-violet-50/60 dark:bg-violet-500/15 text-violet-700 dark:text-fuchsia-300')
+          : 'border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400'
+      }`;
+
+      slotB.className = `w-full py-3 rounded-xl border-2 text-lg font-extrabold transition ${
+        b !== null
+          ? (phase === 'pop_b'
+            ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-500/25 text-cyan-700 dark:text-cyan-200 scale-105 shadow-md ring-2 ring-cyan-400/50'
+            : 'border-cyan-400/70 bg-cyan-50/60 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300')
+          : 'border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400'
+      }`;
+
+      slotOp.className = `w-11 h-11 rounded-full flex items-center justify-center text-lg font-extrabold transition ${
+        op !== null
+          ? 'bg-amber-500 text-white shadow-md'
+          : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+      }`;
+
+      slotRes.className = `w-full py-3 rounded-xl border-2 text-lg font-extrabold transition ${
+        res !== null && phase !== 'done'
+          ? (phase === 'calc' || phase === 'pushed'
+            ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/25 text-emerald-700 dark:text-emerald-200 scale-105 shadow-md ring-2 ring-emerald-400/50'
+            : 'border-emerald-400 text-emerald-600')
+          : 'border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400'
+      }`;
+
+      // 最終答案橫幅
+      const finalBanner = document.getElementById('prefixFinalBanner');
+      if (step.isDone) {
+        finalBanner.classList.remove('hidden');
+        document.getElementById('prefixFinalAnswer').textContent = formatNumber(step.finalAnswer);
+      } else {
+        finalBanner.classList.add('hidden');
+      }
+
+      // 即時變數監控
+      const validIdx = step.tokIdx >= 0 && step.tokIdx < tokens.length;
+      document.getElementById('prefixWatchIdx').textContent = validIdx ? String(step.tokIdx) : '-';
+      document.getElementById('prefixWatchTok').textContent = validIdx ? `"${tokens[step.tokIdx]}"` : '-';
+      document.getElementById('prefixWatchA').textContent = a !== null ? formatNumber(a) : '-';
+      document.getElementById('prefixWatchB').textContent = b !== null ? formatNumber(b) : '-';
+      document.getElementById('prefixWatchRes').textContent = (res !== null && phase !== 'done') ? formatNumber(res) : '-';
+
+      // 同步高亮 C++ 程式碼
+      highlightCodeLines(
+        'prefix',
+        step.lines,
+        PREFIX_EVAL_CPP_LINES.length,
+        'bg-rose-100/90 dark:bg-rose-500/25 border-rose-500'
+      );
+
+      // 高亮歷史表格
+      const rows = document.querySelectorAll('#prefixHistoryBody tr');
+      rows.forEach((tr, rIdx) => {
+        if (rIdx === index) {
+          tr.className = 'bg-rose-50 dark:bg-rose-500/20 font-semibold cursor-pointer transition';
+          if (state.activeTab === 'prefix') {
+            tr.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+        } else {
+          tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition';
+        }
+      });
+    }
+
+    function buildPrefixHistoryTable() {
+      const tbody = document.getElementById('prefixHistoryBody');
+      tbody.innerHTML = state.prefix.steps.map((s, idx) => {
+        const stackStr = s.stack.length ? `[ ${s.stack.map(formatNumber).join(', ')} ]` : '[ ]';
+        return `
+          <tr onclick="jumpPrefixStep(${idx})" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition">
+            <td class="py-2.5 px-4 font-mono font-bold text-slate-500 dark:text-slate-400">${s.stepNo}</td>
+            <td class="py-2.5 px-4"><code class="font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-rose-700 dark:text-rose-300 font-bold">${escapeHtml(s.readTok)}</code></td>
+            <td class="py-2.5 px-4 text-slate-700 dark:text-slate-200">${escapeHtml(s.explanation)}</td>
+            <td class="py-2.5 px-4 font-mono text-rose-700 dark:text-rose-300 whitespace-nowrap">${escapeHtml(stackStr)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function loadPrefixExpression(expr) {
+      stopPrefixPlay();
+      const errBox = document.getElementById('prefixError');
+      try {
+        const res = generatePrefixEvalSteps(expr);
+        errBox.classList.add('hidden');
+        state.prefix.tokens = res.tokens;
+        state.prefix.steps = res.steps;
+        state.prefix.index = 0;
+        buildPrefixHistoryTable();
+        renderPrefixStep();
+      } catch (e) {
+        errBox.textContent = `❌ ${e.message}`;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function stopPrefixPlay() {
+      if (state.prefix.timer) {
+        clearInterval(state.prefix.timer);
+        state.prefix.timer = null;
+      }
+      const btn = document.getElementById('prefixPlayBtn');
+      btn.textContent = '▶ 自動播放';
+      btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition min-w-[104px] cursor-pointer';
+    }
+
+    function togglePrefixPlay() {
+      if (state.prefix.timer) {
+        stopPrefixPlay();
+        return;
+      }
+      if (state.prefix.index >= state.prefix.steps.length - 1) {
+        state.prefix.index = 0;
+        renderPrefixStep();
+      }
+      const btn = document.getElementById('prefixPlayBtn');
+      btn.textContent = '⏸ 暫停播放';
+      btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-500 text-white shadow transition min-w-[104px] cursor-pointer';
+
+      const speed = Number(document.getElementById('prefixSpeed').value) || 1100;
+      state.prefix.timer = setInterval(() => {
+        if (state.prefix.index < state.prefix.steps.length - 1) {
+          state.prefix.index++;
+          renderPrefixStep();
+        } else {
+          stopPrefixPlay();
+        }
+      }, speed);
+    }
+
+    window.jumpPrefixStep = function(idx) {
+      stopPrefixPlay();
+      state.prefix.index = idx;
+      renderPrefixStep();
+    };
+
+    window.setPrefixPreset = function(expr) {
+      document.getElementById('prefixInput').value = expr;
+      loadPrefixExpression(expr);
+    };
+
+    window.loadPrefixAndGo = function(expr) {
+      switchTab('prefix');
+      setPrefixPreset(expr);
+    };
+
+    /* =========================================================
+     * 9. 隨堂互動小測驗 (5 題前綴核心觀念)
+     * ========================================================= */
+    const QUIZ_DATA = [
+      {
+        q: '1. 使用 std::stack 計算前綴運算式（如「- 10 2」）時，應該朝哪個方向掃描算式？',
+        options: [
+          '從左往右掃描 (i = 0 → n - 1)',
+          '從右往左掃描 (i = n - 1 → 0)',
+          '從中間往兩邊掃描',
+          '任意順序皆可'
+        ],
+        answer: 1,
+        explain: '前綴運算式的數字出現在運算子右邊，因此必須從右往左掃描，先將數字推入堆疊，再遇到運算子時彈出計算。'
+      },
+      {
+        q: '2. 計算前綴算式「- 10 2」時，從右往左先推入 2 再推入 10，遇見「-」時先彈出 10、後彈出 2，請問該怎麼寫 C++？',
+        options: [
+          'double b = st.top(); st.pop(); double a = st.top(); st.pop(); st.push(a - b);',
+          'double a = st.top(); st.pop(); double b = st.top(); st.pop(); st.push(a - b);',
+          'st.push(st.pop() - st.pop());',
+          'double a = st.top(); double b = st.top(); st.push(b - a);'
+        ],
+        answer: 1,
+        explain: '前綴求值因由右往左掃描，先彈出的是「左運算元 a = 10」，後彈出的是「右運算元 b = 2」，故算式為 a - b = 10 - 2 = 8。'
+      },
+      {
+        q: '3. 在「中綴轉前綴」的逆向掃描演算法中，遇到一般運算子 (+ - * /) 時，彈出堆疊頂端運算子的優先級條件為何？',
+        options: [
+          'prec(st.top()) >= prec(op)（大於等於）',
+          'prec(st.top()) > prec(op)（嚴格大於）',
+          'prec(st.top()) < prec(op)（嚴格小於）',
+          '只要堆疊不為空就全部彈出'
+        ],
+        answer: 1,
+        explain: '對左結合運算子（如 A - B + C）由右往左掃描時，遇到同級運算子不可提前彈出，必須使用嚴格大於 (>)，反轉後才會正確得到 + - A B C。'
+      },
+      {
+        q: '4. 在中綴轉前綴過程中（從右往左掃描），當讀到哪一個括號時應該「直接推入堆疊」？',
+        options: [
+          '左括號 "("',
+          '右括號 ")"',
+          '左右括號都推入堆疊',
+          '左右括號都直接輸出'
+        ],
+        answer: 1,
+        explain: '從右往左掃描時會先遇到右括號 ")"，因此要將 ")" 直接推入堆疊作為邊界，等到遇見 "(" 時再不斷彈出直到丟棄 ")"。'
+      },
+      {
+        q: '5. 為什麼中綴轉前綴實作中，建議用 vector<string> 存 Token 再 reverse()，而不是把整個 string 直接反轉？',
+        options: [
+          '因為 string 無法呼叫 std::reverse()',
+          '因為多數位數字如 "10" 若直接反轉字元會變成 "01"，造成數值錯誤！',
+          '因為 vector 比 string 省記憶體',
+          '只是排版好看，結果完全一樣'
+        ],
+        answer: 1,
+        explain: '若直接對整個字串做字元反轉，多數位數字（如 10、25）會被顛倒成 01、52！以 Token 為單位反轉才能確保多數位數字完整無誤。'
+      }
+    ];
+
+    let quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      let score = 0;
+
+      container.innerHTML = QUIZ_DATA.map((item, qIdx) => {
+        const chosen = quizAnswers[qIdx];
+        if (chosen === item.answer) score++;
+
+        const optionsHtml = item.options.map((opt, oIdx) => {
+          let btnCls = 'bg-slate-50 hover:bg-violet-50 dark:bg-slate-800/70 dark:hover:bg-violet-500/15 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200';
+          let icon = '';
+          if (chosen !== null) {
+            if (oIdx === item.answer) {
+              btnCls = 'bg-emerald-50 dark:bg-emerald-500/20 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold';
+              icon = ' ✅';
+            } else if (oIdx === chosen) {
+              btnCls = 'bg-rose-50 dark:bg-rose-500/20 border-rose-500 text-rose-800 dark:text-rose-200 font-bold';
+              icon = ' ❌';
+            } else {
+              btnCls = 'bg-slate-50/50 dark:bg-slate-800/30 border-slate-200/60 dark:border-slate-800 text-slate-400 opacity-60';
+            }
+          }
+          return `
+            <button onclick="answerQuiz(${qIdx}, ${oIdx})" ${chosen !== null ? 'disabled' : ''} type="button"
+              class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border transition ${btnCls} ${chosen === null ? 'cursor-pointer' : 'cursor-default'}">
+              <span class="font-mono font-bold mr-2">${String.fromCharCode(65 + oIdx)}.</span>${escapeHtml(opt)}${icon}
+            </button>
+          `;
+        }).join('');
+
+        const feedbackHtml = chosen !== null
+          ? `<div class="mt-2 p-2.5 rounded-xl text-xs leading-relaxed ${
+              chosen === item.answer
+                ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30'
+                : 'bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30'
+            }"><strong>解析：</strong>${escapeHtml(item.explain)}</div>`
+          : '';
+
+        return `
+          <div class="space-y-2 pb-4 border-b border-slate-100 dark:border-slate-800 last:border-b-0 last:pb-0">
+            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(item.q)}</div>
+            <div class="space-y-1.5">${optionsHtml}</div>
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('quizScoreBadge').textContent = `得分: ${score} / ${QUIZ_DATA.length}`;
+    }
+
+    window.answerQuiz = function(qIdx, oIdx) {
+      if (quizAnswers[qIdx] !== null) return;
+      quizAnswers[qIdx] = oIdx;
+      renderQuiz();
+    };
+
+    /* =========================================================
+     * 10. 分頁切換、主題切換與事件綁定
+     * ========================================================= */
+    window.switchTab = function(tabName) {
+      stopInfixPlay();
+      stopPrefixPlay();
+      state.activeTab = tabName;
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById(`tab-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === tabName;
+        if (isCurrent) {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer bg-violet-600 text-white shadow-md shadow-violet-500/20';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 cursor-pointer bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300';
+        }
+      });
+    };
+
+    function initTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeToggleBtn');
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+
+      function syncThemeUI() {
+        const isDark = html.classList.contains('dark');
+        icon.textContent = isDark ? '☀️' : '🌙';
+        label.textContent = isDark ? '淺色教室' : '深色護眼';
+      }
+
+      btn.addEventListener('click', () => {
+        html.classList.toggle('dark');
+        syncThemeUI();
+      });
+      syncThemeUI();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // 階段一控制
+      document.getElementById('infixRunBtn').addEventListener('click', () => {
+        loadInfixExpression(document.getElementById('infixInput').value);
+      });
+      document.getElementById('infixInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loadInfixExpression(e.target.value);
+      });
+      document.getElementById('infixResetBtn').addEventListener('click', () => {
+        stopInfixPlay();
+        state.infix.index = 0;
+        renderInfixStep();
+      });
+      document.getElementById('infixPrevBtn').addEventListener('click', () => {
+        stopInfixPlay();
+        if (state.infix.index > 0) {
+          state.infix.index--;
+          renderInfixStep();
+        }
+      });
+      document.getElementById('infixNextBtn').addEventListener('click', () => {
+        stopInfixPlay();
+        if (state.infix.index < state.infix.steps.length - 1) {
+          state.infix.index++;
+          renderInfixStep();
+        }
+      });
+      document.getElementById('infixPlayBtn').addEventListener('click', toggleInfixPlay);
+      document.getElementById('infixScrubber').addEventListener('input', (e) => {
+        stopInfixPlay();
+        state.infix.index = Number(e.target.value);
+        renderInfixStep();
+      });
+      document.getElementById('infixSpeed').addEventListener('change', () => {
+        if (state.infix.timer) {
+          stopInfixPlay();
+          toggleInfixPlay();
+        }
+      });
+      document.getElementById('sendToPrefixBtn').addEventListener('click', () => {
+        const lastStep = state.infix.steps[state.infix.steps.length - 1];
+        if (lastStep && lastStep.output.length) {
+          const generatedPrefix = lastStep.output.join(' ');
+          loadPrefixAndGo(generatedPrefix);
+          showToast(`已將前綴式「${generatedPrefix}」帶入階段二求值！`, 'success');
+        }
+      });
+
+      // 階段二控制
+      document.getElementById('prefixRunBtn').addEventListener('click', () => {
+        loadPrefixExpression(document.getElementById('prefixInput').value);
+      });
+      document.getElementById('prefixInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loadPrefixExpression(e.target.value);
+      });
+      document.getElementById('prefixResetBtn').addEventListener('click', () => {
+        stopPrefixPlay();
+        state.prefix.index = 0;
+        renderPrefixStep();
+      });
+      document.getElementById('prefixPrevBtn').addEventListener('click', () => {
+        stopPrefixPlay();
+        if (state.prefix.index > 0) {
+          state.prefix.index--;
+          renderPrefixStep();
+        }
+      });
+      document.getElementById('prefixNextBtn').addEventListener('click', () => {
+        stopPrefixPlay();
+        if (state.prefix.index < state.prefix.steps.length - 1) {
+          state.prefix.index++;
+          renderPrefixStep();
+        }
+      });
+      document.getElementById('prefixPlayBtn').addEventListener('click', togglePrefixPlay);
+      document.getElementById('prefixScrubber').addEventListener('input', (e) => {
+        stopPrefixPlay();
+        state.prefix.index = Number(e.target.value);
+        renderPrefixStep();
+      });
+      document.getElementById('prefixSpeed').addEventListener('change', () => {
+        if (state.prefix.timer) {
+          stopPrefixPlay();
+          togglePrefixPlay();
+        }
+      });
+
+      // 重設測驗
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+        renderQuiz();
+        showToast('已重設測驗題目！', 'info');
+      });
+
+      // 鍵盤快捷鍵（方便老師使用簡報筆或方向鍵逐步授課）
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (state.activeTab === 'infix') {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stopInfixPlay();
+            if (state.infix.index < state.infix.steps.length - 1) {
+              state.infix.index++;
+              renderInfixStep();
+            }
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stopInfixPlay();
+            if (state.infix.index > 0) {
+              state.infix.index--;
+              renderInfixStep();
+            }
+          } else if (e.code === 'Space') {
+            e.preventDefault();
+            toggleInfixPlay();
+          }
+        } else if (state.activeTab === 'prefix') {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stopPrefixPlay();
+            if (state.prefix.index < state.prefix.steps.length - 1) {
+              state.prefix.index++;
+              renderPrefixStep();
+            }
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stopPrefixPlay();
+            if (state.prefix.index > 0) {
+              state.prefix.index--;
+              renderPrefixStep();
+            }
+          } else if (e.code === 'Space') {
+            e.preventDefault();
+            togglePrefixPlay();
+          }
+        }
+      });
+    }
+
+    /* =========================================================
+     * 11. 啟動初始化
+     * ========================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+
+      renderCodeLines('infixCodeContainer', INFIX_PREFIX_CPP_LINES, 'infix');
+      renderCodeLines('prefixCodeContainer', PREFIX_EVAL_CPP_LINES, 'prefix');
+      renderCodeLines('fullCppContainer', FULL_CPP_CODE.split('\n'), 'full');
+
+      // 載入預設經典範例
+      loadInfixExpression('(3 + 5) * 2 - 4');
+      loadPrefixExpression('- * + 3 5 2 4');
+
+      renderQuiz();
+      bindEvents();
+      switchTab('intro');
+    });
+  </script>
+</body>
+</html>
