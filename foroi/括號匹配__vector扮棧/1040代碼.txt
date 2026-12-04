@@ -1,0 +1,57 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    // 索引 0~3 即代表由內到外的優先級 (0 最小，3 最大)
+    vector<pair<char, char>> brackets = {
+        {'<', '>'},
+        {'(', ')'},
+        {'[', ']'},
+        {'{', '}'}
+    };
+
+    int n;
+    cin >> n;
+
+    while (n--) {   //for (int t = 0; t < n; t++)等價 while更高級 
+        string s;
+        cin >> s;
+
+        vector<int> stk;   // 模擬堆疊，存放括號的優先級索引
+        bool ok = true;    // 用來記錄目前字串是否合法
+
+        for (char c : s) {
+            for (int i = 0; i < 4; i++) {
+                // 情況 1：遇到左括號
+                if (c == brackets[i].first) {
+                    if (!stk.empty() && i > stk.back()) {
+                        ok = false;  //判你是不是想把『大盒子』塞進『小盒子』裡面
+                    } else {
+                        stk.push_back(i);
+                    }
+                    break;
+                }
+                // 情況 2：遇到右括號
+                else if (c == brackets[i].second) {
+                    if (stk.empty() || stk.back() != i) {
+                        ok = false;     //  !(stk.back() == i)
+                    } else {      //你拿來關門的『右括號』，跟最後打開的『左括號』是不是同一種
+                        stk.pop_back();
+                    }
+                    break;
+                }
+            }
+            // 一旦發現不合法，直接提早跳出迴圈檢查下一個字串
+            if (!ok) break;
+        }
+
+        // 過程中無錯誤，且所有左括號都已配對清空，才輸出 YES
+        if (ok && stk.empty()) {
+            cout << "YES" << endl;
+        } else {
+            cout << "NO" << endl;
+        }
+    }
+
+    return 0;
+}

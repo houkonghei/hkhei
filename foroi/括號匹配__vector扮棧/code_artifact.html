@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>括號嵌套與優先級匹配 — 互動式演算法課件</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入字體：Inter、Noto Sans TC、JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂動畫與捲軸樣式，強化教學視覺反饋 */
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* 推入堆疊動畫 */
+        @keyframes stackPush {
+            0% {
+                opacity: 0;
+                transform: translateY(-28px) scale(0.92);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .anim-push {
+            animation: stackPush 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 錯誤震動動畫 */
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .anim-shake {
+            animation: shakeError 0.45s ease-in-out;
+        }
+
+        /* 彈出配對飛出動畫 */
+        @keyframes popFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-24px) scale(1.08);
+            }
+        }
+        .anim-pop-ghost {
+            animation: popFloat 0.6s ease-out forwards;
+        }
+
+        /* 程式碼高亮過渡 */
+        .code-line {
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        /* 美化捲軸 */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark-scroll::-webkit-scrollbar-thumb {
+            background-color: #475569;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-mono font-bold text-lg shadow-md shrink-0">
+                        {[]}
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">括號匹配與優先級嵌套</h1>
+                        <p class="text-xs sm:text-sm text-slate-500">C++ 堆疊（Stack）演算法互動式課件</p>
+                    </div>
+                </div>
+
+                <!-- 學習階段切換分頁 -->
+                <nav class="flex bg-slate-100 p-1 rounded-xl self-start md:self-auto w-full md:w-auto overflow-x-auto" aria-label="教學模組切換">
+                    <button id="tab-btn-rules" onclick="switchTab('rules')" class="tab-btn flex-1 md:flex-none px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap">
+                        1. 題目與金字塔規則
+                    </button>
+                    <button id="tab-btn-sim" onclick="switchTab('sim')" class="tab-btn flex-1 md:flex-none px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap">
+                        2. 程式碼逐步模擬器
+                    </button>
+                    <button id="tab-btn-quiz" onclick="switchTab('quiz')" class="tab-btn flex-1 md:flex-none px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap">
+                        3. 隨堂互動挑戰
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 輕量訊息提示條 (取代 alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2 max-w-sm"></div>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- 分頁 1：題目解析與優先級金字塔規則                            -->
+        <!-- ========================================================= -->
+        <section id="panel-rules" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左側：原題描述 -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2.5 h-6 bg-indigo-600 rounded-full inline-block"></span>
+                            題目內容整理
+                        </h2>
+                        <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">字串長度 ≤ 255</span>
+                    </div>
+
+                    <div class="space-y-4 text-sm sm:text-base leading-relaxed text-slate-700">
+                        <div>
+                            <h3 class="text-sm font-bold text-indigo-600 uppercase tracking-wider mb-1">Description (題目描述)</h3>
+                            <p class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                字符串中只含有括號 <code class="font-mono font-semibold text-sky-700">()</code>、<code class="font-mono font-semibold text-amber-700">[]</code>、<code class="font-mono font-semibold text-emerald-700">&lt;&gt;</code>、<code class="font-mono font-semibold text-violet-700">{}</code>，判斷輸入的字符串中括號是否匹配。如果括號有互相包含的形式，<strong>從內到外必須是 <code class="font-mono">&lt;&gt;, (), [], {}</code></strong>。例如：輸入 <code class="font-mono bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">[()]</code> 輸出 <strong>YES</strong>，而輸入 <code class="font-mono bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded">([])</code>、<code class="font-mono bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded">([)]</code> 都應該輸出 <strong>NO</strong>。
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-indigo-600 uppercase tracking-wider mb-1">Input (輸入格式)</h3>
+                                <p class="text-sm bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                                    第一行為一個整數 <code class="font-mono font-bold">n</code>，表示以下有多少個括號字符串。接下來 <code class="font-mono font-bold">n</code> 行，每行皆為長度不超過 255 的括號字串。
+                                </p>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-indigo-600 uppercase tracking-wider mb-1">Output (輸出格式)</h3>
+                                <p class="text-sm bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                                    輸出 <code class="font-mono font-bold">n</code> 行，每行皆為 <code class="font-mono font-bold text-emerald-700">YES</code> 或 <code class="font-mono font-bold text-rose-700">NO</code>。
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 範例輸入輸出 -->
+                        <div>
+                            <h3 class="text-sm font-bold text-indigo-600 uppercase tracking-wider mb-2">Sample Input 1 &amp; Output 1</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs sm:text-sm">
+                                <div class="sm:col-span-2 bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto">
+                                    <div class="text-slate-400 text-xs mb-1.5 font-sans">Sample Input 1（點擊任一列可直接去模擬）</div>
+                                    <div class="text-amber-300">5</div>
+                                    <button onclick="loadSampleToSim('{}{}<><>()()[][]')" class="block w-full text-left hover:bg-slate-800 px-1.5 py-0.5 rounded transition text-emerald-300">{}{}&lt;&gt;&lt;&gt;()()[][]</button>
+                                    <button onclick="loadSampleToSim('{{}}{{}}<<>><<>>(())(())[[]][[]]')" class="block w-full text-left hover:bg-slate-800 px-1.5 py-0.5 rounded transition text-emerald-300">{{}}{{}}&lt;&lt;&gt;&gt;&lt;&lt;&gt;&gt;(())(())[[]][[]]</button>
+                                    <button onclick="loadSampleToSim('{{}}{{}}<<>><<>>(())(())[[]][[]]')" class="block w-full text-left hover:bg-slate-800 px-1.5 py-0.5 rounded transition text-emerald-300">{{}}{{}}&lt;&lt;&gt;&gt;&lt;&lt;&gt;&gt;(())(())[[]][[]]</button>
+                                    <button onclick="loadSampleToSim('{<>}{[]}<<<>><<>>>((<>))(())[[(<>)]][[]]')" class="block w-full text-left hover:bg-slate-800 px-1.5 py-0.5 rounded transition text-emerald-300">{&lt;&gt;}{[]}&lt;&lt;&lt;&gt;&gt;&lt;&lt;&gt;&gt;&gt;((&lt;&gt;))(())[[(&lt;&gt;)]][[]]</button>
+                                    <button onclick="loadSampleToSim('><}{{[]}<<<>><<>>>((<>))(())[[(<>)]][[]]')" class="block w-full text-left hover:bg-slate-800 px-1.5 py-0.5 rounded transition text-rose-300">&gt;&lt;}{{[]}&lt;&lt;&lt;&gt;&gt;&lt;&lt;&gt;&gt;&gt;((&lt;&gt;))(())[[(&lt;&gt;)]][[]]</button>
+                                </div>
+                                <div class="bg-slate-900 text-slate-100 p-4 rounded-xl">
+                                    <div class="text-slate-400 text-xs mb-1.5 font-sans">Sample Output 1</div>
+                                    <div class="text-transparent select-none">.</div>
+                                    <div class="text-emerald-400 py-0.5 font-bold">YES</div>
+                                    <div class="text-emerald-400 py-0.5 font-bold">YES</div>
+                                    <div class="text-emerald-400 py-0.5 font-bold">YES</div>
+                                    <div class="text-emerald-400 py-0.5 font-bold">YES</div>
+                                    <div class="text-rose-400 py-0.5 font-bold">NO</div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-2">
+                                💡 <strong>仔細觀察範例第 2 行：</strong><code class="font-mono font-semibold text-slate-700">{{}}</code>、<code class="font-mono font-semibold text-slate-700">&lt;&lt;&gt;&gt;</code> 輸出是 <strong>YES</strong>！這說明<strong>「同等級的括號可以互相包含」</strong>（大包小、同包同皆合法，只有小包大不合法）。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：核心解題心法（優先級索引 + 互動實驗） -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- 優先級對照卡片 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                        <h2 class="text-lg font-bold text-slate-900 mb-1">解題巧思：用陣列索引代表大小！</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mb-4">
+                            程式碼中 <code class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700">brackets[i]</code> 的索引 <code class="font-mono font-bold">0 ~ 3</code>，正好對應「由內到外」的大小等級：
+                        </p>
+
+                        <!-- 俄羅斯套娃 / 金字塔視覺化 -->
+                        <div class="flex flex-col items-center gap-2 py-2">
+                            <div class="w-[54%] bg-emerald-100 border-2 border-emerald-400 text-emerald-900 rounded-xl py-2 px-3 flex items-center justify-between shadow-sm">
+                                <span class="font-mono font-bold text-base">&lt; &gt;</span>
+                                <span class="text-xs font-bold bg-emerald-500 text-white px-2 py-0.5 rounded-full">索引 i = 0 (最內)</span>
+                            </div>
+                            <div class="w-[69%] bg-sky-100 border-2 border-sky-400 text-sky-900 rounded-xl py-2 px-3 flex items-center justify-between shadow-sm">
+                                <span class="font-mono font-bold text-base">( )</span>
+                                <span class="text-xs font-bold bg-sky-500 text-white px-2 py-0.5 rounded-full">索引 i = 1</span>
+                            </div>
+                            <div class="w-[84%] bg-amber-100 border-2 border-amber-400 text-amber-900 rounded-xl py-2 px-3 flex items-center justify-between shadow-sm">
+                                <span class="font-mono font-bold text-base">[ ]</span>
+                                <span class="text-xs font-bold bg-amber-500 text-white px-2 py-0.5 rounded-full">索引 i = 2</span>
+                            </div>
+                            <div class="w-full bg-violet-100 border-2 border-violet-400 text-violet-900 rounded-xl py-2 px-3 flex items-center justify-between shadow-sm">
+                                <span class="font-mono font-bold text-base">{ }</span>
+                                <span class="text-xs font-bold bg-violet-600 text-white px-2 py-0.5 rounded-full">索引 i = 3 (最外)</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 bg-indigo-50 border border-indigo-100 rounded-xl p-3.5 text-xs sm:text-sm text-indigo-900 space-y-1.5">
+                            <div class="font-bold flex items-center gap-1.5">
+                                <span>🏛️ 堆疊「金字塔法則」：</span>
+                            </div>
+                            <p>堆疊 <code class="font-mono font-bold">stk</code> 裡存的不是字元，而是數字 <code class="font-mono font-bold">0, 1, 2, 3</code>！</p>
+                            <p>新進來的左括號 <code class="font-mono font-bold">i</code> 疊在堆疊頂端 <code class="font-mono font-bold">stk.back()</code> 上面時，必須 <strong>小於等於</strong> 底下那塊（<code class="font-mono">i &lt;= stk.back()</code>）。一旦 <code class="font-mono font-bold text-rose-600">i &gt; stk.back()</code>，金字塔就會倒塌（違規）！</p>
+                        </div>
+                    </div>
+
+                    <!-- 互動小實驗：誰能包住誰？ -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                        <h3 class="text-base font-bold text-slate-900 mb-1">🧪 互動小實驗：這樣包合法嗎？</h3>
+                        <p class="text-xs text-slate-500 mb-3">請點選「外層括號（堆疊頂端）」與「內層新左括號」，看看程式如何判斷：</p>
+
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div>
+                                <div class="text-xs font-semibold text-slate-600 mb-1.5">外層 (stk.back())</div>
+                                <div class="grid grid-cols-2 gap-1.5" id="lab-outer-btns"></div>
+                            </div>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-600 mb-1.5">內層新左括號 (i)</div>
+                                <div class="grid grid-cols-2 gap-1.5" id="lab-inner-btns"></div>
+                            </div>
+                        </div>
+
+                        <div id="lab-result" class="rounded-xl p-4 border transition-all text-sm">
+                            <!-- 動態渲染實驗結果 -->
+                        </div>
+
+                        <button onclick="switchTab('sim')" class="mt-4 w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                            <span>前往「程式碼逐步模擬器」親自操作</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 分頁 2：核心互動模擬器 (字串掃描 + 堆疊動畫 + 同步 C++ 程式碼) -->
+        <!-- ========================================================= -->
+        <section id="panel-sim" class="space-y-5">
+
+            <!-- 頂部控制與測資選擇區 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- 預設範例測資按鈕 -->
+                    <div class="space-y-1.5 flex-1">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">快速載入教學範例</div>
+                        <div class="flex flex-wrap gap-2" id="preset-buttons">
+                            <!-- 由 JS 動態生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 自訂輸入區 -->
+                    <div class="lg:w-[390px] space-y-1.5">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">自訂輸入字串 s (只接受 &lt;&gt;()[]{})</div>
+                        <div class="flex gap-2">
+                            <input id="custom-input" type="text" value="[()]" maxlength="60" placeholder="例如: {[()]}" class="flex-1 min-w-0 font-mono text-sm px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-slate-50">
+                            <button onclick="loadCustomString()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition shrink-0">
+                                載入模擬
+                            </button>
+                        </div>
+                        <!-- 觸控友善括號快捷輸入按鈕 -->
+                        <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            <span class="text-[11px] text-slate-400 mr-1">快捷鍵：</span>
+                            <button onclick="appendChar('<')" class="px-2 py-0.5 text-xs font-mono font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-md">&lt;</button>
+                            <button onclick="appendChar('>')" class="px-2 py-0.5 text-xs font-mono font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-md">&gt;</button>
+                            <button onclick="appendChar('(')" class="px-2 py-0.5 text-xs font-mono font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-md">(</button>
+                            <button onclick="appendChar(')')" class="px-2 py-0.5 text-xs font-mono font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-md">)</button>
+                            <button onclick="appendChar('[')" class="px-2 py-0.5 text-xs font-mono font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-md">[</button>
+                            <button onclick="appendChar(']')" class="px-2 py-0.5 text-xs font-mono font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-md">]</button>
+                            <button onclick="appendChar('{')" class="px-2 py-0.5 text-xs font-mono font-bold bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 rounded-md">{</button>
+                            <button onclick="appendChar('}')" class="px-2 py-0.5 text-xs font-mono font-bold bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 rounded-md">}</button>
+                            <button onclick="clearCustomInput()" class="ml-auto px-2 py-0.5 text-[11px] text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-md transition">清空</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 播放控制列 -->
+                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+                        <button onclick="resetSim()" title="重置到第 0 步" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center gap-1">
+                            <span>⏮</span><span class="hidden sm:inline">重置</span>
+                        </button>
+                        <button id="btn-prev" onclick="prevStep()" title="上一步 (←)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-semibold text-sm transition">
+                            ◀ 上一步
+                        </button>
+                        <button id="btn-play" onclick="togglePlay()" title="自動播放/暫停 (Space)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition min-w-[106px]">
+                            ▶ 自動播放
+                        </button>
+                        <button id="btn-next" onclick="nextStep()" title="下一步 (→)" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-semibold text-sm shadow-sm transition">
+                            下一步 ▶
+                        </button>
+                    </div>
+
+                    <!-- 進度條與速度控制 -->
+                    <div class="flex items-center gap-3 w-full sm:flex-1 sm:max-w-md">
+                        <span id="step-counter" class="text-xs font-mono font-bold text-slate-600 whitespace-nowrap">步驟 0 / 0</span>
+                        <input id="step-slider" type="range" min="0" max="0" value="0" oninput="goToStep(parseInt(this.value))" class="flex-1 accent-indigo-600 cursor-pointer">
+                        <select id="speed-select" onchange="updatePlaySpeed()" class="text-xs font-medium bg-slate-100 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none">
+                            <option value="1800">慢速 (講解)</option>
+                            <option value="1100" selected>標準速度</option>
+                            <option value="550">快速演示</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 雙欄主視覺模擬舞台：左邊視覺化狀態、右邊同步 C++ 程式碼 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- 左欄 (7/12)：字串掃描帶 + 教學解說 + 堆疊視覺化 + 變數面板 -->
+                <div class="lg:col-span-7 space-y-5">
+
+                    <!-- 1. 字串掃描帶 (String Tape) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                輸入字串掃描：<code class="font-mono text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">for (char c : s)</code>
+                            </h3>
+                            <span id="tape-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">準備就緒</span>
+                        </div>
+                        <div id="string-tape" class="flex items-center gap-2 overflow-x-auto pb-2 pt-4 px-1 custom-scroll min-h-[82px]">
+                            <!-- 動態渲染字元卡片 -->
+                        </div>
+                    </div>
+
+                    <!-- 2. 白話步驟解說與條件求值框 -->
+                    <div id="explanation-card" class="rounded-2xl border-2 p-4 sm:p-5 transition-all bg-indigo-50/70 border-indigo-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span id="step-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-600 text-white">初始化</span>
+                            <span id="final-output-pill" class="hidden text-sm font-mono font-black px-3 py-1 rounded-lg shadow-sm"></span>
+                        </div>
+                        <p id="step-explanation" class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
+                            點擊「下一步」開始一步步追蹤演算法。
+                        </p>
+                        <div id="condition-box" class="hidden mt-3 bg-white/90 rounded-xl p-3 border border-slate-200/80 font-mono text-xs sm:text-sm text-slate-700">
+                            <!-- 動態顯示 C++ 判斷條件的即時求值結果 -->
+                        </div>
+                    </div>
+
+                    <!-- 3. 堆疊視覺化 & 變數監控面板 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-5">
+                        <!-- 堆疊視覺化 (金字塔桶子) -->
+                        <div class="sm:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-sm font-bold text-slate-800">堆疊 <code class="font-mono text-indigo-600">vector&lt;int&gt; stk</code></h3>
+                                <span class="text-[11px] text-slate-400 font-medium">越寬 = 優先級越高</span>
+                            </div>
+
+                            <!-- 模擬堆疊容器 -->
+                            <div class="relative flex-1 min-h-[250px] bg-slate-50 rounded-b-2xl rounded-t-lg border-x-4 border-b-4 border-slate-300 p-3 flex flex-col justify-end items-center gap-2 overflow-hidden">
+                                <!-- 頂部開口標籤 -->
+                                <div class="absolute top-1.5 right-2.5 text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">Top (stk.back()) ↑</div>
+
+                                <!-- 衝突預覽浮動塊（發生違規或彈出動畫時顯示） -->
+                                <div id="stack-floating-zone" class="w-full flex justify-center min-h-[40px] items-center"></div>
+
+                                <!-- 實際堆疊元素列表 (由上往下是 top 到 bottom) -->
+                                <div id="stack-visual" class="w-full flex flex-col-reverse items-center gap-1.5">
+                                    <!-- 動態渲染 -->
+                                </div>
+
+                                <!-- 空堆疊提示 -->
+                                <div id="stack-empty-hint" class="text-center text-slate-400 text-xs py-8">
+                                    <div class="font-mono text-base mb-1">[ 空堆疊 ]</div>
+                                    <div>stk.empty() == true</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 即時變數狀態面板 + 優先級速查小卡 -->
+                        <div class="sm:col-span-5 flex flex-col gap-4">
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+                                <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">即時變數監控</h3>
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="font-mono text-slate-500">char c</span>
+                                    <span id="var-c" class="font-mono font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700">-</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="font-mono text-slate-500">int i (優先級)</span>
+                                    <span id="var-i" class="font-mono font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700">-</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="font-mono text-slate-500">stk.back()</span>
+                                    <span id="var-top" class="font-mono font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700">空</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="font-mono text-slate-500">stk.size()</span>
+                                    <span id="var-size" class="font-mono font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700">0</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm pt-1 border-t border-slate-100">
+                                    <span class="font-mono text-slate-500">bool ok</span>
+                                    <span id="var-ok" class="font-mono font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">true</span>
+                                </div>
+                            </div>
+
+                            <!-- 優先級速查表 -->
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">brackets[i] 查表參考</h3>
+                                <div class="grid grid-cols-2 gap-2 font-mono text-xs" id="mini-legend">
+                                    <div data-idx="0" class="legend-item flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">
+                                        <span class="font-bold">&lt; &gt;</span><span>i=0</span>
+                                    </div>
+                                    <div data-idx="1" class="legend-item flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-900">
+                                        <span class="font-bold">( )</span><span>i=1</span>
+                                    </div>
+                                    <div data-idx="2" class="legend-item flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">
+                                        <span class="font-bold">[ ]</span><span>i=2</span>
+                                    </div>
+                                    <div data-idx="3" class="legend-item flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-violet-50 border border-violet-200 text-violet-900">
+                                        <span class="font-bold">{ }</span><span>i=3</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右欄 (5/12)：同步高亮的 C++ 原始碼 -->
+                <div class="lg:col-span-5 bg-slate-900 rounded-2xl shadow-lg border border-slate-800 overflow-hidden flex flex-col">
+                    <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <span class="ml-2 text-xs font-mono text-slate-300 font-semibold">solution.cpp (同步執行追蹤)</span>
+                        </div>
+                        <button onclick="copyCppCode()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg transition">
+                            複製程式碼
+                        </button>
+                    </div>
+                    <div id="code-container" class="p-3 font-mono text-[11.5px] sm:text-xs leading-relaxed overflow-y-auto overflow-x-auto max-h-[600px] custom-scroll dark-scroll">
+                        <!-- 由 JS 渲染帶行號的 C++ 程式碼 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 分頁 3：互動隨堂挑戰 (學生當大腦 CPU 預測程式行為)             -->
+        <!-- ========================================================= -->
+        <section id="panel-quiz" class="hidden max-w-3xl mx-auto space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">🧠 隨堂互動測驗：你來當 C++ 編譯器！</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">判斷題目輸出為 YES 還是 NO，並找出背後的程式判定原因。</p>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <span class="text-xs font-semibold text-slate-500">目前得分</span>
+                        <span id="quiz-score" class="text-lg font-mono font-black text-indigo-600 bg-indigo-50 px-3 py-1 rounded-xl">0 / 0</span>
+                    </div>
+                </div>
+
+                <!-- 題目展示區 -->
+                <div class="bg-slate-900 text-white rounded-2xl p-6 text-center space-y-3">
+                    <div class="text-xs uppercase tracking-widest text-slate-400 font-semibold">題目 <span id="quiz-num">1</span> / <span id="quiz-total">6</span> — 請判斷此字串是否合法</div>
+                    <div id="quiz-string" class="font-mono text-2xl sm:text-4xl font-bold tracking-widest text-amber-300 break-all py-2">
+                        {[&lt;&gt;]}
+                    </div>
+                    <div class="text-xs text-slate-400">優先級從內到外：&lt;&gt;(0) ≤ ()(1) ≤ [](2) ≤ {}(3)</div>
+                </div>
+
+                <!-- 選項區 -->
+                <div class="space-y-3" id="quiz-options">
+                    <!-- 4 個精準選項，對應程式的 4 種結果分支 -->
+                    <button onclick="submitQuizAnswer('YES')" data-choice="YES" class="quiz-choice w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-bold text-slate-900"><span class="text-emerald-600 font-mono mr-2">YES</span>完全合法！</div>
+                            <div class="text-xs text-slate-500 mt-0.5">過程中 <code class="font-mono">ok == true</code>，且掃描結束時 <code class="font-mono">stk.empty() == true</code>。</div>
+                        </div>
+                        <span class="text-xl">✅</span>
+                    </button>
+
+                    <button onclick="submitQuizAnswer('NO_PRIORITY')" data-choice="NO_PRIORITY" class="quiz-choice w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-rose-400 hover:bg-rose-50/50 transition flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-bold text-slate-900"><span class="text-rose-600 font-mono mr-2">NO</span>違反優先級（小包大）</div>
+                            <div class="text-xs text-slate-500 mt-0.5">遇到左括號時觸發 <code class="font-mono text-rose-700">!stk.empty() && i &gt; stk.back()</code>。</div>
+                        </div>
+                        <span class="text-xl">📐</span>
+                    </button>
+
+                    <button onclick="submitQuizAnswer('NO_MISMATCH')" data-choice="NO_MISMATCH" class="quiz-choice w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-rose-400 hover:bg-rose-50/50 transition flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-bold text-slate-900"><span class="text-rose-600 font-mono mr-2">NO</span>右括號配對失敗或無左括號可配</div>
+                            <div class="text-xs text-slate-500 mt-0.5">遇到右括號時觸發 <code class="font-mono text-rose-700">stk.empty() || stk.back() != i</code>。</div>
+                        </div>
+                        <span class="text-xl">❌</span>
+                    </button>
+
+                    <button onclick="submitQuizAnswer('NO_LEFTOVER')" data-choice="NO_LEFTOVER" class="quiz-choice w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-rose-400 hover:bg-rose-50/50 transition flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-bold text-slate-900"><span class="text-rose-600 font-mono mr-2">NO</span>左括號過多，最後堆疊沒清空</div>
+                            <div class="text-xs text-slate-500 mt-0.5">迴圈跑完雖然 <code class="font-mono">ok == true</code>，但 <code class="font-mono text-rose-700">stk.empty()</code> 為 <code class="font-mono">false</code>。</div>
+                        </div>
+                        <span class="text-xl">📦</span>
+                    </button>
+                </div>
+
+                <!-- 測驗解析回饋區 -->
+                <div id="quiz-feedback" class="hidden rounded-2xl p-4 sm:p-5 border-2 space-y-3">
+                    <div id="quiz-feedback-title" class="font-bold text-base"></div>
+                    <p id="quiz-feedback-desc" class="text-sm leading-relaxed"></p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="sendQuizToSim()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-sm">
+                            🔍 送到模擬器看逐步執行過程
+                        </button>
+                        <button onclick="nextQuizQuestion()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl transition">
+                            下一題 →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾操作提示 -->
+    <footer class="border-t border-slate-200 bg-white mt-auto py-3">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            鍵盤快捷鍵（於模擬器分頁）：<kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono">←</kbd> 上一步 ・
+            <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono">→</kbd> 下一步 ・
+            <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono">Space</kbd> 播放 / 暫停
+        </div>
+    </footer>
+
+    <script>
+        /* =====================================================================
+           1. 核心常數與括號設計 Token（與 C++ 陣列 brackets 索引 0~3 完全對應）
+        ===================================================================== */
+        const BRACKETS = [
+            {
+                idx: 0, left: '<', right: '>', name: '尖括號',
+                widthClass: 'w-[58%]',
+                bg: 'bg-emerald-100', border: 'border-emerald-400', text: 'text-emerald-900',
+                badgeBg: 'bg-emerald-600', ring: 'ring-emerald-400'
+            },
+            {
+                idx: 1, left: '(', right: ')', name: '小括號',
+                widthClass: 'w-[72%]',
+                bg: 'bg-sky-100', border: 'border-sky-400', text: 'text-sky-900',
+                badgeBg: 'bg-sky-600', ring: 'ring-sky-400'
+            },
+            {
+                idx: 2, left: '[', right: ']', name: '中括號',
+                widthClass: 'w-[86%]',
+                bg: 'bg-amber-100', border: 'border-amber-400', text: 'text-amber-900',
+                badgeBg: 'bg-amber-600', ring: 'ring-amber-400'
+            },
+            {
+                idx: 3, left: '{', right: '}', name: '大括號',
+                widthClass: 'w-full',
+                bg: 'bg-violet-100', border: 'border-violet-400', text: 'text-violet-900',
+                badgeBg: 'bg-violet-600', ring: 'ring-violet-400'
+            }
+        ];
+
+        // 預設教學範例清單
+        const PRESET_EXAMPLES = [
+            { label: '[()] (題目 YES)', str: '[()]', tag: 'YES' },
+            { label: '([]) (小包大 NO)', str: '([])', tag: 'NO' },
+            { label: '([)] (交叉錯位 NO)', str: '([)]', tag: 'NO' },
+            { label: '{{()}} (同級合法)', str: '{{()}}', tag: 'YES' },
+            { label: '><}{ (空堆疊右括號)', str: '><}{', tag: 'NO' },
+            { label: '[(() (結尾未清空)', str: '[(()', tag: 'NO' },
+            { label: '{[()<>]} (四層全套)', str: '{[()<>]}', tag: 'YES' }
+        ];
+
+        // 使用者提供的原始 C++ 程式碼（逐行精準對應行號 1~57）
+        const CPP_LINES = [
+            '#include <bits/stdc++.h>',
+            'using namespace std;',
+            '',
+            'int main() {',
+            '    // 索引 0~3 即代表由內到外的優先級 (0 最小，3 最大)',
+            '    vector<pair<char, char>> brackets = {',
+            "        {'<', '>'},",
+            "        {'(', ')'},",
+            "        {'[', ']'},",
+            "        {'{', '}'}",
+            '    };',
+            '',
+            '    int n;',
+            '    cin >> n;',
+            '',
+            '    while (n--) {',
+            '        string s;',
+            '        cin >> s;',
+            '',
+            '        vector<int> stk;   // 模擬堆疊，存放括號的優先級索引',
+            '        bool ok = true;    // 用來記錄目前字串是否合法',
+            '',
+            '        for (char c : s) {',
+            '            for (int i = 0; i < 4; ++i) {',
+            '                // 情況 1：遇到左括號',
+            '                if (c == brackets[i].first) {',
+            '                    if (!stk.empty() && i > stk.back()) {',
+            '                        ok = false;',
+            '                    } else {',
+            '                        stk.push_back(i);',
+            '                    }',
+            '                    break;',
+            '                }',
+            '                // 情況 2：遇到右括號',
+            '                else if (c == brackets[i].second) {',
+            '                    if (stk.empty() || stk.back() != i) {',
+            '                        ok = false;',
+            '                    } else {',
+            '                        stk.pop_back();',
+            '                    }',
+            '                    break;',
+            '                }',
+            '            }',
+            '            // 一旦發現不合法，直接提早跳出迴圈檢查下一個字串',
+            '            if (!ok) break;',
+            '        }',
+            '',
+            '        // 過程中無錯誤，且所有左括號都已配對清空，才輸出 YES',
+            '        if (ok && stk.empty()) {',
+            '            cout << "YES" << endl;',
+            '        } else {',
+            '            cout << "NO" << endl;',
+            '        }',
+            '    }',
+            '',
+            '    return 0;',
+            '}'
+        ];
+
+        // 隨堂測驗題庫
+        const QUIZ_BANK = [
+            {
+                str: '{[<>]}',
+                answer: 'YES',
+                explanation: '由外到內依序是 { (3) → [ (2) → < (0)，嚴格符合從大到小堆疊，且所有右括號依序配對清空堆疊，輸出 YES。'
+            },
+            {
+                str: '[<()>]',
+                answer: 'NO_PRIORITY',
+                explanation: '讀到 "(" (i=1) 時，堆疊頂端是 "<" (stk.back()=0)。因為 1 > 0，小括號不能包在尖括號裡面，觸發 !stk.empty() && i > stk.back()！'
+            },
+            {
+                str: '{{<<>>}}',
+                answer: 'YES',
+                explanation: '注意！同等級括號互相包含是合法的：{ 裡面放 { (3 <= 3)、< 裡面放 < (0 <= 0)，並不會觸發 i > stk.back()，最終輸出 YES！'
+            },
+            {
+                str: '{(})',
+                answer: 'NO_MISMATCH',
+                explanation: '先推入 { (3) 和 ( (1)，接下來遇到右括號 "}" (i=3)。此時堆疊頂端是 "(" (1)，1 != 3 配對失敗，觸發 stk.back() != i！'
+            },
+            {
+                str: '{[()]',
+                answer: 'NO_LEFTOVER',
+                explanation: '掃描過程中完全沒有違規，最後 ok 仍為 true；但最左邊的大括號 "{" 沒有配對到 "}"，還留在堆疊中，所以 stk.empty() 為 false，輸出 NO。'
+            },
+            {
+                str: '()]{}',
+                answer: 'NO_MISMATCH',
+                explanation: '前面 "()" 配對完後堆疊已經空了。接著讀到右括號 "]" 時，觸發 stk.empty() 為 true，無左括號可配對，立即判定 ok = false！'
+            }
+        ];
+
+        /* =====================================================================
+           2. 應用程式狀態管理
+        ===================================================================== */
+        let currentTab = 'sim';
+        let currentString = '[()]';
+        let traceSteps = [];
+        let currentStepIdx = 0;
+        let playTimer = null;
+        let playSpeedMs = 1100;
+
+        // 規則實驗室狀態
+        let labOuterIdx = 2; // 預設 '['
+        let labInnerIdx = 1; // 預設 '('
+
+        // 測驗狀態
+        let quizIdx = 0;
+        let quizCorrect = 0;
+        let quizAttempted = 0;
+        let quizAnsweredCurrent = false;
+
+        /* =====================================================================
+           3. HTML 安全跳脫與輕量 Toast 提示
+        ===================================================================== */
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                info: 'bg-slate-900 text-white border-slate-700',
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500'
+            };
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-sm font-medium transition-all duration-300 opacity-0 translate-y-2 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        /* =====================================================================
+           4. 演算法逐步追蹤引擎（100% 忠實重現 C++ 邏輯並產生不可變快照）
+        ===================================================================== */
+        function generateTrace(s) {
+            const steps = [];
+            const stk = [];
+            let ok = true;
+
+            // 步驟 0：初始化變數
+            steps.push({
+                activeLines: [17, 18, 20, 21],
+                charIdx: -1,
+                currentChar: null,
+                matchedI: null,
+                bracketSide: null,
+                stk: [...stk],
+                ok: true,
+                output: null,
+                phase: 'init',
+                actionAnim: null,
+                badge: '初始化狀態',
+                explanation: `讀入測試字串 <code class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-indigo-200">${escapeHtml(s)}</code>（長度 ${s.length}）。建立一個空堆疊 <code class="font-mono font-bold">stk</code> 用來存放待配對左括號的「優先級數字」，並設旗標 <code class="font-mono font-bold">ok = true</code>。`,
+                conditionEval: null
+            });
+
+            for (let idx = 0; idx < s.length; idx++) {
+                const c = s[idx];
+                let foundIdx = -1;
+                let side = null;
+
+                for (let i = 0; i < 4; i++) {
+                    if (c === BRACKETS[i].left) {
+                        foundIdx = i;
+                        side = 'left';
+                        break;
+                    } else if (c === BRACKETS[i].right) {
+                        foundIdx = i;
+                        side = 'right';
+                        break;
+                    }
+                }
+
+                const b = BRACKETS[foundIdx];
+
+                if (side === 'left') {
+                    // 步驟 A：讀取並辨識左括號
+                    steps.push({
+                        activeLines: [23, 24, 26],
+                        charIdx: idx,
+                        currentChar: c,
+                        matchedI: foundIdx,
+                        bracketSide: 'left',
+                        stk: [...stk],
+                        ok,
+                        output: null,
+                        phase: 'read_left',
+                        actionAnim: null,
+                        badge: `第 ${idx + 1} 個字元：左括號`,
+                        explanation: `掃描到字元 <code class="font-mono font-bold">${escapeHtml(c)}</code>。內層迴圈查表發現它符合 <code class="font-mono font-bold">brackets[${foundIdx}].first</code>，屬於<strong>${b.name}的左括號</strong>，優先級索引 <code class="font-mono font-bold">i = ${foundIdx}</code>。`,
+                        conditionEval: `c == brackets[${foundIdx}].first  →  '${escapeHtml(c)}' == '${escapeHtml(b.left)}' (true)`
+                    });
+
+                    // 步驟 B：檢查優先級規則 !stk.empty() && i > stk.back()
+                    const isEmpty = stk.length === 0;
+                    const topVal = isEmpty ? null : stk[stk.length - 1];
+
+                    if (!isEmpty && foundIdx > topVal) {
+                        ok = false;
+                        const topB = BRACKETS[topVal];
+                        steps.push({
+                            activeLines: [27, 28, 32],
+                            charIdx: idx,
+                            currentChar: c,
+                            matchedI: foundIdx,
+                            bracketSide: 'left',
+                            stk: [...stk],
+                            ok: false,
+                            output: null,
+                            phase: 'err_priority',
+                            actionAnim: { type: 'error_priority', val: foundIdx },
+                            badge: '違反優先級規則！',
+                            explanation: `堆疊頂端是 <strong>${topB.name} <code class="font-mono">${escapeHtml(topB.left)}</code>（優先級 ${topVal}）</strong>，但現在試圖在它裡面塞入更大的 <strong>${b.name} <code class="font-mono">${escapeHtml(b.left)}</code>（優先級 ${foundIdx}）</strong>！違反由內到外規則，將 <code class="font-mono font-bold text-rose-700">ok = false</code>。`,
+                            conditionEval: `!stk.empty() (true) && i > stk.back() (${foundIdx} > ${topVal} 為 true)  →  ❌ 違規！ok = false`
+                        });
+                    } else {
+                        stk.push(foundIdx);
+                        const reasonText = isEmpty
+                            ? `目前堆疊是空的（<code class="font-mono">!stk.empty()</code> 為 false），可以直接放入！`
+                            : `堆疊頂端優先級為 <strong>${topVal}（${escapeHtml(BRACKETS[topVal].left)}）</strong>，新括號優先級 <strong>${foundIdx} ≤ ${topVal}</strong>，符合金字塔規則（${foundIdx === topVal ? '同級嵌套合法' : '大包小合法'}）！`;
+                        steps.push({
+                            activeLines: [27, 29, 30, 32],
+                            charIdx: idx,
+                            currentChar: c,
+                            matchedI: foundIdx,
+                            bracketSide: 'left',
+                            stk: [...stk],
+                            ok: true,
+                            output: null,
+                            phase: 'push',
+                            actionAnim: { type: 'push', val: foundIdx },
+                            badge: '合法推入堆疊 (Push)',
+                            explanation: `${reasonText} 執行 <code class="font-mono font-bold text-emerald-700">stk.push_back(${foundIdx})</code>，將 <strong>${escapeHtml(b.left)} (${foundIdx})</strong> 疊到堆疊頂端等待配對。`,
+                            conditionEval: isEmpty
+                                ? `!stk.empty() (false)  →  進入 else，執行 stk.push_back(${foundIdx})`
+                                : `!stk.empty() (true) && i > stk.back() (${foundIdx} > ${topVal} 為 false)  →  進入 else，執行 stk.push_back(${foundIdx})`
+                        });
+                    }
+                } else if (side === 'right') {
+                    // 步驟 A：讀取並辨識右括號
+                    steps.push({
+                        activeLines: [23, 24, 35],
+                        charIdx: idx,
+                        currentChar: c,
+                        matchedI: foundIdx,
+                        bracketSide: 'right',
+                        stk: [...stk],
+                        ok,
+                        output: null,
+                        phase: 'read_right',
+                        actionAnim: null,
+                        badge: `第 ${idx + 1} 個字元：右括號`,
+                        explanation: `掃描到字元 <code class="font-mono font-bold">${escapeHtml(c)}</code>。查表發現它符合 <code class="font-mono font-bold">brackets[${foundIdx}].second</code>，屬於<strong>${b.name}的右括號</strong>，需要找堆疊頂端的 <strong>${escapeHtml(b.left)}（索引 ${foundIdx}）</strong> 配對。`,
+                        conditionEval: `c == brackets[${foundIdx}].second  →  '${escapeHtml(c)}' == '${escapeHtml(b.right)}' (true)`
+                    });
+
+                    // 步驟 B：檢查配對條件 stk.empty() || stk.back() != i
+                    const isEmpty = stk.length === 0;
+                    const topVal = isEmpty ? null : stk[stk.length - 1];
+
+                    if (isEmpty || topVal !== foundIdx) {
+                        ok = false;
+                        const detail = isEmpty
+                            ? `目前堆疊是<strong>空的</strong>，前面根本沒有尚未配對的左括號可以跟 <code class="font-mono font-bold">${escapeHtml(c)}</code> 配對！`
+                            : `堆疊頂端等待配對的是 <strong>${BRACKETS[topVal].name} <code class="font-mono">${escapeHtml(BRACKETS[topVal].left)}</code>（索引 ${topVal}）</strong>，而不是 <code class="font-mono">${escapeHtml(b.left)}</code>（索引 ${foundIdx}），發生交叉錯位！`;
+                        steps.push({
+                            activeLines: [36, 37, 41],
+                            charIdx: idx,
+                            currentChar: c,
+                            matchedI: foundIdx,
+                            bracketSide: 'right',
+                            stk: [...stk],
+                            ok: false,
+                            output: null,
+                            phase: 'err_mismatch',
+                            actionAnim: { type: isEmpty ? 'error_empty' : 'error_mismatch', val: foundIdx },
+                            badge: '右括號配對失敗！',
+                            explanation: `${detail} 因此設 <code class="font-mono font-bold text-rose-700">ok = false</code>。`,
+                            conditionEval: isEmpty
+                                ? `stk.empty() (true)  →  ❌ 堆疊為空無法配對！ok = false`
+                                : `stk.empty() (false) || stk.back() != i (${topVal} != ${foundIdx} 為 true)  →  ❌ 種類不合！ok = false`
+                        });
+                    } else {
+                        stk.pop();
+                        steps.push({
+                            activeLines: [36, 38, 39, 41],
+                            charIdx: idx,
+                            currentChar: c,
+                            matchedI: foundIdx,
+                            bracketSide: 'right',
+                            stk: [...stk],
+                            ok: true,
+                            output: null,
+                            phase: 'pop',
+                            actionAnim: { type: 'pop', val: foundIdx },
+                            badge: '完美配對並消除 (Pop)',
+                            explanation: `堆疊頂端剛好是 <strong>${b.name} <code class="font-mono">${escapeHtml(b.left)}</code>（索引 ${foundIdx}）</strong>，與右括號 <code class="font-mono">${escapeHtml(b.right)}</code> 完美配對！執行 <code class="font-mono font-bold text-emerald-700">stk.pop_back()</code> 將它移出堆疊。`,
+                            conditionEval: `stk.empty() (false) || stk.back() != i (${topVal} != ${foundIdx} 為 false)  →  ✅ 配對成功，執行 stk.pop_back()`
+                        });
+                    }
+                }
+
+                // 檢查提早跳出迴圈 if (!ok) break;
+                if (!ok) {
+                    steps.push({
+                        activeLines: [45],
+                        charIdx: idx,
+                        currentChar: c,
+                        matchedI: foundIdx,
+                        bracketSide: side,
+                        stk: [...stk],
+                        ok: false,
+                        output: null,
+                        phase: 'break',
+                        actionAnim: null,
+                        badge: '提早跳出迴圈 (Break)',
+                        explanation: `因為 <code class="font-mono font-bold text-rose-700">ok</code> 已經變成 <code class="font-mono">false</code>，後面的字元無論長什麼樣子都不可能讓字串變合法，直接執行 <code class="font-mono font-bold">break</code> 提早結束迴圈以節省時間！`,
+                        conditionEval: `if (!ok) break;  →  !false 為 true，立即跳出 for 迴圈`
+                    });
+                    break;
+                }
+            }
+
+            // 最終結果判斷 if (ok && stk.empty())
+            if (ok && stk.length === 0) {
+                steps.push({
+                    activeLines: [49, 50],
+                    charIdx: s.length,
+                    currentChar: null,
+                    matchedI: null,
+                    bracketSide: null,
+                    stk: [...stk],
+                    ok: true,
+                    output: 'YES',
+                    phase: 'final_yes',
+                    actionAnim: null,
+                    badge: '最終判定：輸出 YES',
+                    explanation: `整個字串掃描完畢！過程中沒有任何錯誤（<code class="font-mono font-bold">ok == true</code>），而且所有左括號都已經配對消除（<code class="font-mono font-bold">stk.empty() == true</code>），因此輸出 <strong>YES</strong>！`,
+                    conditionEval: `ok (true) && stk.empty() (true)  →  ✅ 條件成立，cout << "YES"`
+                });
+            } else {
+                const leftoverOnly = ok && stk.length > 0;
+                steps.push({
+                    activeLines: [49, 51, 52],
+                    charIdx: s.length,
+                    currentChar: null,
+                    matchedI: null,
+                    bracketSide: null,
+                    stk: [...stk],
+                    ok,
+                    output: 'NO',
+                    phase: 'final_no',
+                    actionAnim: leftoverOnly ? { type: 'error_leftover', val: stk[stk.length - 1] } : null,
+                    badge: '最終判定：輸出 NO',
+                    explanation: leftoverOnly
+                        ? `字串雖然掃描完畢且過程中沒有出錯（<code class="font-mono">ok == true</code>），但堆疊裡<strong>還剩下 ${stk.length} 個未配對的左括號</strong>！<code class="font-mono font-bold">stk.empty()</code> 為 <code class="font-mono">false</code>，因此進入 <code class="font-mono">else</code> 輸出 <strong>NO</strong>！`
+                        : `因為檢查過程中已經發現不合法（<code class="font-mono font-bold">ok == false</code>），不滿足輸出 YES 的條件，進入 <code class="font-mono">else</code> 輸出 <strong>NO</strong>！`,
+                    conditionEval: `ok (${ok}) && stk.empty() (${stk.length === 0})  →  ❌ 條件不成立，cout << "NO"`
+                });
+            }
+
+            return steps;
+        }
+
+        /* =====================================================================
+           5. 模擬器畫面渲染
+        ===================================================================== */
+        function renderCodeBlock() {
+            const container = document.getElementById('code-container');
+            container.innerHTML = CPP_LINES.map((line, index) => {
+                const lineNum = index + 1;
+                return `
+                    <div id="code-line-${lineNum}" class="code-line flex items-start px-2 py-0.5 rounded border-l-4 border-transparent">
+                        <span class="w-7 text-right pr-3 text-slate-600 select-none shrink-0">${lineNum}</span>
+                        <pre class="whitespace-pre text-slate-200">${syntaxHighlightCpp(line)}</pre>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 輕量級 C++ 語法著色（先做 HTML 跳脫再上色，避免標籤衝突）
+        function syntaxHighlightCpp(rawLine) {
+            let escaped = escapeHtml(rawLine);
+            // 註解整段著色
+            const commentIdx = escaped.indexOf('//');
+            let codePart = commentIdx >= 0 ? escaped.slice(0, commentIdx) : escaped;
+            let commentPart = commentIdx >= 0 ? `<span class="text-slate-500 italic">${escaped.slice(commentIdx)}</span>` : '';
+
+            // 字串與字元常數
+            codePart = codePart.replace(/(&quot;[^&]*&quot;|'[^']*')/g, '<span class="text-amber-300">$1</span>');
+            // 關鍵字
+            codePart = codePart.replace(/\b(using|namespace|int|while|string|vector|pair|bool|true|false|for|char|if|else|break|return|cout|cin|endl)\b/g, '<span class="text-sky-400 font-semibold">$1</span>');
+            // 預處理器
+            codePart = codePart.replace(/(#include)/g, '<span class="text-violet-400 font-semibold">$1</span>');
+
+            return codePart + commentPart;
+        }
+
+        function renderStep() {
+            if (!traceSteps.length) return;
+            const step = traceSteps[currentStepIdx];
+
+            // 1. 更新控制列進度與按鈕狀態
+            document.getElementById('step-counter').textContent = `步驟 ${currentStepIdx} / ${traceSteps.length - 1}`;
+            const slider = document.getElementById('step-slider');
+            slider.max = traceSteps.length - 1;
+            slider.value = currentStepIdx;
+            document.getElementById('btn-prev').disabled = currentStepIdx === 0;
+            document.getElementById('btn-next').disabled = currentStepIdx === traceSteps.length - 1;
+
+            // 2. 更新字串掃描帶 (String Tape)
+            const tapeEl = document.getElementById('string-tape');
+            tapeEl.innerHTML = Array.from(currentString).map((ch, idx) => {
+                const isCurrent = idx === step.charIdx;
+                const isDone = idx < step.charIdx;
+                const bInfo = BRACKETS.find(b => b.left === ch || b.right === ch);
+                const isErrHere = isCurrent && (step.phase === 'err_priority' || step.phase === 'err_mismatch' || step.phase === 'break');
+
+                let boxStyle = 'bg-slate-50 border-slate-200 text-slate-700';
+                if (isErrHere) {
+                    boxStyle = 'bg-rose-100 border-rose-500 text-rose-900 ring-4 ring-rose-200 scale-110 z-10 anim-shake';
+                } else if (isCurrent) {
+                    boxStyle = `${bInfo.bg} ${bInfo.border} ${bInfo.text} ring-4 ring-indigo-200 scale-110 z-10 shadow-md`;
+                } else if (isDone) {
+                    boxStyle = 'bg-slate-100 border-slate-200 text-slate-400 opacity-70';
+                }
+
+                return `
+                    <div id="tape-char-${idx}" class="relative flex flex-col items-center shrink-0">
+                        ${isCurrent ? `<div class="absolute -top-4 text-[10px] font-mono font-bold ${isErrHere ? 'text-rose-600' : 'text-indigo-600'}">▼ c</div>` : ''}
+                        <div class="w-10 h-11 rounded-xl border-2 font-mono font-bold text-lg flex items-center justify-center transition-all duration-200 ${boxStyle}">
+                            ${escapeHtml(ch)}
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-400 mt-1">${idx}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // 自動將目前掃描字元捲動至可見區域
+            if (step.charIdx >= 0 && step.charIdx < currentString.length) {
+                const activeCharEl = document.getElementById(`tape-char-${step.charIdx}`);
+                if (activeCharEl) {
+                    activeCharEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+            }
+
+            // 掃描帶狀態標籤
+            const tapeBadge = document.getElementById('tape-status-badge');
+            if (step.output === 'YES') {
+                tapeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+                tapeBadge.textContent = '掃描完成：合法 (YES)';
+            } else if (step.output === 'NO') {
+                tapeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+                tapeBadge.textContent = '判定結束：不合法 (NO)';
+            } else if (step.charIdx === -1) {
+                tapeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+                tapeBadge.textContent = '準備開始';
+            } else {
+                tapeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700';
+                tapeBadge.textContent = `正在處理 s[${step.charIdx}]`;
+            }
+
+            // 3. 更新解說卡片樣式與內容
+            const expCard = document.getElementById('explanation-card');
+            const badgeEl = document.getElementById('step-badge');
+            const outPill = document.getElementById('final-output-pill');
+            const condBox = document.getElementById('condition-box');
+
+            const isErrorPhase = ['err_priority', 'err_mismatch', 'break', 'final_no'].includes(step.phase);
+            const isSuccessPhase = ['push', 'pop', 'final_yes'].includes(step.phase);
+
+            if (isErrorPhase) {
+                expCard.className = 'rounded-2xl border-2 p-4 sm:p-5 transition-all bg-rose-50/90 border-rose-300';
+                badgeEl.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-rose-600 text-white';
+            } else if (isSuccessPhase) {
+                expCard.className = 'rounded-2xl border-2 p-4 sm:p-5 transition-all bg-emerald-50/80 border-emerald-300';
+                badgeEl.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-600 text-white';
+            } else {
+                expCard.className = 'rounded-2xl border-2 p-4 sm:p-5 transition-all bg-indigo-50/70 border-indigo-200';
+                badgeEl.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-600 text-white';
+            }
+
+            badgeEl.textContent = step.badge;
+            document.getElementById('step-explanation').innerHTML = step.explanation;
+
+            if (step.output) {
+                outPill.classList.remove('hidden');
+                outPill.textContent = `輸出：${step.output}`;
+                outPill.className = step.output === 'YES'
+                    ? 'text-sm font-mono font-black px-3 py-1 rounded-lg shadow-sm bg-emerald-600 text-white'
+                    : 'text-sm font-mono font-black px-3 py-1 rounded-lg shadow-sm bg-rose-600 text-white';
+            } else {
+                outPill.classList.add('hidden');
+            }
+
+            if (step.conditionEval) {
+                condBox.classList.remove('hidden');
+                condBox.innerHTML = `<span class="text-slate-400 select-none mr-1.5">判斷式：</span>${step.conditionEval}`;
+            } else {
+                condBox.classList.add('hidden');
+            }
+
+            // 4. 渲染堆疊視覺化 (金字塔效果)
+            const stackEl = document.getElementById('stack-visual');
+            const emptyHint = document.getElementById('stack-empty-hint');
+            const floatZone = document.getElementById('stack-floating-zone');
+            floatZone.innerHTML = '';
+
+            if (step.stk.length === 0) {
+                stackEl.innerHTML = '';
+                emptyHint.classList.remove('hidden');
+            } else {
+                emptyHint.classList.add('hidden');
+                stackEl.innerHTML = step.stk.map((val, idx) => {
+                    const b = BRACKETS[val];
+                    const isTop = idx === step.stk.length - 1;
+                    const animClass = (isTop && step.actionAnim && step.actionAnim.type === 'push') ? 'anim-push' : '';
+                    const errRing = (isTop && step.actionAnim && ['error_priority', 'error_mismatch', 'error_leftover'].includes(step.actionAnim.type))
+                        ? 'ring-4 ring-rose-400 anim-shake'
+                        : '';
+                    return `
+                        <div class="${b.widthClass} ${b.bg} ${b.border} ${b.text} ${animClass} ${errRing} border-2 rounded-xl px-3 py-2 flex items-center justify-between shadow-sm transition-all">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-black text-lg leading-none">${escapeHtml(b.left)}</span>
+                                <span class="text-xs font-medium opacity-80">${b.name}</span>
+                            </div>
+                            <span class="font-mono text-xs font-bold ${b.badgeBg} text-white px-2 py-0.5 rounded-full">
+                                ${val}${isTop ? ' (top)' : ''}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 渲染頂部動畫特效（違規方塊衝突 / 配對彈出提示）
+            if (step.actionAnim) {
+                const animB = BRACKETS[step.actionAnim.val];
+                if (step.actionAnim.type === 'error_priority') {
+                    floatZone.innerHTML = `
+                        <div class="${animB.widthClass} bg-rose-100 border-2 border-dashed border-rose-500 text-rose-800 rounded-xl px-3 py-1.5 flex items-center justify-between anim-shake shadow-sm">
+                            <span class="font-mono font-bold text-sm">⛔ ${escapeHtml(animB.left)} (i=${animB.idx}) 太大放不上去！</span>
+                        </div>
+                    `;
+                } else if (step.actionAnim.type === 'error_mismatch' || step.actionAnim.type === 'error_empty') {
+                    floatZone.innerHTML = `
+                        <div class="bg-rose-100 border-2 border-rose-500 text-rose-800 rounded-xl px-3 py-1.5 font-mono font-bold text-xs anim-shake">
+                            ❌ 右括號 ${escapeHtml(animB.right)} (i=${animB.idx}) 找不到對應左括號！
+                        </div>
+                    `;
+                } else if (step.actionAnim.type === 'pop') {
+                    floatZone.innerHTML = `
+                        <div class="bg-emerald-100 border-2 border-emerald-500 text-emerald-800 rounded-xl px-3 py-1.5 font-mono font-bold text-xs anim-pop-ghost">
+                            ✨ ${escapeHtml(animB.left)}${escapeHtml(animB.right)} 配對成功，Pop 消除！
+                        </div>
+                    `;
+                }
+            }
+
+            // 5. 更新即時變數面板
+            document.getElementById('var-c').textContent = step.currentChar ? `'${step.currentChar}'` : '-';
+            document.getElementById('var-i').textContent = step.matchedI !== null ? `${step.matchedI} (${BRACKETS[step.matchedI].left}${BRACKETS[step.matchedI].right})` : '-';
+            const topVal = step.stk.length > 0 ? step.stk[step.stk.length - 1] : null;
+            document.getElementById('var-top').textContent = topVal !== null ? `${topVal} (${BRACKETS[topVal].left})` : '空 (empty)';
+            document.getElementById('var-size').textContent = step.stk.length;
+
+            const okEl = document.getElementById('var-ok');
+            okEl.textContent = step.ok ? 'true' : 'false';
+            okEl.className = step.ok
+                ? 'font-mono font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800'
+                : 'font-mono font-bold px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-800';
+
+            // 6. 速查表高亮當前匹配的 i
+            document.querySelectorAll('.legend-item').forEach(el => {
+                const idx = parseInt(el.getAttribute('data-idx'));
+                if (step.matchedI === idx) {
+                    el.classList.add('ring-2', 'ring-indigo-500', 'scale-105', 'shadow-sm');
+                } else {
+                    el.classList.remove('ring-2', 'ring-indigo-500', 'scale-105', 'shadow-sm');
+                }
+            });
+
+            // 7. 同步高亮 C++ 程式碼行
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('bg-indigo-500/25', 'border-indigo-400', 'bg-rose-500/25', 'border-rose-400', 'bg-emerald-500/25', 'border-emerald-400');
+                el.classList.add('border-transparent');
+            });
+
+            const highlightBg = isErrorPhase
+                ? ['bg-rose-500/25', 'border-rose-400']
+                : isSuccessPhase
+                    ? ['bg-emerald-500/25', 'border-emerald-400']
+                    : ['bg-indigo-500/25', 'border-indigo-400'];
+
+            let firstActiveEl = null;
+            step.activeLines.forEach(lineNum => {
+                const lineEl = document.getElementById(`code-line-${lineNum}`);
+                if (lineEl) {
+                    lineEl.classList.remove('border-transparent');
+                    lineEl.classList.add(...highlightBg);
+                    if (!firstActiveEl) firstActiveEl = lineEl;
+                }
+            });
+
+            if (firstActiveEl) {
+                firstActiveEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        /* =====================================================================
+           6. 播放與控制操作
+        ===================================================================== */
+        function loadSimulation(str) {
+            stopPlay();
+            currentString = str;
+            document.getElementById('custom-input').value = str;
+            traceSteps = generateTrace(str);
+            currentStepIdx = 0;
+            highlightActivePreset();
+            renderStep();
+        }
+
+        function loadCustomString() {
+            const raw = document.getElementById('custom-input').value.trim();
+            if (!raw) {
+                showToast('請輸入至少一個括號字元！', 'error');
+                return;
+            }
+            if (!/^[<>()\[\]{}]+$/.test(raw)) {
+                showToast('字串只能包含 < > ( ) [ ] { } 八種括號字元喔！', 'error');
+                return;
+            }
+            if (raw.length > 60) {
+                showToast('為了教學視覺清晰，模擬器建議輸入 60 個字元以內。', 'info');
+            }
+            loadSimulation(raw);
+            showToast(`已載入字串 "${raw}"，共 ${traceSteps.length - 1} 個執行步驟`, 'success');
+        }
+
+        function appendChar(ch) {
+            const input = document.getElementById('custom-input');
+            if (input.value.length < 60) {
+                input.value += ch;
+            }
+        }
+
+        function clearCustomInput() {
+            document.getElementById('custom-input').value = '';
+            document.getElementById('custom-input').focus();
+        }
+
+        function loadSampleToSim(str) {
+            switchTab('sim');
+            loadSimulation(str);
+            showToast('已從範例載入模擬器！', 'success');
+        }
+
+        function nextStep() {
+            if (currentStepIdx < traceSteps.length - 1) {
+                currentStepIdx++;
+                renderStep();
+            } else {
+                stopPlay();
+            }
+        }
+
+        function prevStep() {
+            stopPlay();
+            if (currentStepIdx > 0) {
+                currentStepIdx--;
+                renderStep();
+            }
+        }
+
+        function goToStep(idx) {
+            stopPlay();
+            currentStepIdx = Math.max(0, Math.min(idx, traceSteps.length - 1));
+            renderStep();
+        }
+
+        function resetSim() {
+            stopPlay();
+            currentStepIdx = 0;
+            renderStep();
+        }
+
+        function togglePlay() {
+            if (playTimer) {
+                stopPlay();
+            } else {
+                if (currentStepIdx >= traceSteps.length - 1) {
+                    currentStepIdx = 0;
+                    renderStep();
+                }
+                startPlay();
+            }
+        }
+
+        function startPlay() {
+            const btn = document.getElementById('btn-play');
+            btn.textContent = '⏸ 暫停播放';
+            btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+            btn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+            playTimer = setInterval(() => {
+                if (currentStepIdx < traceSteps.length - 1) {
+                    currentStepIdx++;
+                    renderStep();
+                } else {
+                    stopPlay();
+                }
+            }, playSpeedMs);
+        }
+
+        function stopPlay() {
+            if (playTimer) {
+                clearInterval(playTimer);
+                playTimer = null;
+            }
+            const btn = document.getElementById('btn-play');
+            if (btn) {
+                btn.textContent = '▶ 自動播放';
+                btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+                btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+            }
+        }
+
+        function updatePlaySpeed() {
+            playSpeedMs = parseInt(document.getElementById('speed-select').value, 10);
+            if (playTimer) {
+                stopPlay();
+                startPlay();
+            }
+        }
+
+        function renderPresetButtons() {
+            const container = document.getElementById('preset-buttons');
+            container.innerHTML = PRESET_EXAMPLES.map(ex => `
+                <button data-preset="${escapeHtml(ex.str)}" onclick="loadSimulation('${ex.str.replace(/'/g, "\\'")}')"
+                    class="preset-btn px-2.5 py-1.5 rounded-xl border text-xs font-mono font-semibold transition flex items-center gap-1.5">
+                    <span>${escapeHtml(ex.label)}</span>
+                </button>
+            `).join('');
+            highlightActivePreset();
+        }
+
+        function highlightActivePreset() {
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                const val = btn.getAttribute('data-preset');
+                if (val === currentString) {
+                    btn.className = 'preset-btn px-2.5 py-1.5 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-xs font-mono font-bold transition shadow-sm';
+                } else {
+                    btn.className = 'preset-btn px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-mono font-medium transition';
+                }
+            });
+        }
+
+        // 複製程式碼（使用相容 iframe 的 execCommand 備援機制）
+        function copyCppCode() {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = CPP_LINES.join('\n');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('已複製完整 C++ 程式碼到剪貼簿！', 'success');
+            } catch (err) {
+                showToast('複製失敗，請手動選取程式碼複製。', 'error');
+            }
+        }
+
+        /* =====================================================================
+           7. 分頁 1：互動實驗室（誰能包誰）
+        ===================================================================== */
+        function renderNestingLab() {
+            const outerContainer = document.getElementById('lab-outer-btns');
+            const innerContainer = document.getElementById('lab-inner-btns');
+
+            outerContainer.innerHTML = BRACKETS.map(b => `
+                <button onclick="setLabBracket('outer', ${b.idx})"
+                    class="py-2 px-2 rounded-xl border-2 font-mono font-bold text-xs transition ${labOuterIdx === b.idx ? `${b.bg} ${b.border} ${b.text} shadow-sm` : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'}">
+                    ${escapeHtml(b.left)} (${b.idx})
+                </button>
+            `).join('');
+
+            innerContainer.innerHTML = BRACKETS.map(b => `
+                <button onclick="setLabBracket('inner', ${b.idx})"
+                    class="py-2 px-2 rounded-xl border-2 font-mono font-bold text-xs transition ${labInnerIdx === b.idx ? `${b.bg} ${b.border} ${b.text} shadow-sm` : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'}">
+                    ${escapeHtml(b.left)} (${b.idx})
+                </button>
+            `).join('');
+
+            const outerB = BRACKETS[labOuterIdx];
+            const innerB = BRACKETS[labInnerIdx];
+            const demoStr = `${outerB.left}${innerB.left}${innerB.right}${outerB.right}`;
+            const violates = labInnerIdx > labOuterIdx;
+            const resEl = document.getElementById('lab-result');
+
+            if (violates) {
+                resEl.className = 'rounded-xl p-4 border-2 bg-rose-50 border-rose-300 text-rose-900 space-y-1.5';
+                resEl.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-lg font-black tracking-wider">${escapeHtml(demoStr)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white">❌ 不合法 (NO)</span>
+                    </div>
+                    <div class="text-xs leading-relaxed">
+                        檢查 <code class="font-mono font-bold">i &gt; stk.back()</code> → <code class="font-mono font-bold">${labInnerIdx} &gt; ${labOuterIdx}</code> 成立！<br>
+                        ${outerB.name}不能包住比它更大的${innerB.name}，程式立刻設定 <code class="font-mono font-bold">ok = false</code>。
+                    </div>
+                `;
+            } else {
+                resEl.className = 'rounded-xl p-4 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 space-y-1.5';
+                resEl.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-lg font-black tracking-wider">${escapeHtml(demoStr)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">✅ 合法 (YES)</span>
+                    </div>
+                    <div class="text-xs leading-relaxed">
+                        檢查 <code class="font-mono font-bold">i &gt; stk.back()</code> → <code class="font-mono font-bold">${labInnerIdx} &gt; ${labOuterIdx}</code> 不成立！<br>
+                        ${labInnerIdx === labOuterIdx ? '相同等級括號可以互相包含，' : '大括號包小括號符合規則，'}程式合法執行 <code class="font-mono font-bold">stk.push_back(${labInnerIdx})</code>。
+                    </div>
+                `;
+            }
+        }
+
+        function setLabBracket(role, idx) {
+            if (role === 'outer') labOuterIdx = idx;
+            else labInnerIdx = idx;
+            renderNestingLab();
+        }
+
+        /* =====================================================================
+           8. 分頁 3：隨堂互動測驗邏輯
+        ===================================================================== */
+        function renderQuizQuestion() {
+            const q = QUIZ_BANK[quizIdx];
+            quizAnsweredCurrent = false;
+            document.getElementById('quiz-num').textContent = quizIdx + 1;
+            document.getElementById('quiz-total').textContent = QUIZ_BANK.length;
+            document.getElementById('quiz-string').textContent = q.str;
+            document.getElementById('quiz-score').textContent = `${quizCorrect} / ${quizAttempted}`;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            document.querySelectorAll('.quiz-choice').forEach(btn => {
+                btn.disabled = false;
+                btn.className = 'quiz-choice w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-center justify-between gap-3 cursor-pointer';
+            });
+        }
+
+        function submitQuizAnswer(choice) {
+            if (quizAnsweredCurrent) return;
+            quizAnsweredCurrent = true;
+            quizAttempted++;
+
+            const q = QUIZ_BANK[quizIdx];
+            const isCorrect = choice === q.answer;
+            if (isCorrect) quizCorrect++;
+
+            document.getElementById('quiz-score').textContent = `${quizCorrect} / ${quizAttempted}`;
+
+            document.querySelectorAll('.quiz-choice').forEach(btn => {
+                btn.disabled = true;
+                const btnChoice = btn.getAttribute('data-choice');
+                if (btnChoice === q.answer) {
+                    btn.className = 'quiz-choice w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-center justify-between gap-3';
+                } else if (btnChoice === choice && !isCorrect) {
+                    btn.className = 'quiz-choice w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 flex items-center justify-between gap-3';
+                } else {
+                    btn.className = 'quiz-choice w-full text-left p-4 rounded-xl border-2 border-slate-100 bg-slate-50 opacity-50 flex items-center justify-between gap-3';
+                }
+            });
+
+            const fb = document.getElementById('quiz-feedback');
+            const fbTitle = document.getElementById('quiz-feedback-title');
+            const fbDesc = document.getElementById('quiz-feedback-desc');
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                fb.className = 'rounded-2xl p-4 sm:p-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 space-y-3';
+                fbTitle.textContent = '🎉 答對了！你的思路跟 C++ 程式完全一致！';
+            } else {
+                fb.className = 'rounded-2xl p-4 sm:p-5 border-2 bg-rose-50 border-rose-300 text-rose-900 space-y-3';
+                fbTitle.textContent = '💡 差一點點！一起來看看正確原因：';
+            }
+            fbDesc.textContent = q.explanation;
+        }
+
+        function nextQuizQuestion() {
+            quizIdx = (quizIdx + 1) % QUIZ_BANK.length;
+            renderQuizQuestion();
+        }
+
+        function sendQuizToSim() {
+            const q = QUIZ_BANK[quizIdx];
+            switchTab('sim');
+            loadSimulation(q.str);
+            showToast(`已將測驗題 "${q.str}" 載入模擬器！`, 'info');
+        }
+
+        /* =====================================================================
+           9. 分頁切換與鍵盤快捷鍵
+        ===================================================================== */
+        function switchTab(tabName) {
+            stopPlay();
+            currentTab = tabName;
+            const tabs = ['rules', 'sim', 'quiz'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'tab-btn flex-1 md:flex-none px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all whitespace-nowrap bg-white text-indigo-700 shadow-sm';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'tab-btn flex-1 md:flex-none px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all whitespace-nowrap text-slate-600 hover:text-slate-900';
+                }
+            });
+        }
+
+        // 鍵盤操作支援（避免在輸入框打字時誤觸）
+        document.addEventListener('keydown', (e) => {
+            if (currentTab !== 'sim') return;
+            const activeTag = document.activeElement ? document.activeElement.tagName : '';
+            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                stopPlay();
+                nextStep();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevStep();
+            } else if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlay();
+            }
+        });
+
+        // 支援在自訂輸入框按 Enter 直接載入模擬
+        document.getElementById('custom-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                loadCustomString();
+            }
+        });
+
+        /* =====================================================================
+           10. 頁面啟動初始化
+        ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCodeBlock();
+            renderPresetButtons();
+            renderNestingLab();
+            renderQuizQuestion();
+            loadSimulation('[()]');
+            // 預設開啟「程式碼逐步模擬器」，方便師生一進入即可操作；也可切換至分頁 1 講解題目
+            switchTab('sim');
+        });
+    </script>
+</body>
+</html>
