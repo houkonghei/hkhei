@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 列表（list）電子教材｜建立・切片・遍歷・12 個函式與方法</title>
+<style>
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --surface2:#eef3f1; --surface3:#e6efec;
+  --ink:#1c2b29; --ink2:#4d605d; --ink3:#778a86;
+  --line:#d8e3df; --line2:#c3d4cf;
+  --brand:#12665e; --brand2:#0e524b; --brand-soft:#dff0ec;
+  --accent:#c2601c; --accent-soft:#fdf0e3;
+  --ok:#16794f; --ok-soft:#e3f3e9;
+  --err:#b03a3a; --err-soft:#fbeaea;
+  --code-bg:#1b272b; --code-ink:#e7f0ed; --code-line:#2e4044;
+  --shadow:0 2px 10px rgba(20,50,45,.07), 0 12px 34px rgba(20,50,45,.05);
+  --radius:14px;
+}
+html[data-theme="dark"]{
+  --bg:#131b1c; --surface:#1c2728; --surface2:#223032; --surface3:#28383a;
+  --ink:#e8f1ef; --ink2:#b6c8c4; --ink3:#8ba19c;
+  --line:#33474a; --line2:#3d5659;
+  --brand:#5cc7b5; --brand2:#7bd6c6; --brand-soft:#1d3a37;
+  --accent:#e9a463; --accent-soft:#3a2d1f;
+  --ok:#6dd39b; --ok-soft:#1d3a2c;
+  --err:#f08b8b; --err-soft:#3a2222;
+  --code-bg:#10191b; --code-ink:#e2efeb; --code-line:#24363a;
+  --shadow:0 2px 10px rgba(0,0,0,.25), 0 12px 34px rgba(0,0,0,.2);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:24px}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+  font-size:16px; line-height:1.85; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--brand); text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre,.mono{font-family:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.wrap{max-width:1280px; margin:0 auto; padding:0 22px; display:grid; grid-template-columns:262px minmax(0,1fr); gap:38px}
+
+/* ---------- Sidebar ---------- */
+aside{position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto; padding:26px 8px 40px 0; scrollbar-width:thin}
+.side-title{font-size:12px; letter-spacing:.14em; color:var(--ink3); font-weight:700; margin:0 0 10px 10px}
+.progress-box{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 13px; margin:0 0 16px 10px; box-shadow:var(--shadow)}
+.progress-label{display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink2); margin-bottom:7px}
+.bar{height:7px; background:var(--surface2); border-radius:99px; overflow:hidden}
+.bar > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--brand),var(--accent)); border-radius:99px; transition:width .3s}
+nav ul{list-style:none; margin:0; padding:0}
+nav li{display:flex; align-items:flex-start; gap:8px; margin:1px 0}
+nav a{flex:1; display:block; padding:6px 10px; border-radius:8px; color:var(--ink2); font-size:14px; line-height:1.5; border-left:3px solid transparent}
+nav a:hover{background:var(--surface2); text-decoration:none}
+nav a.active{background:var(--brand-soft); color:var(--brand); border-left-color:var(--brand); font-weight:700}
+nav .grp{font-size:11.5px; letter-spacing:.1em; color:var(--ink3); margin:15px 0 5px 10px; font-weight:700}
+nav input[type=checkbox]{margin-top:9px; accent-color:var(--brand); cursor:pointer; flex:none}
+.side-foot{margin:18px 0 0 10px; font-size:12px; color:var(--ink3); line-height:1.7}
+
+/* ---------- Main ---------- */
+main{padding:34px 0 90px; min-width:0}
+.hero{
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 60%,#0a4340 100%);
+  color:#fff; border-radius:20px; padding:36px 38px 32px; position:relative; overflow:hidden;
+  box-shadow:0 14px 40px rgba(10,67,64,.22); margin-bottom:26px;
+}
+.hero:after{content:"[ 1, 2, 3 ]"; position:absolute; right:-14px; bottom:-24px; font-family:monospace; font-size:104px; color:rgba(255,255,255,.07); letter-spacing:.04em; transform:rotate(-8deg); pointer-events:none}
+.hero .eyebrow{font-size:12.5px; letter-spacing:.18em; opacity:.82; font-weight:700; margin-bottom:10px}
+.hero h1{margin:0 0 10px; font-size:34px; line-height:1.3; letter-spacing:.01em}
+.hero p.lead{margin:0 0 18px; font-size:16px; opacity:.93; max-width:620px}
+.hero .tags{display:flex; flex-wrap:wrap; gap:8px; position:relative; z-index:1}
+.hero .tag{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); padding:4px 11px; border-radius:99px; font-size:12.5px}
+.theme-btn{position:absolute; top:18px; right:18px; z-index:2; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.34); color:#fff; border-radius:99px; padding:6px 14px; font-size:12.5px; cursor:pointer; font-family:inherit}
+.theme-btn:hover{background:rgba(255,255,255,.28)}
+
+section{scroll-margin-top:20px; margin:0 0 34px}
+h2{font-size:25px; margin:0 0 6px; letter-spacing:.01em; display:flex; align-items:center; gap:11px; flex-wrap:wrap}
+h2 .num{background:var(--brand); color:#fff; font-size:13px; width:30px; height:30px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; font-family:monospace; flex:none}
+h3{font-size:19px; margin:26px 0 8px}
+h4{font-size:16px; margin:18px 0 6px; color:var(--brand)}
+p{margin:9px 0}
+.sec-desc{color:var(--ink2); margin:0 0 16px; font-size:15px}
+.sec-head{border-bottom:2px solid var(--line); padding-bottom:12px; margin-bottom:18px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; box-shadow:var(--shadow); margin:14px 0}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px}
+.chip{font-size:12px; padding:3px 9px; border-radius:99px; background:var(--surface2); color:var(--ink2); border:1px solid var(--line); white-space:nowrap}
+.chip.b{background:var(--brand-soft); color:var(--brand); border-color:transparent; font-weight:700}
+.chip.o{background:var(--accent-soft); color:var(--accent); border-color:transparent}
+.chip.g{background:var(--ok-soft); color:var(--ok); border-color:transparent}
+.chip.r{background:var(--err-soft); color:var(--err); border-color:transparent}
+.inline-code{background:var(--surface2); border:1px solid var(--line); padding:1px 6px; border-radius:5px; font-size:.9em; color:var(--brand); white-space:nowrap}
+
+/* ---------- Callouts ---------- */
+.note{border-left:4px solid var(--brand); background:var(--brand-soft); padding:12px 16px; border-radius:0 10px 10px 0; margin:14px 0; font-size:14.5px}
+.warn{border-left:4px solid var(--accent); background:var(--accent-soft); padding:12px 16px; border-radius:0 10px 10px 0; margin:14px 0; font-size:14.5px}
+.danger{border-left:4px solid var(--err); background:var(--err-soft); padding:12px 16px; border-radius:0 10px 10px 0; margin:14px 0; font-size:14.5px}
+.note strong,.warn strong,.danger strong{color:var(--ink)}
+
+/* ---------- Tables ---------- */
+.tbl-wrap{overflow-x:auto; margin:14px 0; border:1px solid var(--line); border-radius:12px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:14px; min-width:620px}
+th,td{padding:10px 13px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+th{background:var(--surface2); color:var(--ink); font-weight:700; font-size:13px; white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface2)}
+td .inline-code{font-size:12.5px}
+
+/* ---------- Code ---------- */
+.code-wrap{margin:14px 0; border-radius:12px; overflow:hidden; border:1px solid var(--code-line); background:var(--code-bg)}
+.code-head{display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,.045); border-bottom:1px solid var(--code-line); padding:6px 12px}
+.code-head span{font-size:11.5px; letter-spacing:.08em; color:#9db3ae; font-family:monospace}
+.copy-btn{background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); color:#cfe0dc; border-radius:6px; padding:3px 10px; font-size:11.5px; cursor:pointer; font-family:inherit}
+.copy-btn:hover{background:rgba(255,255,255,.18)}
+.code-wrap pre{margin:0; padding:14px 16px; overflow-x:auto; color:var(--code-ink); font-size:13.5px; line-height:1.7; tab-size:4}
+.code-wrap code{white-space:pre}
+.tok-kw{color:#f0a97b; font-weight:600}
+.tok-str{color:#9fd88a}
+.tok-num{color:#e6c07b}
+.tok-bi{color:#7fc7e8}
+.tok-com{color:#7f9993; font-style:italic}
+.reveal{border-top:1px dashed var(--code-line); padding:9px 14px 12px; background:rgba(255,255,255,.025)}
+.reveal-btn{background:transparent; border:1px dashed rgba(255,255,255,.28); color:#c3d6d1; border-radius:8px; padding:5px 12px; font-size:12px; cursor:pointer; font-family:inherit}
+.reveal-btn:hover{border-color:#7fc7e8; color:#fff}
+.reveal .out-body{margin:0; padding:10px 0 0; color:#d7e8e3; font-size:13px; line-height:1.7; white-space:pre-wrap; font-family:monospace; filter:blur(5px); opacity:.32; transition:filter .25s, opacity .25s; user-select:none}
+.reveal.open .out-body{filter:none; opacity:1; user-select:text}
+.reveal.open .reveal-btn{display:none}
+.out-caption{font-size:11px; color:#8fa8a2; letter-spacing:.08em; margin:0 0 2px}
+
+/* ---------- Exercise ---------- */
+details.exercise{border:1px solid var(--line); border-radius:12px; background:var(--surface); margin:14px 0; overflow:hidden}
+details.exercise > summary{cursor:pointer; padding:12px 16px; font-weight:700; font-size:14.5px; background:var(--surface2); list-style:none; display:flex; align-items:center; gap:10px}
+details.exercise > summary::-webkit-details-marker{display:none}
+details.exercise > summary:before{content:"✍️"; font-size:15px}
+details.exercise[open] > summary{border-bottom:1px solid var(--line)}
+.ex-tag{background:var(--brand); color:#fff; font-size:11px; padding:2px 8px; border-radius:99px; font-family:monospace; flex:none}
+.ex-body{padding:12px 18px 16px; font-size:14.5px}
+.ex-body .hint{background:var(--accent-soft); border-radius:8px; padding:9px 12px; color:var(--ink2); margin:2px 0 12px}
+details.sol{border:1px dashed var(--line2); border-radius:9px; background:var(--surface2)}
+details.sol > summary{cursor:pointer; padding:8px 13px; font-size:13.5px; font-weight:700; color:var(--brand); list-style:none}
+details.sol > summary::-webkit-details-marker{display:none}
+details.sol > summary:before{content:"▸ "}
+details.sol[open] > summary:before{content:"▾ "}
+details.sol .sol-body{padding:2px 14px 14px}
+details.sol .code-wrap{margin:10px 0 0}
+.out-inline{font-size:13px; color:var(--ink2); margin:8px 0 0; font-family:monospace; background:var(--surface); padding:7px 11px; border-radius:7px; border:1px solid var(--line)}
+
+/* ---------- Slice lab ---------- */
+.lab{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow); margin:16px 0}
+.lab-controls{display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:16px}
+.lab-controls label{font-size:12.5px; color:var(--ink2); display:flex; flex-direction:column; gap:4px; font-weight:700}
+.lab-controls select{font-family:inherit; font-size:14px; padding:7px 10px; border-radius:8px; border:1px solid var(--line2); background:var(--surface2); color:var(--ink); min-width:110px}
+.lab-expr{font-family:monospace; font-size:15px; background:var(--code-bg); color:#9fd88a; padding:9px 14px; border-radius:9px; display:inline-block; margin-bottom:14px}
+.cells{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px}
+.cell{border:2px solid var(--line); border-radius:9px; padding:8px 12px; background:var(--surface2); min-width:78px; text-align:center; transition:.2s}
+.cell .v{font-weight:700; font-size:14px}
+.cell .i{font-size:11px; color:var(--ink3); font-family:monospace}
+.cell.on{border-color:var(--brand); background:var(--brand-soft); color:var(--brand); transform:translateY(-3px); box-shadow:0 5px 12px rgba(18,102,94,.18)}
+.cell.on .i{color:var(--brand)}
+.lab-result{font-family:monospace; font-size:14.5px; background:var(--code-bg); color:var(--code-ink); padding:12px 15px; border-radius:9px; overflow-x:auto; white-space:pre-wrap}
+.lab-err{color:#f0a97b}
+
+/* ---------- Quiz ---------- */
+.quiz-item{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:17px 19px; margin:12px 0; box-shadow:var(--shadow)}
+.quiz-q{font-weight:700; margin:0 0 10px; font-size:15px}
+.quiz-q .qno{color:var(--brand); font-family:monospace; margin-right:8px}
+.quiz-code{background:var(--code-bg); color:var(--code-ink); padding:10px 13px; border-radius:8px; font-family:monospace; font-size:13.5px; margin:0 0 12px; white-space:pre-wrap; overflow-x:auto}
+.opts{display:grid; gap:7px}
+.opt{border:1px solid var(--line); border-radius:9px; padding:8px 12px; cursor:pointer; font-size:14px; background:var(--surface2); font-family:monospace; transition:.15s}
+.opt:hover{border-color:var(--brand)}
+.opt.correct{background:var(--ok-soft); border-color:var(--ok); color:var(--ok); font-weight:700}
+.opt.wrong{background:var(--err-soft); border-color:var(--err); color:var(--err)}
+.opt.disabled{pointer-events:none; opacity:.75}
+.quiz-fb{margin-top:10px; font-size:13.5px; padding:9px 12px; border-radius:8px; display:none}
+.quiz-fb.show{display:block}
+.quiz-fb.ok{background:var(--ok-soft); color:var(--ok)}
+.quiz-fb.no{background:var(--err-soft); color:var(--err)}
+.quiz-score{background:var(--brand-soft); border:1px solid var(--brand); color:var(--brand); border-radius:12px; padding:14px 18px; font-weight:700; margin-top:16px; display:none}
+
+/* ---------- Misc ---------- */
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px; margin:14px 0}
+.mini{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:15px 17px}
+.mini h4{margin:0 0 6px}
+.mini p{font-size:14px; color:var(--ink2); margin:4px 0}
+ul.tight{margin:8px 0; padding-left:22px}
+ul.tight li{margin:5px 0}
+.checklist{list-style:none; padding:0; margin:12px 0}
+.checklist li{display:flex; gap:10px; align-items:flex-start; padding:9px 12px; border-bottom:1px solid var(--line); font-size:14.5px}
+.checklist li:last-child{border-bottom:0}
+.checklist input{accent-color:var(--brand); margin-top:7px; flex:none; width:15px; height:15px}
+.res-list{list-style:none; padding:0; margin:12px 0}
+.res-list li{padding:11px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface); margin-bottom:9px; font-size:14px}
+.res-list .r-title{font-weight:700; margin-right:8px}
+.res-list .r-meta{color:var(--ink3); font-size:12.5px; display:block; margin-top:3px}
+.footer{border-top:1px solid var(--line); margin-top:40px; padding-top:20px; font-size:13px; color:var(--ink3); line-height:1.8}
+.loc-card{background:linear-gradient(180deg,var(--surface),var(--surface2)); border:1px solid var(--line2); border-radius:var(--radius); padding:20px 22px; margin:16px 0; box-shadow:var(--shadow)}
+.loc-card h3{margin:0 0 12px; font-size:18px}
+.loc-row{display:grid; grid-template-columns:118px minmax(0,1fr); gap:8px 14px; font-size:14px; padding:6px 0; border-bottom:1px dashed var(--line)}
+.loc-row:last-child{border-bottom:0}
+.loc-row .k{color:var(--brand); font-weight:700}
+.honest{font-size:13px; color:var(--ink3); background:var(--surface2); border-radius:8px; padding:9px 12px; margin-top:12px}
+
+@media (max-width:960px){
+  .wrap{grid-template-columns:1fr; gap:0; padding:0 16px}
+  aside{position:static; height:auto; padding:18px 0 6px; border-bottom:1px solid var(--line); margin-bottom:20px}
+  aside nav ul{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:2px}
+  aside .grp{grid-column:1/-1; margin:8px 0 2px}
+  aside nav input[type=checkbox]{display:none}
+  .side-foot,.progress-box{display:none}
+  main{padding-top:18px}
+  .hero{padding:28px 24px}
+  .hero h1{font-size:27px}
+  .loc-row{grid-template-columns:1fr; gap:2px}
+}
+@media print{
+  :root{--shadow:none}
+  body{background:#fff; color:#000; font-size:12pt}
+  aside,.theme-btn,.copy-btn,.reveal-btn,.lab-controls{display:none !important}
+  .wrap{display:block; max-width:none; padding:0}
+  main{padding:0}
+  .hero{background:#fff; color:#000; border:2px solid #333; box-shadow:none}
+  .hero:after{display:none}
+  .hero .tag{border-color:#666; color:#000}
+  .card,.lab,.quiz-item,.loc-card{box-shadow:none; break-inside:avoid}
+  .code-wrap{background:#f4f4f4 !important; border:1px solid #bbb}
+  .code-wrap pre,.code-wrap code,.lab-result,.quiz-code{color:#111 !important}
+  .tok-kw,.tok-str,.tok-num,.tok-bi,.tok-com{color:#111 !important; font-weight:400; font-style:normal}
+  .code-head,.reveal{background:#f4f4f4}
+  .reveal .out-body{filter:none !important; opacity:1 !important; color:#111 !important; user-select:text}
+  details.exercise > summary,details.sol > summary{background:#f0f0f0; color:#000}
+  section{break-inside:auto}
+  h2,h3{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= SIDEBAR ================= -->
+<aside>
+  <div class="side-title">教材目錄</div>
+  <div class="progress-box">
+    <div class="progress-label"><span>學習進度</span><span id="pct">0%</span></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+  <nav id="toc">
+    <ul>
+      <li class="grp">開始之前</li>
+      <li><input type="checkbox" class="tick" data-key="c0"><a href="#start">如何使用這份教材</a></li>
+      <li><input type="checkbox" class="tick" data-key="c1"><a href="#locate">學習定位卡（章節／MOOC）</a></li>
+      <li class="grp">觀念篇</li>
+      <li><input type="checkbox" class="tick" data-key="c2"><a href="#what">1　列表是什麼</a></li>
+      <li><input type="checkbox" class="tick" data-key="c3"><a href="#create">2　建立（生成）列表</a></li>
+      <li><input type="checkbox" class="tick" data-key="c4"><a href="#slice">3　索引與切片</a></li>
+      <li><input type="checkbox" class="tick" data-key="c5"><a href="#slice-lab">　切片實驗室</a></li>
+      <li><input type="checkbox" class="tick" data-key="c6"><a href="#loop">4　for x in 遍歷</a></li>
+      <li class="grp">函式與方法篇</li>
+      <li><input type="checkbox" class="tick" data-key="c7"><a href="#map">5　12 項總覽對照表</a></li>
+      <li><input type="checkbox" class="tick" data-key="c8"><a href="#fn-sum">6.1　sum</a></li>
+      <li><input type="checkbox" class="tick" data-key="c9"><a href="#fn-len">6.2　len</a></li>
+      <li><input type="checkbox" class="tick" data-key="c10"><a href="#fn-del">6.3　del</a></li>
+      <li><input type="checkbox" class="tick" data-key="c11"><a href="#fn-append">6.4　append</a></li>
+      <li><input type="checkbox" class="tick" data-key="c12"><a href="#fn-count">6.5　count</a></li>
+      <li><input type="checkbox" class="tick" data-key="c13"><a href="#fn-index">6.6　index</a></li>
+      <li><input type="checkbox" class="tick" data-key="c14"><a href="#fn-insert">6.7　insert</a></li>
+      <li><input type="checkbox" class="tick" data-key="c15"><a href="#fn-pop">6.8　pop</a></li>
+      <li><input type="checkbox" class="tick" data-key="c16"><a href="#fn-remove">6.9　remove</a></li>
+      <li><input type="checkbox" class="tick" data-key="c17"><a href="#fn-sort">6.10　sort</a></li>
+      <li><input type="checkbox" class="tick" data-key="c18"><a href="#fn-sorted">6.11　sorted</a></li>
+      <li><input type="checkbox" class="tick" data-key="c19"><a href="#fn-copy">6.12　copy</a></li>
+      <li class="grp">整合與驗收</li>
+      <li><input type="checkbox" class="tick" data-key="c20"><a href="#compare">7　易混淆對照</a></li>
+      <li><input type="checkbox" class="tick" data-key="c21"><a href="#case">8　綜合實例：基本統計值</a></li>
+      <li><input type="checkbox" class="tick" data-key="c22"><a href="#errors">9　常見錯誤與 Traceback</a></li>
+      <li><input type="checkbox" class="tick" data-key="c23"><a href="#quiz">10　隨堂測驗</a></li>
+      <li><input type="checkbox" class="tick" data-key="c24"><a href="#checklist">11　學習檢核表</a></li>
+      <li><input type="checkbox" class="tick" data-key="c25"><a href="#resources">12　延伸資源</a></li>
+    </ul>
+  </nav>
+  <div class="side-foot">
+    勾選左邊方框可記錄進度（存在本機瀏覽器）。<br>
+    本頁可離線使用，也可直接列印成講義。
+  </div>
+</aside>
+
+<!-- ================= MAIN ================= -->
+<main>
+
+<div class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">🌙 深色模式</button>
+  <div class="eyebrow">PYTHON 學習教材 · 組合資料型態</div>
+  <h1>Python 列表（list）完整指南</h1>
+  <p class="lead">從「怎麼生出一張列表」到「怎麼切、怎麼走、怎麼改」，一次打通 12 個最常用的函式、方法與陳述句。每個範例都能獨立執行，每道練習都先讓你自己想。</p>
+  <div class="tags">
+    <span class="tag">教材 §6.2 列表類型</span>
+    <span class="tag">MOOC 第 6 週〈組合資料類型〉</span>
+    <span class="tag">零基礎可讀</span>
+    <span class="tag">12 個 API 全收錄</span>
+    <span class="tag">可離線・可列印</span>
+  </div>
+</div>
+
+<!-- ============ 0 如何使用 ============ -->
+<section id="start">
+  <div class="sec-head"><h2><span class="num">0</span>如何使用這份教材</h2></div>
+  <p class="sec-desc">這不是拿來「讀完」的講義，是拿來「敲完」的練習本。請照下面三步驟走。</p>
+  <div class="grid2">
+    <div class="mini"><h4>① 先猜，再看</h4><p>每個範例的「預期輸出」預設是模糊的。先在腦中（或紙上）推一遍，再點按鈕揭曉。猜錯比猜對更有價值。</p></div>
+    <div class="mini"><h4>② 一定要動手敲</h4><p>點「複製」把程式貼進 IDLE 或 VS Code 實際跑一次。報錯不是失敗，是學習路標；把 Traceback 最後一行看懂就賺到了。</p></div>
+    <div class="mini"><h4>③ 練習先寫，解答後看</h4><p>練習區分兩層：先點開「提示」自己試，真的卡住才點開「參考解答」。直接看解答等於把題目浪費掉。</p></div>
+    <div class="mini"><h4>④ 最後用測驗驗收</h4><p>第 10 節有 10 題即時批改的選擇題，專挑最容易混淆的觀念。錯的題目回到對應小節重看一次。</p></div>
+  </div>
+  <div class="note"><strong>用詞說明：</strong>本文依繁體中文習慣稱 <span class="inline-code">list</span> 為「列表」（亦譯「串列」）、稱 <span class="inline-code">function</span> 為「函式」（亦稱「函數」）。引用中國大學 MOOC 與官方文件的章節標題時，原文為簡體中文，本文轉寫為繁體。</div>
+</section>
+
+<!-- ============ 定位卡 ============ -->
+<section id="locate">
+  <div class="sec-head"><h2><span class="num">◎</span>學習定位卡</h2></div>
+  <p class="sec-desc">先知道「現在站在教材的哪一頁」，學起來才不會散。</p>
+  <div class="loc-card">
+    <h3>📍 第 6 章〈組合資料型態〉· 列表類型</h3>
+    <div class="loc-row"><span class="k">教材定位</span><span>嵩天等《Python 語言程式設計基礎（第 3 版）》第 6 章：6.2.1 序列概述（p.205）、6.2.2 列表建立（p.206）、6.2.3 列表操作（p.208）、6.2.4 列表應用場景（p.210）；6.3 實例 9〈基本統計值計算〉（p.211）。</span></div>
+    <div class="loc-row"><span class="k">MOOC 定位</span><span>中國大學 MOOC《Python 語言程式設計》<strong>第 6 週〈組合資料類型〉</strong>：6.2 序列類型及操作、6.3 實例 9 基本統計值計算。（該期為第 32 次開課，2026-09-15 ～ 2026-12-07）</span></div>
+    <div class="loc-row"><span class="k">影片連結</span><span><a href="https://www.icourse163.org/course/BIT-268001" target="_blank" rel="noopener">https://www.icourse163.org/course/BIT-268001</a>（免費，需登入中國大學 MOOC 觀看；本頁不內嵌、不鏡像影片）</span></div>
+    <div class="loc-row"><span class="k">建議聚焦</span><span>6.2 序列類型及操作 ／ 6.3 實例 9 基本統計值計算。切片觀念可回頭看教材 §3.4.2 索引和切片（p.103，MOOC 第 3 週）；遍歷可回頭看教材 §4.4.1 遍歷循環 for（p.144，MOOC 第 4 週 4.3 程序的循環結構）。<strong>此為章節粒度建議，非影片真實時間戳記。</strong></span></div>
+    <div class="loc-row"><span class="k">核心概念</span><span>① 列表是「有序、可變、可異質」的序列　② 建立／索引／切片　③ <span class="inline-code">for x in</span> 遍歷　④ 內建函式、方法與 <span class="inline-code">del</span> 陳述句的分工　⑤ 原地修改 vs 回傳新物件　⑥ 淺拷貝與別名。</span></div>
+    <div class="loc-row"><span class="k">關鍵實例</span><span>教材實例 9〈基本統計值計算〉——用 <span class="inline-code">sum</span>／<span class="inline-code">len</span>／<span class="inline-code">sorted</span>／<span class="inline-code">for</span> 算出平均、中位數與標準差，見第 8 節。</span></div>
+    <div class="loc-row"><span class="k">配套練習</span><span>各節的「✍️ 練習」＋ 第 10 節隨堂測驗；官方題庫可至 <a href="https://python123.io/index/courses/11581" target="_blank" rel="noopener">Python123 課程頁</a>（免費）與教材第 6 章「程序練習題」。</span></div>
+    <div class="loc-row"><span class="k">銜接下一節</span><span>列表熟了之後，第 6.4 節的「元組」就是「不能改的列表」，第 6.5 節的「字典」則把索引從數字換成鍵（key）。</span></div>
+    <div class="honest">⚠️ <strong>誠實邊界：</strong>本卡片的「核心概念精講」與全頁文字，是由 AI 依章節主題整理，<strong>並非影片逐字轉錄</strong>；影片僅以「連結 + 建議週次」指向，本頁無法讀取影片實際內容。章節號與頁碼來自專家內建的第 3 版教材目錄（穩定知識）；開課期別與週次於 2026-12-08 連線複核，仍以平台當期公告為準。</div>
+  </div>
+</section>
+
+<!-- ============ 1 什麼是列表 ============ -->
+<section id="what">
+  <div class="sec-head"><h2><span class="num">1</span>列表是什麼？</h2></div>
+  <p class="sec-desc">先建立一個心智模型，後面 12 個 API 才不會變成硬背的單字卡。</p>
+  <div class="card">
+    <p>列表（list）是 Python 最常用的<strong>序列（sequence）</strong>：用中括號把一堆值裝在一起，值之間用逗號分開。</p>
+    <div class="chips">
+      <span class="chip b">有序：有第 0、1、2… 個位置</span>
+      <span class="chip b">可變（mutable）：能增刪改</span>
+      <span class="chip o">可異質：數字、字串、甚至列表都能混著放</span>
+      <span class="chip g">可重複：同一個值可以出現多次</span>
+    </div>
+    <div class="code-wrap">
+      <div class="code-head"><span>範例 1-1 · 一張列表裡什麼都能放</span><button class="copy-btn" type="button">複製</button></div>
+      <pre><code>student = ["小明", 18, 92.5, True, ["國文", "數學"]]
+print(student)
+print(type(student))
+print(student[0], student[4][1])</code></pre>
+      <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">['小明', 18, 92.5, True, ['國文', '數學']]
+&lt;class 'list'&gt;
+小明 數學</pre></div>
+    </div>
+    <div class="note"><strong>和字串的關鍵差異：</strong>字串 <span class="inline-code">str</span> 是<strong>不可變</strong>的，<span class="inline-code">s[0] = "X"</span> 會報 <span class="inline-code">TypeError</span>；列表<strong>可變</strong>，<span class="inline-code">a[0] = "X"</span> 完全合法。這個差異決定了後面 <span class="inline-code">sort()</span>、<span class="inline-code">append()</span> 為什麼能「原地改」。</div>
+  </div>
+</section>
+
+<!-- ============ 2 建立列表 ============ -->
+<section id="create">
+  <div class="sec-head"><h2><span class="num">2</span>建立（生成）列表</h2></div>
+  <p class="sec-desc">對應教材 §6.2.2 列表建立（p.206）／ MOOC 第 6 週 6.2。六種常見生成方式，一次收齊。</p>
+
+  <div class="code-wrap">
+    <div class="code-head"><span>範例 2-1 · 六種建立方式</span><button class="copy-btn" type="button">複製</button></div>
+    <pre><code>a = []                            # ① 空列表（最常用起點）
+b = [1, 2, 3]                     # ② 字面量：直接寫出元素
+c = list("Python")                # ③ list() 把其他可迭代物件轉成列表
+d = list(range(1, 10, 2))         # ④ range 轉列表
+e = [0] * 5                       # ⑤ * 重複
+f = b + [4, 5]                    # ⑥ + 串接
+g = [x * x for x in range(5)]     # ⑦ 列表推導（進階，超好用）
+
+print(a)
+print(b)
+print(c)
+print(d)
+print(e)
+print(f)
+print(g)</code></pre>
+    <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">[]
+[1, 2, 3]
+['P', 'y', 't', 'h', 'o', 'n']
+[1, 3, 5, 7, 9]
+[0, 0, 0, 0, 0]
+[1, 2, 3, 4, 5]
+[0, 1, 4, 9, 16]</pre></div>
+  </div>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>寫法</th><th>適用時機</th><th>產出</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">[]</span></td><td>之後要用 <span class="inline-code">append</span> 一個一個收集（例如讀入成績）</td><td>空列表</td></tr>
+      <tr><td><span class="inline-code">[1, 2, 3]</span></td><td>元素已知且固定</td><td>直接列出</td></tr>
+      <tr><td><span class="inline-code">list(...)</span></td><td>手上已有字串、range、元組、集合</td><td>逐項拆開</td></tr>
+      <tr><td><span class="inline-code">[0] * n</span></td><td>需要 n 個相同初值</td><td>重複 n 次</td></tr>
+      <tr><td><span class="inline-code">a + b</span></td><td>合併兩張列表</td><td><strong>新</strong>列表，a、b 都不變</td></tr>
+      <tr><td><span class="inline-code">[expr for x in ...]</span></td><td>由規則產生（平方、篩選、轉換）</td><td>新列表</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="danger"><strong>⚠️ 經典地雷：<span class="inline-code">[[0] * 3] * 3</span></strong>　用 <span class="inline-code">*</span> 重複的是「同一個內層列表的參照」，不是三份複本。改一格，三列一起變（詳見第 6.12 節 <span class="inline-code">copy</span>）。</div>
+  <div class="code-wrap">
+    <div class="code-head"><span>範例 2-2 · 二維列表的正確與錯誤寫法</span><button class="copy-btn" type="button">複製</button></div>
+    <pre><code>bad = [[0] * 3] * 3
+bad[0][0] = 9
+print("錯誤：", bad)
+
+good = [[0] * 3 for _ in range(3)]
+good[0][0] = 9
+print("正確：", good)</code></pre>
+    <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">錯誤： [[9, 0, 0], [9, 0, 0], [9, 0, 0]]
+正確： [[9, 0, 0], [0, 0, 0], [0, 0, 0]]</pre></div>
+  </div>
+
+  <details class="exercise">
+    <summary><span class="ex-tag">練習 2-1</span> 不用手寫數字，產生 <span class="inline-code">[2, 4, 6, 8, 10]</span></summary>
+    <div class="ex-body">
+      <p>請寫出<strong>兩種</strong>做法：一種用 <span class="inline-code">range</span>，一種用列表推導。</p>
+      <p class="hint">💡 提示：<span class="inline-code">range(起, 止, 步)</span> 的「止」不含在內；推導式是 <span class="inline-code">[表達式 for 變數 in 可迭代]</span>。</p>
+      <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+        <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>print(list(range(2, 11, 2)))
+print([x * 2 for x in range(1, 6)])</code></pre></div>
+        <p class="out-inline">輸出： [2, 4, 6, 8, 10]　／　[2, 4, 6, 8, 10]</p>
+      </div></details>
+    </div>
+  </details>
+</section>
+
+<!-- ============ 3 切片 ============ -->
+<section id="slice">
+  <div class="sec-head"><h2><span class="num">3</span>索引與切片</h2></div>
+  <p class="sec-desc">對應教材 §3.4.2 索引和切片（p.103）＋ §6.2.1 序列概述（p.205）。字串學過的規則，列表完全通用。</p>
+
+  <div class="card">
+    <h4>索引：從 0 開始，也能從 -1 倒著數</h4>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>值</th><th>10</th><th>20</th><th>30</th><th>40</th><th>50</th><th>60</th></tr></thead>
+      <tbody>
+        <tr><td><strong>正向索引</strong></td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+        <tr><td><strong>負向索引</strong></td><td>-6</td><td>-5</td><td>-4</td><td>-3</td><td>-2</td><td>-1</td></tr>
+      </tbody>
+    </table></div>
+    <p>記憶口訣：<strong>切片含頭不含尾</strong>（<span class="inline-code">[start:stop]</span> 取到 <span class="inline-code">stop-1</span>）。所以 <span class="inline-code">a[:i] + a[i:] == a</span> 永遠成立。</p>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-head"><span>範例 3-1 · 索引與切片總整理</span><button class="copy-btn" type="button">複製</button></div>
+    <pre><code>nums = [10, 20, 30, 40, 50, 60]
+print(nums[0])        # 第一個
+print(nums[-1])       # 最後一個
+print(nums[1:4])      # 索引 1,2,3（不含 4）
+print(nums[:3])       # 省略 start → 從頭
+print(nums[3:])       # 省略 stop  → 到尾
+print(nums[::2])      # 每 2 個取 1 個
+print(nums[::-1])     # 負步進 → 反轉（產生新列表）
+print(nums[-3:-1])    # 負索引也能切
+print(nums[2:100])    # 切片越界「不會」報錯
+print(nums[6])        # 索引越界「會」報錯 → IndexError</code></pre>
+    <div class="reveal"><p class="out-caption">預期輸出（最後一行是錯誤訊息）</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">10
+60
+[20, 30, 40]
+[10, 20, 30]
+[40, 50, 60]
+[10, 30, 50]
+[60, 50, 40, 30, 20, 10]
+[40, 50]
+[30, 40, 50, 60]
+IndexError: list index out of range</pre></div>
+  </div>
+
+  <div class="grid2">
+    <div class="mini"><h4>切片的兩件大事</h4><p>① <strong>回傳新列表</strong>：<span class="inline-code">b = a[:]</span> 就是一份淺拷貝，改 <span class="inline-code">b</span> 不會動到 <span class="inline-code">a</span> 的外層。<br>② <strong>越界自動收斂</strong>：<span class="inline-code">a[2:100]</span> 只給到尾巴，不丟例外；但 <span class="inline-code">a[100]</span> 會丟 <span class="inline-code">IndexError</span>。</p></div>
+    <div class="mini"><h4>切片也能「被指派」</h4><p>因為列表可變，<span class="inline-code">a[1:3] = [...]</span> 可以一次換掉一段，長度還能變；<span class="inline-code">a[1:3] = []</span> 等於刪除該段，<span class="inline-code">a[:] = []</span> 等於清空但保留同一個列表物件。</p></div>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-head"><span>範例 3-2 · 切片指派（字串做不到的事）</span><button class="copy-btn" type="button">複製</button></div>
+    <pre><code>letters = ['a', 'b', 'c', 'd', 'e']
+letters[1:3] = ['B', 'C', 'C2']
+print(letters)
+letters[1:4] = []
+print(letters)
+letters[:] = []
+print(letters)</code></pre>
+    <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">['a', 'B', 'C', 'C2', 'd', 'e']
+['a', 'd', 'e']
+[]</pre></div>
+  </div>
+
+  <details class="exercise">
+    <summary><span class="ex-tag">練習 3-1</span> 用切片取出 <span class="inline-code">nums = [10,20,30,40,50,60]</span> 的「偶數位置」與「反轉」</summary>
+    <div class="ex-body">
+      <p>請只用切片（不要寫迴圈）產出 <span class="inline-code">[10, 30, 50]</span> 與 <span class="inline-code">[60, 50, 40, 30, 20, 10]</span>。</p>
+      <p class="hint">💡 提示：第三個參數是「步進」；步進給負值時，方向會反過來。</p>
+      <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+        <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>nums = [10, 20, 30, 40, 50, 60]
+print(nums[::2])
+print(nums[::-1])</code></pre></div>
+        <p class="out-inline">輸出： [10, 30, 50]　／　[60, 50, 40, 30, 20, 10]</p>
+      </div></details>
+    </div>
+  </details>
+</section>
+
+<!-- ============ 切片實驗室 ============ -->
+<section id="slice-lab">
+  <div class="sec-head"><h2><span class="num">✳</span>切片實驗室</h2></div>
+  <p class="sec-desc">與其死記，不如自己調參數。選三個數，立刻看到哪些元素被選中。</p>
+  <div class="lab">
+    <div class="lab-controls">
+      <label>start（起）<select id="selStart"></select></label>
+      <label>stop（止，不含）<select id="selStop"></select></label>
+      <label>step（步進）<select id="selStep"></select></label>
+    </div>
+    <div class="lab-expr" id="labExpr">nums[:]</div>
+    <div class="cells" id="labCells"></div>
+    <div class="lab-result" id="labResult"></div>
+    <div class="note" style="margin-bottom:0"><strong>觀察重點：</strong>step 為負時，start 預設變成「最後一個」、stop 預設變成「最前面之前」；<span class="inline-code">[::-1]</span> 就是這樣反轉的。step 不能是 0（會丟 <span class="inline-code">ValueError: slice step cannot be zero</span>）。</div>
+  </div>
+</section>
+
+<!-- ============ 4 for x in ============ -->
+<section id="loop">
+  <div class="sec-head"><h2><span class="num">4</span>for x in 遍歷</h2></div>
+  <p class="sec-desc">對應教材 §4.4.1 遍歷循環 for（p.144）／ MOOC 第 4 週 4.3 程序的循環結構。</p>
+
+  <div class="card">
+    <p><span class="inline-code">for x in 列表:</span> 的意思是：<strong>依序把每一個元素取出來放進變數 <span class="inline-code">x</span>，然後執行縮排區塊</strong>。迴圈跑完的次數 = <span class="inline-code">len(列表)</span>。</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>範例 4-1 · 最基本的遍歷</span><button class="copy-btn" type="button">複製</button></div>
+      <pre><code>fruits = ['蘋果', '香蕉', '櫻桃']
+for x in fruits:
+    print("我喜歡", x)</code></pre>
+      <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">我喜歡 蘋果
+我喜歡 香蕉
+我喜歡 櫻桃</pre></div>
+    </div>
+    <div class="warn"><strong>變數 <span class="inline-code">x</span> 是「元素」，不是「索引」。</strong>初學者最常寫成 <span class="inline-code">print(fruits[x])</span> 而得到 <span class="inline-code">TypeError: list indices must be integers</span>。要拿值直接用 <span class="inline-code">x</span>；要同時拿編號，請用 <span class="inline-code">enumerate()</span>。</div>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-head"><span>範例 4-2 · 需要編號時的三種寫法</span><button class="copy-btn" type="button">複製</button></div>
+    <pre><code>fruits = ['蘋果', '香蕉', '櫻桃']
+
+for i, x in enumerate(fruits, start=1):
+    print(i, x)
+
+print("---")
+for i in range(len(fruits)):
+    print(i, fruits[i])
+
+print("---")
+total = 0
+for x in [88, 92, 75]:
+    total += x
+print("總分", total, "平均", total / 3)</code></pre>
+    <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">1 蘋果
+2 香蕉
+3 櫻桃
+---
+0 蘋果
+1 香蕉
+2 櫻桃
+---
+總分 255 平均 85.0</pre></div>
+  </div>
+  <p>首選 <span class="inline-code">enumerate()</span>（可讀性最好）；只有當你<strong>真的要修改原列表的某個位置</strong>時，才用 <span class="inline-code">range(len(a))</span> 搭配索引指派。</p>
+
+  <div class="danger"><strong>⚠️ 千萬別在遍歷途中增刪同一張列表</strong>　列表變短會讓內部索引「跳格」，元素被略過。下面故意示範錯誤結果，正確做法是用<strong>推導式產生新列表</strong>，或遍歷副本 <span class="inline-code">for x in a[:]</span>。</div>
+  <div class="code-wrap">
+    <div class="code-head"><span>範例 4-3 · 邊走邊刪的陷阱</span><button class="copy-btn" type="button">複製</button></div>
+    <pre><code>a = [1, 2, 2, 3, 4]
+for x in a:
+    if x == 2:
+        a.remove(x)
+print("邊走邊刪：", a)          # 還有一個 2 漏掉了
+
+b = [1, 2, 2, 3, 4]
+b = [x for x in b if x != 2]   # 建立新列表，安全
+print("正確做法：", b)</code></pre>
+    <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">邊走邊刪： [1, 2, 3, 4]
+正確做法： [1, 3, 4]</pre></div>
+  </div>
+
+  <details class="exercise">
+    <summary><span class="ex-tag">練習 4-1</span> 用 <span class="inline-code">for x in</span> 找出列表中的最大值（先別用 <span class="inline-code">max()</span>）</summary>
+    <div class="ex-body">
+      <p>給定 <span class="inline-code">scores = [88, 92, 75, 60, 85]</span>，印出最大值。請用「假設第一個是最大，然後逐個比較」的思路。</p>
+      <p class="hint">💡 提示：先 <span class="inline-code">best = scores[0]</span>，迴圈裡若 <span class="inline-code">x &gt; best</span> 就更新 <span class="inline-code">best</span>。</p>
+      <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+        <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>scores = [88, 92, 75, 60, 85]
+best = scores[0]
+for x in scores:
+    if x &gt; best:
+        best = x
+print(best)</code></pre></div>
+        <p class="out-inline">輸出： 92　（學完後可改用 max(scores) 或 sorted(scores)[-1]）</p>
+      </div></details>
+    </div>
+  </details>
+</section>
+
+<!-- ============ 5 總覽表 ============ -->
+<section id="map">
+  <div class="sec-head"><h2><span class="num">5</span>12 項函式／方法總覽對照表</h2></div>
+  <p class="sec-desc">先有地圖再走細節。這張表回答三件事：它是<strong>哪一類</strong>、<strong>會不會改到原列表</strong>、<strong>回傳什麼</strong>。</p>
+
+  <div class="chips">
+    <span class="chip b">內建函式：sum、len、sorted</span>
+    <span class="chip o">list 方法：append、count、index、insert、pop、remove、sort、copy</span>
+    <span class="chip r">陳述句（不是函式也不是方法）：del</span>
+  </div>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>#</th><th>名稱</th><th>分類</th><th>典型語法</th><th>改動原列表？</th><th>回傳值</th><th>找不到／出錯時</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><a href="#fn-sum">sum</a></td><td>內建函式</td><td><span class="inline-code">sum(a)</span></td><td>否</td><td>數值總和</td><td>元素非數值 → <span class="inline-code">TypeError</span></td></tr>
+      <tr><td>2</td><td><a href="#fn-len">len</a></td><td>內建函式</td><td><span class="inline-code">len(a)</span></td><td>否</td><td>整數（元素個數）</td><td>—</td></tr>
+      <tr><td>3</td><td><a href="#fn-del">del</a></td><td><strong>陳述句</strong></td><td><span class="inline-code">del a[i]</span></td><td><strong>是</strong></td><td><strong>無（不回傳）</strong></td><td>索引越界 → <span class="inline-code">IndexError</span></td></tr>
+      <tr><td>4</td><td><a href="#fn-append">append</a></td><td>list 方法</td><td><span class="inline-code">a.append(x)</span></td><td>是</td><td><span class="inline-code">None</span></td><td>—</td></tr>
+      <tr><td>5</td><td><a href="#fn-count">count</a></td><td>list 方法</td><td><span class="inline-code">a.count(x)</span></td><td>否</td><td>整數（出現次數）</td><td>找不到回傳 <span class="inline-code">0</span></td></tr>
+      <tr><td>6</td><td><a href="#fn-index">index</a></td><td>list 方法</td><td><span class="inline-code">a.index(x)</span></td><td>否</td><td>整數（首次索引）</td><td>找不到 → <span class="inline-code">ValueError</span></td></tr>
+      <tr><td>7</td><td><a href="#fn-insert">insert</a></td><td>list 方法</td><td><span class="inline-code">a.insert(i, x)</span></td><td>是</td><td><span class="inline-code">None</span></td><td>索引超出會自動插到頭／尾</td></tr>
+      <tr><td>8</td><td><a href="#fn-pop">pop</a></td><td>list 方法</td><td><span class="inline-code">a.pop(i)</span></td><td>是</td><td><strong>被移除的元素</strong></td><td>空列表／越界 → <span class="inline-code">IndexError</span></td></tr>
+      <tr><td>9</td><td><a href="#fn-remove">remove</a></td><td>list 方法</td><td><span class="inline-code">a.remove(x)</span></td><td>是</td><td><span class="inline-code">None</span></td><td>找不到 → <span class="inline-code">ValueError</span></td></tr>
+      <tr><td>10</td><td><a href="#fn-sort">sort</a></td><td>list 方法</td><td><span class="inline-code">a.sort()</span></td><td><strong>是</strong></td><td><span class="inline-code">None</span></td><td>型別不可比較 → <span class="inline-code">TypeError</span></td></tr>
+      <tr><td>11</td><td><a href="#fn-sorted">sorted</a></td><td>內建函式</td><td><span class="inline-code">sorted(a)</span></td><td><strong>否</strong></td><td><strong>新的已排序列表</strong></td><td>型別不可比較 → <span class="inline-code">TypeError</span></td></tr>
+      <tr><td>12</td><td><a href="#fn-copy">copy</a></td><td>list 方法</td><td><span class="inline-code">a.copy()</span></td><td>否（產生新物件）</td><td><strong>淺拷貝</strong>列表</td><td>內層巢狀物件仍共用</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note"><strong>一條貫穿全表的紀律：</strong>凡是「原地修改」的方法（append / insert / pop 以外回傳 None、remove / sort、以及 del 陳述句），<strong>都不要把結果指派回變數</strong>。寫成 <span class="inline-code">a = a.sort()</span> 會讓 <span class="inline-code">a</span> 變成 <span class="inline-code">None</span>，接著所有方法都失效——這是第 9 節最常見的錯誤之一。</div>
+</section>
+
+<!-- ============ 6.x 逐項 ============ -->
+<section id="apis">
+  <div class="sec-head"><h2><span class="num">6</span>逐項精講：12 個函式與方法</h2></div>
+  <p class="sec-desc">每一項都給：語法 → 可獨立執行範例（含預期輸出）→ 易錯提醒 → 引導式練習。</p>
+
+  <!-- 6.1 sum -->
+  <section id="fn-sum">
+    <h3>6.1　<span class="inline-code">sum()</span>　加總</h3>
+    <div class="chips"><span class="chip b">內建函式</span><span class="chip g">不改原列表</span><span class="chip o">回傳數值</span><span class="chip">教材 §6.3 實例 9</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">sum(iterable, start=0)</span>。把可迭代物件裡的數值由左到右相加，<span class="inline-code">start</span> 是起始值（預設 0）。</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.1-1</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>scores = [88, 92, 75, 60]
+print(sum(scores))
+print(sum(scores, 100))     # 從 100 開始加
+print(sum([]))              # 空列表 → 0
+print(sum([1.5, 2.5]))      # 浮點數也可以</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">315
+415
+0
+4.0</pre></div>
+      </div>
+      <div class="warn"><strong>只能加數值。</strong><span class="inline-code">sum(['a', 'b'])</span> 會丟 <span class="inline-code">TypeError: unsupported operand type(s) for +: 'int' and 'str'</span>（因為它從整數 0 開始加）。字串要串接請用 <span class="inline-code">''.join(...)</span>；平均值自己算 <span class="inline-code">sum(a) / len(a)</span>。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.1-1</span> 算出 <span class="inline-code">[3, 5, 7, 9]</span> 的平均，以及「每人先加 5 分」後的總分</summary><div class="ex-body">
+        <p>兩行程式碼就夠，請不要用迴圈。</p>
+        <p class="hint">💡 提示：平均 = 總和 ÷ 個數；「每人加 5 分」可用推導式或直接 <span class="inline-code">sum(a) + 5 * len(a)</span>。</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>a = [3, 5, 7, 9]
+print("平均：", sum(a) / len(a))
+print("加分後總分：", sum(x + 5 for x in a))</code></pre></div>
+          <p class="out-inline">輸出： 平均： 6.0　／　加分後總分： 44</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 6.2 len -->
+  <section id="fn-len">
+    <h3>6.2　<span class="inline-code">len()</span>　元素個數</h3>
+    <div class="chips"><span class="chip b">內建函式</span><span class="chip g">不改原列表</span><span class="chip o">回傳整數</span><span class="chip">教材 §6.2.3</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">len(a)</span>。回傳<strong>最外層</strong>的元素個數，不會遞進去數巢狀內容。最後一個元素的索引永遠是 <span class="inline-code">len(a) - 1</span>。</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.2-1</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>data = [10, [20, 30], 'abc']
+print(len(data))       # 3 個元素（不是 6 個）
+print(len(data[1]))    # 2
+print(len([]))         # 0
+print(len(data) - 1)   # 最後一個索引</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">3
+2
+0
+2</pre></div>
+      </div>
+      <div class="note"><strong>別寫成方法。</strong>是 <span class="inline-code">len(a)</span> 不是 <span class="inline-code">a.len()</span>。<span class="inline-code">len</span> 也能用在字串、元組、字典、集合上，是通用的內建函式。空列表在 <span class="inline-code">if</span> 裡會被當成 <span class="inline-code">False</span>，所以判斷非空直接寫 <span class="inline-code">if a:</span> 即可。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.2-1</span> 印出列表的最後一個元素，但<strong>不准</strong>用 <span class="inline-code">[-1]</span></summary><div class="ex-body">
+        <p>給定 <span class="inline-code">a = ['a', 'b', 'c', 'd']</span>，用 <span class="inline-code">len()</span> 完成。</p>
+        <p class="hint">💡 提示：索引從 0 開始，所以最後一個的索引比長度少 1。</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>a = ['a', 'b', 'c', 'd']
+print(a[len(a) - 1])</code></pre></div>
+          <p class="out-inline">輸出： d　（實務上還是寫 a[-1] 最清楚）</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 6.3 del -->
+  <section id="fn-del">
+    <h3>6.3　<span class="inline-code">del</span>　刪除（注意：它是「陳述句」）</h3>
+    <div class="chips"><span class="chip r">陳述句 statement</span><span class="chip g">直接改原列表</span><span class="chip o">不回傳任何值</span><span class="chip">教材 §6.2.3</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">del a[i]</span>、<span class="inline-code">del a[i:j]</span>、<span class="inline-code">del a[:]</span>，甚至可以 <span class="inline-code">del a</span> 把整個變數移除。</p>
+      <div class="danger"><strong>🔍 最容易被誤分類的一個：</strong><span class="inline-code">del</span> <strong>不是函式、也不是方法</strong>，它是 Python 的關鍵字／陳述句，所以<strong>沒有小括號呼叫、沒有回傳值</strong>。<span class="inline-code">print(del a[0])</span> 是語法錯誤；<span class="inline-code">del(a[0])</span> 雖然合法，但括號只是分組，不是函式呼叫。題目寫「del 方法」是口語簡稱，觀念上要改正。</div>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.3-1 · 刪元素、刪一段、清空</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>a = ['a', 'b', 'c', 'd', 'e']
+del a[1]
+print(a)
+del a[1:3]
+print(a)
+del a[:]          # 清空，但 a 這個列表物件還在
+print(a)</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">['a', 'c', 'd', 'e']
+['a', 'e']
+[]</pre></div>
+      </div>
+      <div class="note"><strong>三種「刪除」怎麼選？</strong>知道<strong>位置</strong>且不需要拿回值 → <span class="inline-code">del a[i]</span>；知道位置且要<strong>拿回值</strong> → <span class="inline-code">a.pop(i)</span>；知道<strong>內容</strong>不知道位置 → <span class="inline-code">a.remove(x)</span>。完整對照見第 7 節。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.3-1</span> 用 <span class="inline-code">del</span> 刪掉 <span class="inline-code">[10,20,30,40,50]</span> 中索引 1 到 3 的元素</summary><div class="ex-body">
+        <p>結果要留下 <span class="inline-code">[10, 50]</span>。想想切片的「含頭不含尾」。</p>
+        <p class="hint">💡 提示：要刪索引 1, 2, 3，<span class="inline-code">stop</span> 要寫多少？</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>a = [10, 20, 30, 40, 50]
+del a[1:4]
+print(a)</code></pre></div>
+          <p class="out-inline">輸出： [10, 50]　（寫 a[1:3] 只會刪兩個）</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 6.4 append -->
+  <section id="fn-append">
+    <h3>6.4　<span class="inline-code">append()</span>　尾端追加一個元素</h3>
+    <div class="chips"><span class="chip o">list 方法</span><span class="chip g">原地修改</span><span class="chip r">回傳 None</span><span class="chip">教材 §6.2.3</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">a.append(x)</span>。把 <span class="inline-code">x</span> <strong>當成一個整體</strong>接到尾端，所以丟一張列表進去會形成巢狀。</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.4-1</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>a = [1, 2]
+a.append(3)
+print(a)
+a.append([4, 5])       # 整張列表當「一個」元素
+print(a)
+print(a.append(6))     # 印出回傳值 → None
+print(a)               # 但 a 確實被改了</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">[1, 2, 3]
+[1, 2, 3, [4, 5]]
+None
+[1, 2, 3, [4, 5], 6]</pre></div>
+      </div>
+      <div class="warn"><strong>append vs extend：</strong>要把另一張列表的<strong>元素逐個</strong>接上，請用 <span class="inline-code">a.extend([4, 5])</span> 或 <span class="inline-code">a += [4, 5]</span>；<span class="inline-code">append</span> 只加一個。<br><strong>千萬別寫</strong> <span class="inline-code">a = a.append(x)</span>——<span class="inline-code">a</span> 會立刻變成 <span class="inline-code">None</span>。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.4-1</span> 用迴圈 + <span class="inline-code">append</span> 收集 0～4 的平方</summary><div class="ex-body">
+        <p>產出 <span class="inline-code">[0, 1, 4, 9, 16]</span>。請從空列表開始。</p>
+        <p class="hint">💡 提示：<span class="inline-code">squares = []</span> → <span class="inline-code">for x in range(5):</span> → <span class="inline-code">squares.append(x ** 2)</span>。</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>squares = []
+for x in range(5):
+    squares.append(x ** 2)
+print(squares)</code></pre></div>
+          <p class="out-inline">輸出： [0, 1, 4, 9, 16]　（等價於 [x ** 2 for x in range(5)]）</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 6.5 count -->
+  <section id="fn-count">
+    <h3>6.5　<span class="inline-code">count()</span>　數出現幾次</h3>
+    <div class="chips"><span class="chip o">list 方法</span><span class="chip g">不改原列表</span><span class="chip o">回傳整數</span><span class="chip">教材 §6.2.3</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">a.count(x)</span>。逐一用 <span class="inline-code">==</span> 比較，回傳符合的次數；<strong>找不到回傳 0，不報錯</strong>。</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.5-1 · 注意 True 的陷阱</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>v = [1, 2, 2, 3, 2, True]
+print(v.count(2))
+print(v.count(True))    # True == 1，所以 1 也被算進去
+print(v.count(9))       # 找不到 → 0</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">3
+2
+0</pre></div>
+      </div>
+      <div class="note"><strong>為什麼 <span class="inline-code">count(True)</span> 是 2？</strong>在 Python 裡 <span class="inline-code">True == 1</span> 成立（布林是整數的子型別），所以列表中的 <span class="inline-code">1</span> 和 <span class="inline-code">True</span> 都被算進去。這提醒我們：<strong>比較是用 <span class="inline-code">==</span>，不是用型別嚴格比對</strong>。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.5-1</span> 判斷 <span class="inline-code">['a','b','a','c','a']</span> 中 'a' 是否出現超過 2 次</summary><div class="ex-body">
+        <p>結合 <span class="inline-code">count()</span> 與 <span class="inline-code">if</span>，印出 <span class="inline-code">True</span> 或 <span class="inline-code">False</span>。</p>
+        <p class="hint">💡 提示：直接 <span class="inline-code">print(條件式)</span> 就會印出布林值。</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>v = ['a', 'b', 'a', 'c', 'a']
+print(v.count('a') &gt; 2)</code></pre></div>
+          <p class="out-inline">輸出： True</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 6.6 index -->
+  <section id="fn-index">
+    <h3>6.6　<span class="inline-code">index()</span>　找出第一次出現的位置</h3>
+    <div class="chips"><span class="chip o">list 方法</span><span class="chip g">不改原列表</span><span class="chip o">回傳整數索引</span><span class="chip r">找不到會丟 ValueError</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">a.index(x[, start[, stop]])</span>。只回傳<strong>第一個</strong>匹配的索引；可指定搜尋範圍（同樣含頭不含尾）。</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.6-1</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>v = ['a', 'b', 'c', 'b']
+print(v.index('b'))        # 第一個 b
+print(v.index('b', 2))     # 從索引 2 之後再找
+print(v.count('b'))        # 想知道「全部」有幾個，用 count
+print('z' in v)            # 先檢查存在與否，最安全</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">1
+3
+2
+False</pre></div>
+      </div>
+      <div class="warn"><strong>找不到會丟 <span class="inline-code">ValueError: 'z' is not in list</span></strong>，這點和 <span class="inline-code">count()</span> 回傳 0 不同。安全寫法有兩種：先 <span class="inline-code">if x in a:</span> 再 <span class="inline-code">index</span>，或用 <span class="inline-code">try-except ValueError</span>（教材 §4.2）。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.6-1</span> 找出 <span class="inline-code">[5,8,3,8,1,8]</span> 中<strong>第二個</strong> 8 的索引</summary><div class="ex-body">
+        <p>答案應為 <span class="inline-code">3</span>。只能用 <span class="inline-code">index()</span>，不要用迴圈硬找。</p>
+        <p class="hint">💡 提示：第一次找到的索引是 1，所以第二次搜尋要從索引 2 開始。</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>a = [5, 8, 3, 8, 1, 8]
+first = a.index(8)
+print(a.index(8, first + 1))</code></pre></div>
+          <p class="out-inline">輸出： 3　（第三個 8 則是 a.index(8, 4) → 5）</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 6.7 insert -->
+  <section id="fn-insert">
+    <h3>6.7　<span class="inline-code">insert()</span>　插入指定位置</h3>
+    <div class="chips"><span class="chip o">list 方法</span><span class="chip g">原地修改</span><span class="chip r">回傳 None</span><span class="chip">索引超出不報錯</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">a.insert(i, x)</span>。把 <span class="inline-code">x</span> 插到<strong>索引 i 之前</strong>，原本 i 之後的元素全部往右挪。若 <span class="inline-code">i</span> 太大就加到尾端，若太小就插到最前面——<strong>不像索引存取會報錯</strong>。</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.7-1</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>a = ['a', 'b', 'c']
+a.insert(1, 'X')
+print(a)
+a.insert(99, 'Y')     # 索引過大 → 直接接在尾端
+print(a)
+a.insert(-1, 'Z')     # -1 是「最後一個之前」
+print(a)</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">['a', 'X', 'b', 'c']
+['a', 'X', 'b', 'c', 'Y']
+['a', 'X', 'b', 'c', 'Z', 'Y']</pre></div>
+      </div>
+      <div class="note"><strong>效能小提醒：</strong><span class="inline-code">insert(0, x)</span> 要搬動全部元素，資料量大時比 <span class="inline-code">append</span> 慢很多。需要頻繁從頭加入可考慮 <span class="inline-code">collections.deque</span>（進階，超出本教材範圍）。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.7-1</span> 把 <span class="inline-code">[1, 2, 3]</span> 變成 <span class="inline-code">[0, 1, 2, 3, 4]</span></summary><div class="ex-body">
+        <p>只能用 <span class="inline-code">insert</span> 與 <span class="inline-code">append</span> 各一次。</p>
+        <p class="hint">💡 提示：0 要插到最前面，4 要接到最後面，順序自己想清楚。</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>a = [1, 2, 3]
+a.insert(0, 0)
+a.append(4)
+print(a)</code></pre></div>
+          <p class="out-inline">輸出： [0, 1, 2, 3, 4]</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 6.8 pop -->
+  <section id="fn-pop">
+    <h3>6.8　<span class="inline-code">pop()</span>　取出並移除</h3>
+    <div class="chips"><span class="chip o">list 方法</span><span class="chip g">原地修改</span><span class="chip b">回傳被移除的元素</span><span class="chip r">空列表／越界 → IndexError</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">a.pop(i=-1)</span>。移除<strong>指定索引</strong>的元素並<strong>把它回傳</strong>；不給參數時預設移除最後一個。這是 12 個裡唯一「刪了還給你值」的。</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.8-1</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>a = [10, 20, 30, 40]
+print(a.pop())       # 拿走最後一個
+print(a)
+print(a.pop(0))      # 拿走第一個
+print(a)</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">40
+[10, 20, 30]
+10
+[20, 30]</pre></div>
+      </div>
+      <div class="warn"><strong>三種常見錯誤：</strong><span class="inline-code">[].pop()</span> → <span class="inline-code">IndexError: pop from empty list</span>；<span class="inline-code">a.pop(99)</span> → <span class="inline-code">IndexError: pop index out of range</span>。另外別混淆 <span class="inline-code">pop(值)</span>——括號裡是<strong>索引</strong>，不是內容；要用內容刪請用 <span class="inline-code">remove</span>。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.8-1</span> 用 <span class="inline-code">pop</span> 把 <span class="inline-code">[1,2,3,4,5]</span> 整張倒著印出來（最後列表清空）</summary><div class="ex-body">
+        <p>預期輸出 <span class="inline-code">5 4 3 2 1</span>，結束後 <span class="inline-code">a == []</span>。提示：用 <span class="inline-code">while a:</span>。</p>
+        <p class="hint">💡 提示：空列表在 <span class="inline-code">while</span> 條件裡是 False，所以 <span class="inline-code">while a:</span> 會一路跑到清空為止。</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>a = [1, 2, 3, 4, 5]
+while a:
+    print(a.pop(), end=' ')
+print()
+print(a)</code></pre></div>
+          <p class="out-inline">輸出： 5 4 3 2 1　／　[]　（這就是「堆疊 stack」的後進先出行為）</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 6.9 remove -->
+  <section id="fn-remove">
+    <h3>6.9　<span class="inline-code">remove()</span>　依「值」刪除第一個匹配</h3>
+    <div class="chips"><span class="chip o">list 方法</span><span class="chip g">原地修改</span><span class="chip r">回傳 None</span><span class="chip r">找不到 → ValueError</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">a.remove(x)</span>。刪除<strong>第一個</strong>等於 <span class="inline-code">x</span> 的元素（不是全部），不回傳任何東西。</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.9-1</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>a = ['a', 'b', 'c', 'b']
+a.remove('b')
+print(a)              # 只刪第一個 b，後面那個還在
+print(a.remove('a'))  # 回傳 None
+print(a)</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">['a', 'c', 'b']
+None
+['c', 'b']</pre></div>
+      </div>
+      <div class="warn"><strong>想刪掉「全部」符合的值？</strong><span class="inline-code">remove</span> 一次只刪一個。別寫 <span class="inline-code">while x in a: a.remove(x)</span>（能動但效率低）；改用推導式產生新列表最乾淨：<span class="inline-code">a = [v for v in a if v != x]</span>。<br>找不到時會丟 <span class="inline-code">ValueError: list.remove(x): x not in list</span>，可先 <span class="inline-code">if x in a:</span> 檢查。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.9-1</span> 刪掉 <span class="inline-code">[3, 1, 3, 2, 3]</span> 中<strong>所有</strong>的 3</summary><div class="ex-body">
+        <p>結果 <span class="inline-code">[1, 2]</span>。請用推導式，不要用 while + remove。</p>
+        <p class="hint">💡 提示：保留「不等於 3」的元素：<span class="inline-code">[v for v in a if ...]</span>。</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>a = [3, 1, 3, 2, 3]
+a = [v for v in a if v != 3]
+print(a)</code></pre></div>
+          <p class="out-inline">輸出： [1, 2]　（回頭對照第 4 節「邊走邊刪」的陷阱，這就是標準解法）</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 6.10 sort -->
+  <section id="fn-sort">
+    <h3>6.10　<span class="inline-code">sort()</span>　原地排序</h3>
+    <div class="chips"><span class="chip o">list 方法</span><span class="chip r">直接改原列表</span><span class="chip r">回傳 None</span><span class="chip b">穩定排序</span><span class="chip">教材 §6.3 實例 9</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">a.sort(key=None, reverse=False)</span>。直接把 <span class="inline-code">a</span> 排好，<strong>不產生新列表、回傳 <span class="inline-code">None</span></strong>。預設升冪；<span class="inline-code">reverse=True</span> 降冪；<span class="inline-code">key</span> 可指定排序依據（如 <span class="inline-code">key=len</span>）。</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.10-1</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>a = [3, 1, 4, 1, 5]
+print(a.sort())      # None！不要指派回變數
+print(a)
+a.sort(reverse=True)
+print(a)
+
+words = ['banana', 'apple', 'cherry']
+words.sort(key=len)  # 依「長度」排，等長時維持原順序（穩定）
+print(words)</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">None
+[1, 1, 3, 4, 5]
+[5, 4, 3, 1, 1]
+['apple', 'banana', 'cherry']</pre></div>
+      </div>
+      <div class="warn"><strong>混型別會炸：</strong><span class="inline-code">[1, 'a'].sort()</span> → <span class="inline-code">TypeError: '&lt;' not supported between instances of 'str' and 'int'</span>。排序前先確認元素能互相比較。<br><strong>最常見的錯：</strong><span class="inline-code">a = a.sort()</span> → <span class="inline-code">a</span> 變成 <span class="inline-code">None</span>，下一行 <span class="inline-code">a.append(...)</span> 立刻 <span class="inline-code">AttributeError: 'NoneType' object has no attribute 'append'</span>。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.10-1</span> 把 <span class="inline-code">[('小明',88),('小美',92),('阿哲',75)]</span> 依分數<strong>由高到低</strong>排</summary><div class="ex-body">
+        <p>預期 <span class="inline-code">[('小美', 92), ('小明', 88), ('阿哲', 75)]</span>。用 <span class="inline-code">key</span> 參數。</p>
+        <p class="hint">💡 提示：<span class="inline-code">key=lambda t: t[1]</span> 取出每個元組的第 1 號元素；再搭配 <span class="inline-code">reverse=True</span>。</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>data = [('小明', 88), ('小美', 92), ('阿哲', 75)]
+data.sort(key=lambda t: t[1], reverse=True)
+print(data)</code></pre></div>
+          <p class="out-inline">輸出： [('小美', 92), ('小明', 88), ('阿哲', 75)]</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 6.11 sorted -->
+  <section id="fn-sorted">
+    <h3>6.11　<span class="inline-code">sorted()</span>　排序並回傳新列表</h3>
+    <div class="chips"><span class="chip b">內建函式</span><span class="chip g">原列表完全不變</span><span class="chip b">回傳新列表</span><span class="chip">教材 §6.3 實例 9</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">sorted(iterable, key=None, reverse=False)</span>。吃任何可迭代物件（列表、字串、元組、字典的鍵…），<strong>永遠回傳一張新的 list</strong>。</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.11-1 · 與 sort() 的對比</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>a = [3, 1, 4, 1, 5]
+b = sorted(a)
+print("原列表 a：", a)     # 完全沒變
+print("新列表 b：", b)
+print(sorted(a, reverse=True))
+print(sorted('python'))    # 字串也能排 → 回傳字元列表
+print(sorted({'b': 2, 'a': 1}))</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">原列表 a： [3, 1, 4, 1, 5]
+新列表 b： [1, 1, 3, 4, 5]
+[5, 4, 3, 1, 1]
+['h', 'n', 'o', 'p', 't', 'y']
+['a', 'b']</pre></div>
+      </div>
+      <div class="note"><strong>什麼時候用哪個？</strong>還需要保留原始順序（例如同時要算「原始順序」與「排名」）→ 用 <span class="inline-code">sorted</span>；確定原列表不要了、想省一點記憶體 → 用 <span class="inline-code">a.sort()</span>。兩者的 <span class="inline-code">key</span>／<span class="inline-code">reverse</span> 參數寫法完全一致。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.11-1</span> 不改動 <span class="inline-code">scores</span>，取出前三高分</summary><div class="ex-body">
+        <p><span class="inline-code">scores = [88, 92, 75, 60, 85, 92]</span>，產出 <span class="inline-code">[92, 92, 88]</span>，且 <span class="inline-code">scores</span> 順序不變。</p>
+        <p class="hint">💡 提示：先 <span class="inline-code">sorted(...)</span>，再加 <span class="inline-code">reverse=True</span>，最後用切片 <span class="inline-code">[:3]</span>。</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>scores = [88, 92, 75, 60, 85, 92]
+top3 = sorted(scores, reverse=True)[:3]
+print(top3)
+print(scores)</code></pre></div>
+          <p class="out-inline">輸出： [92, 92, 88]　／　[88, 92, 75, 60, 85, 92]</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- 6.12 copy -->
+  <section id="fn-copy">
+    <h3>6.12　<span class="inline-code">copy()</span>　淺拷貝</h3>
+    <div class="chips"><span class="chip o">list 方法</span><span class="chip g">回傳新列表物件</span><span class="chip r">淺拷貝：內層仍共用</span><span class="chip">官方文件 stdtypes</span></div>
+    <div class="card">
+      <p><strong>語法：</strong><span class="inline-code">b = a.copy()</span>。等價於 <span class="inline-code">b = a[:]</span> 或 <span class="inline-code">b = list(a)</span>。三者都是<strong>淺拷貝（shallow copy）</strong>：外層是新的，但裡面的<strong>可變子物件（例如內層列表）仍與原列表共用</strong>。</p>
+      <div class="danger"><strong>🔑 先分清「指派」與「拷貝」：</strong><span class="inline-code">b = a</span> 只是多貼一個標籤（別名，alias），兩個名字指向<strong>同一個</strong>列表，改任何一邊另一邊都變。只有 <span class="inline-code">copy()</span>／<span class="inline-code">a[:]</span>／<span class="inline-code">list(a)</span> 才會生出第二個物件。</div>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.12-1 · 別名、淺拷貝、內層共用</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>a = [1, 2, [3, 4]]
+b = a          # 別名：同一個物件
+c = a.copy()   # 淺拷貝：外層獨立
+d = a[:]       # 切片：也是淺拷貝
+
+b.append(9)
+print("a =", a)          # 被 b 改到了
+print("c =", c)          # 外層獨立，沒有 9
+
+c[2].append(5)           # 改「內層」列表
+print("a =", a)          # 內層仍共用，也被改到！
+print("c =", c)</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">a = [1, 2, [3, 4], 9]
+c = [1, 2, [3, 4]]
+a = [1, 2, [3, 4, 5], 9]
+c = [1, 2, [3, 4, 5]]</pre></div>
+      </div>
+      <p>需要連內層都完全獨立，請用標準庫的深拷貝：</p>
+      <div class="code-wrap">
+        <div class="code-head"><span>範例 6.12-2 · 深拷貝</span><button class="copy-btn" type="button">複製</button></div>
+        <pre><code>import copy
+a = [1, [3, 4]]
+e = copy.deepcopy(a)
+e[1].append(5)
+print("a =", a)
+print("e =", e)</code></pre>
+        <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">a = [1, [3, 4]]
+e = [1, [3, 4, 5]]</pre></div>
+      </div>
+      <div class="note">這也解釋了第 2 節 <span class="inline-code">[[0]*3]*3</span> 的地雷：<span class="inline-code">*</span> 複製的是<strong>參照</strong>，等同對同一個內層列表貼了三個別名。用推導式才會每次產生新物件。</div>
+      <details class="exercise"><summary><span class="ex-tag">練習 6.12-1</span> 預測 <span class="inline-code">b</span> 的內容，並說出原因</summary><div class="ex-body">
+        <p><span class="inline-code">a = [[1], [2]]; b = a.copy(); a[0].append(9); print(b)</span> 會印出什麼？</p>
+        <p class="hint">💡 提示：<span class="inline-code">copy()</span> 只複製外層；被改動的是 <span class="inline-code">a[0]</span> 這個「內層列表」還是外層？</p>
+        <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+          <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>a = [[1], [2]]
+b = a.copy()
+a[0].append(9)
+print(b)</code></pre></div>
+          <p class="out-inline">輸出： [[1, 9], [2]]　原因：copy() 是淺拷貝，b[0] 與 a[0] 指向同一個內層列表。若改成 b[0] = [99]（改外層），a 就不受影響。</p>
+        </div></details>
+      </div></details>
+    </div>
+  </section>
+</section>
+
+<!-- ============ 7 對照 ============ -->
+<section id="compare">
+  <div class="sec-head"><h2><span class="num">7</span>易混淆對照（考前必看）</h2></div>
+  <p class="sec-desc">把最容易搞混的四組排在一起，一次記住。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>組別</th><th>A</th><th>B</th><th>一句話分辨</th></tr></thead>
+    <tbody>
+      <tr><td><strong>sort vs sorted</strong></td><td><span class="inline-code">a.sort()</span><br>方法・原地・回傳 <span class="inline-code">None</span></td><td><span class="inline-code">sorted(a)</span><br>內建函式・回傳新列表・a 不變</td><td>要保留原順序就用 <span class="inline-code">sorted</span>；<strong>絕對別寫 <span class="inline-code">a = a.sort()</span></strong>。</td></tr>
+      <tr><td><strong>del vs pop vs remove</strong></td><td><span class="inline-code">del a[i]</span>／<span class="inline-code">a.pop(i)</span><br>依<strong>位置</strong></td><td><span class="inline-code">a.remove(x)</span><br>依<strong>值</strong></td><td>只有 <span class="inline-code">pop</span> 會把被刪的值回傳給你；<span class="inline-code">del</span> 是陳述句、<span class="inline-code">remove</span> 回傳 <span class="inline-code">None</span>。</td></tr>
+      <tr><td><strong>append vs insert</strong></td><td><span class="inline-code">append(x)</span><br>只能接尾端，1 個元素</td><td><span class="inline-code">insert(i, x)</span><br>任意位置，須搬動元素</td><td>要逐個合併另一張列表用 <span class="inline-code">extend</span>／<span class="inline-code">+=</span>，不是 <span class="inline-code">append</span>。</td></tr>
+      <tr><td><strong>= vs copy() vs [:]</strong></td><td><span class="inline-code">b = a</span><br>別名，同一個物件</td><td><span class="inline-code">b = a.copy()</span> / <span class="inline-code">a[:]</span><br>淺拷貝，外層獨立</td><td>三者都不複製內層；巢狀結構要 <span class="inline-code">copy.deepcopy(a)</span>。</td></tr>
+      <tr><td><strong>count vs index</strong></td><td><span class="inline-code">count(x)</span><br>幾個？找不到 → <span class="inline-code">0</span></td><td><span class="inline-code">index(x)</span><br>第一個在哪？找不到 → <span class="inline-code">ValueError</span></td><td>「找不到」的行為不同，是選擇題最愛考的差異。</td></tr>
+      <tr><td><strong>索引 vs 切片</strong></td><td><span class="inline-code">a[6]</span><br>越界 → <span class="inline-code">IndexError</span></td><td><span class="inline-code">a[2:100]</span><br>越界自動收斂，不報錯</td><td>切片永遠回傳<strong>新列表</strong>；索引回傳<strong>單一元素</strong>。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 8 綜合實例 ============ -->
+<section id="case">
+  <div class="sec-head"><h2><span class="num">8</span>綜合實例：基本統計值計算</h2></div>
+  <p class="sec-desc">對應教材 §6.3 實例 9（p.211）／ MOOC 第 6 週 6.3。把前面學的 <span class="inline-code">sum</span>、<span class="inline-code">len</span>、<span class="inline-code">sorted</span>、<span class="inline-code">for</span> 全部串起來。</p>
+  <div class="card">
+    <p><strong>題目：</strong>給定一組分數，算出筆數、總分、平均、排序結果、中位數與樣本標準差。為了讓範例能直接執行，這裡用固定資料代替鍵盤輸入；教材原版用 <span class="inline-code">input()</span> 搭配 <span class="inline-code">append</span> 收集資料，讀者可自行改寫。</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>範例 8-1 · 可直接執行的完整程式</span><button class="copy-btn" type="button">複製</button></div>
+      <pre><code>scores = [88, 92, 75, 60, 85, 92]
+
+n = len(scores)                        # 筆數
+total = sum(scores)                    # 總分
+avg = total / n                        # 平均
+s = sorted(scores)                     # 升冪（原列表不動）
+
+if n % 2 == 0:
+    median = (s[n // 2 - 1] + s[n // 2]) / 2
+else:
+    median = s[n // 2]
+
+variance = sum((x - avg) ** 2 for x in scores) / (n - 1)
+std = variance ** 0.5
+
+print("筆數：", n)
+print("總分：", total)
+print("平均：", round(avg, 2))
+print("排序後：", s)
+print("中位數：", median)
+print("最大／最小：", s[-1], "/", s[0])
+print("樣本標準差：", round(std, 2))</code></pre>
+      <div class="reveal"><p class="out-caption">預期輸出</p><button class="reveal-btn" type="button">🙈 先自己想，點我看輸出</button><pre class="out-body">筆數： 6
+總分： 492
+平均： 82.0
+排序後： [60, 75, 85, 88, 92, 92]
+中位數： 86.5
+最大／最小： 92 / 60
+樣本標準差： 12.47</pre></div>
+    </div>
+    <div class="note"><strong>這支程式用到了哪些本教材的東西？</strong><span class="inline-code">len</span>（筆數）、<span class="inline-code">sum</span>（總分與離差平方和）、<span class="inline-code">sorted</span>（排序後才能取中位數）、<span class="inline-code">for x in</span>（在產生器表達式裡逐筆算離差）、<span class="inline-code">s[-1]</span>／<span class="inline-code">s[0]</span>（索引）、<span class="inline-code">n // 2</span>（整數除法）。<br>若要改成鍵盤輸入版：建立 <span class="inline-code">scores = []</span>，用 <span class="inline-code">while</span> 讀 <span class="inline-code">input()</span>，非空就 <span class="inline-code">scores.append(float(s))</span>。</div>
+    <details class="exercise"><summary><span class="ex-tag">練習 8-1</span> 改寫成「去掉一個最高分與一個最低分」後再算平均</summary><div class="ex-body">
+      <p>提示：排序後用切片 <span class="inline-code">s[1:-1]</span> 去掉兩端，再算 <span class="inline-code">sum(...) / len(...)</span>。預期平均為 <span class="inline-code">85.0</span>。</p>
+      <p class="hint">💡 提示：<span class="inline-code">s = sorted(scores)</span> → <span class="inline-code">trimmed = s[1:-1]</span> → 對 <span class="inline-code">trimmed</span> 算總和與個數。</p>
+      <details class="sol"><summary>我寫好了，對照參考解答</summary><div class="sol-body">
+        <div class="code-wrap"><div class="code-head"><span>參考解答</span><button class="copy-btn" type="button">複製</button></div><pre><code>scores = [88, 92, 75, 60, 85, 92]
+s = sorted(scores)
+trimmed = s[1:-1]
+print(trimmed)
+print(sum(trimmed) / len(trimmed))</code></pre></div>
+        <p class="out-inline">輸出： [75, 85, 88, 92]　／　85.0</p>
+      </div></details>
+    </div></details>
+  </div>
+</section>
+
+<!-- ============ 9 常見錯誤 ============ -->
+<section id="errors">
+  <div class="sec-head"><h2><span class="num">9</span>常見錯誤與 Traceback 解讀</h2></div>
+  <p class="sec-desc">遇到紅字別慌，先看<strong>最後一行</strong>：它會告訴你錯誤類型與原因。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>錯誤訊息（最後一行）</th><th>最可能的原因</th><th>怎麼修</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">IndexError: list index out of range</span></td><td><span class="inline-code">a[6]</span> 但列表只有 6 個元素（最大索引 5）</td><td>印出 <span class="inline-code">len(a)</span> 確認；改用 <span class="inline-code">a[-1]</span> 或切片（切片不報錯）</td></tr>
+      <tr><td><span class="inline-code">ValueError: 'z' is not in list</span></td><td><span class="inline-code">index('z')</span> 找不到</td><td>先 <span class="inline-code">if 'z' in a:</span>，或改用 <span class="inline-code">count</span>（找不到回傳 0）</td></tr>
+      <tr><td><span class="inline-code">ValueError: list.remove(x): x not in list</span></td><td><span class="inline-code">remove</span> 的值不存在</td><td>同上；或改用推導式重建列表</td></tr>
+      <tr><td><span class="inline-code">IndexError: pop from empty list</span></td><td>對空列表 <span class="inline-code">pop()</span></td><td>先 <span class="inline-code">if a:</span> 或 <span class="inline-code">while a:</span></td></tr>
+      <tr><td><span class="inline-code">TypeError: list indices must be integers...</span></td><td>把 <span class="inline-code">for x in a</span> 的 <span class="inline-code">x</span> 拿去當索引 <span class="inline-code">a[x]</span></td><td><span class="inline-code">x</span> 是元素值；要直接用 <span class="inline-code">x</span>，或用 <span class="inline-code">enumerate</span>／<span class="inline-code">range(len(a))</span></td></tr>
+      <tr><td><span class="inline-code">AttributeError: 'NoneType' object has no attribute 'append'</span></td><td>寫了 <span class="inline-code">a = a.sort()</span> 或 <span class="inline-code">a = a.append(x)</span></td><td>把指派拿掉，單獨一行 <span class="inline-code">a.sort()</span>；要新列表改用 <span class="inline-code">sorted(a)</span></td></tr>
+      <tr><td><span class="inline-code">TypeError: unsupported operand type(s) for +: 'int' and 'str'</span></td><td><span class="inline-code">sum()</span> 用在字串列表，或列表裡混了數字與字串</td><td>字串用 <span class="inline-code">''.join(a)</span>；先統一型別</td></tr>
+      <tr><td><span class="inline-code">TypeError: '&lt;' not supported between instances of 'str' and 'int'</span></td><td><span class="inline-code">sort()</span>／<span class="inline-code">sorted()</span> 混到無法比較的型別</td><td>排序前先轉型，或用 <span class="inline-code">key=str</span></td></tr>
+      <tr><td><span class="inline-code">ValueError: slice step cannot be zero</span></td><td>寫了 <span class="inline-code">a[::0]</span></td><td>步進不能是 0；反轉請用 <span class="inline-code">a[::-1]</span></td></tr>
+      <tr><td><span class="inline-code">TypeError: 'list' object is not callable</span></td><td>把變數命名成 <span class="inline-code">list</span>、<span class="inline-code">sum</span>、<span class="inline-code">len</span>，遮蔽了內建函式</td><td>幫變數換名字（例如 <span class="inline-code">lst</span>、<span class="inline-code">total</span>），並重啟 interpreter</td></tr>
+    </tbody>
+  </table></div>
+  <div class="warn"><strong>進階地雷（函式預設引數）：</strong><span class="inline-code">def f(x, bucket=[]):</span> 裡的空列表只會在<strong>定義時建立一次</strong>，跨次呼叫會累積資料。正確寫法是 <span class="inline-code">def f(x, bucket=None): bucket = [] if bucket is None else bucket</span>。這虽然超出本章範圍，但與「別名／共享參照」是同一個觀念。</div>
+</section>
+
+<!-- ============ 10 測驗 ============ -->
+<section id="quiz" class="quiz">
+  <div class="sec-head"><h2><span class="num">10</span>隨堂測驗（10 題）</h2></div>
+  <p class="sec-desc">點選答案即時批改並附解析。全部作答後會顯示總分；答錯請回到對應小節重看。</p>
+  <div id="quizList"></div>
+  <div class="quiz-score" id="quizScore"></div>
+</section>
+
+<!-- ============ 11 檢核表 ============ -->
+<section id="checklist">
+  <div class="sec-head"><h2><span class="num">11</span>學習檢核表</h2></div>
+  <p class="sec-desc">每一項都能「不看解答就寫出來」才算過關。勾選狀態會存在本機瀏覽器。</p>
+  <ul class="checklist" id="checkList">
+    <li><input type="checkbox" class="ck"><span>能用至少 3 種方式建立列表，並說出 <span class="inline-code">*</span> 重複巢狀列表的陷阱。</span></li>
+    <li><input type="checkbox" class="ck"><span>能畫出正向／負向索引，並解釋「含頭不含尾」。</span></li>
+    <li><input type="checkbox" class="ck"><span>能寫出 <span class="inline-code">a[::2]</span>、<span class="inline-code">a[::-1]</span>、<span class="inline-code">a[:]</span> 各自的效果。</span></li>
+    <li><input type="checkbox" class="ck"><span>能用 <span class="inline-code">for x in</span> 與 <span class="inline-code">enumerate</span> 遍歷，並說出為何不該邊走邊刪。</span></li>
+    <li><input type="checkbox" class="ck"><span>能一眼分辨 <span class="inline-code">del</span> 是陳述句，且知道它不回傳值。</span></li>
+    <li><input type="checkbox" class="ck"><span>能說出 <span class="inline-code">sort</span> 與 <span class="inline-code">sorted</span> 的差異，且不再寫 <span class="inline-code">a = a.sort()</span>。</span></li>
+    <li><input type="checkbox" class="ck"><span>能區分 <span class="inline-code">append</span>／<span class="inline-code">insert</span>／<span class="inline-code">pop</span>／<span class="inline-code">remove</span>／<span class="inline-code">del</span> 的使用情境。</span></li>
+    <li><input type="checkbox" class="ck"><span>知道 <span class="inline-code">count</span> 找不到回傳 0，<span class="inline-code">index</span> 找不到會丟 <span class="inline-code">ValueError</span>。</span></li>
+    <li><input type="checkbox" class="ck"><span>能解釋 <span class="inline-code">b = a</span> 與 <span class="inline-code">b = a.copy()</span> 的差別，以及淺拷貝何時不夠用。</span></li>
+    <li><input type="checkbox" class="ck"><span>能不看範例寫出「基本統計值計算」：平均、中位數、最大最小值。</span></li>
+  </ul>
+</section>
+
+<!-- ============ 12 資源 ============ -->
+<section id="resources">
+  <div class="sec-head"><h2><span class="num">12</span>延伸資源（皆為合法免費）</h2></div>
+  <p class="sec-desc">下列連結於 <strong>2026-12-08</strong> 連線複核；標註「主站確認」者代表原課程頁對自動抓取回傳 403，但已由官方主站的同名課程入口確認存在。</p>
+  <ul class="res-list">
+    <li><a class="r-title" href="https://www.icourse163.org/course/BIT-268001" target="_blank" rel="noopener">中國大學 MOOC《Python 語言程式設計》（北京理工大學・嵩天團隊）</a><span class="chip b">免費・需登入</span><span class="r-meta">國家精品課；本次複核為第 32 次開課（2026-09-15 ～ 2026-12-07），第 6 週〈組合資料類型〉含「6.2 序列類型及操作」「6.3 實例 9 基本統計值計算」。開課期別以平台當期公告為準。影片以連結指向，本頁不內嵌、不鏡像。</span></li>
+    <li><a class="r-title" href="https://python123.io/index/courses/11581" target="_blank" rel="noopener">Python123・Python 語言程式設計課程頁</a><span class="chip b">免費練習</span><span class="r-meta">線上程式題與自動評測。<span class="chip o">主站確認</span> 原 <span class="inline-code">python123.cn/index/courses/11581</span> 於本次複核回傳 403（限制自動抓取），但 <a href="https://python123.io" target="_blank" rel="noopener">Python123 主站</a>課程體系頁明確列出同一課程，故改用 <span class="inline-code">python123.io</span> 同名路徑。</span></li>
+    <li><a class="r-title" href="https://docs.python.org/zh-cn/3/tutorial/introduction.html#lists" target="_blank" rel="noopener">Python 官方教學・3.1.3 列表</a><span class="chip b">免費・最權威</span><span class="r-meta">官方簡體中文教程；含索引、切片、<span class="inline-code">append</span>、切片指派、巢狀列表與「簡單指派不會複製資料」的說明。本次複核可正常存取。</span></li>
+    <li><a class="r-title" href="https://docs.python.org/zh-cn/3/library/stdtypes.html#lists" target="_blank" rel="noopener">Python 官方文件・內置類型（list 方法完整清單）</a><span class="chip b">免費・最權威</span><span class="r-meta">本次複核確認列出 <span class="inline-code">append / count / index / insert / pop / remove / sort / copy</span>，並載明原地修改方法回傳 <span class="inline-code">None</span>、<span class="inline-code">sort</span> 為穩定排序。</span></li>
+    <li><a class="r-title" href="https://www.runoob.com/python3/python3-list.html" target="_blank" rel="noopener">菜鳥教程・Python3 列表</a><span class="chip b">免費・實例多</span><span class="r-meta">含 <span class="inline-code">del</span> 刪除、列表腳本操作符與 11 個 list 方法對照表，適合當快速查表。本次複核可正常存取。</span></li>
+    <li><a class="r-title" href="https://www.liaoxuefeng.com/wiki/1016959663602400" target="_blank" rel="noopener">廖雪峰 Python 教程</a><span class="chip b">免費・零起點</span><span class="r-meta">中文系統教程、每章附練習；若不限定配套教材，可作為主線替代。本次複核可正常存取。</span></li>
+  </ul>
+  <div class="note"><strong>配套紙本（選購，非必要）：</strong>嵩天、黃天羽、楊雅婷《Python 語言程式設計基礎（第 3 版）》，高等教育出版社，2024-09，ISBN 978-7-04-062294-2。本教材<strong>不提供任何盜版 PDF 或整本掃描檔</strong>；目錄與章節號僅供合法對照，試讀請走出版社官方樣章管道。</div>
+</section>
+
+<div class="footer">
+  <p><strong>教材資訊與時效聲明</strong>　Python 語法、list 方法語意、教材第 3 版目錄與章節號屬穩定知識，可直接引用。資源連結、MOOC 開課期別與週次屬易變資訊，已於 <strong>2026-12-08</strong> 連線複核（來源：中國大學 MOOC 課程頁、Python123 主站、docs.python.org、菜鳥教程、廖雪峰官網）。本次連線讀到的官方文件為 Python 3.15.2 版文件，本文所列語法適用於 Python 3.x 各版本；若日後連結失效或課程改版，請以各官網最新公告為準。</p>
+  <p>本頁內容由 AI 依教材章節主題整理，<strong>非 MOOC 影片逐字轉錄</strong>；影片僅提供連結，不內嵌、不鏡像。範例程式碼皆為可獨立執行的最小範例，預期輸出已逐筆核對。頁面可離線使用、可列印；進度與深色模式偏好僅存於本機瀏覽器，不會上傳。</p>
+  <p>© Python 學習教材 · 列表篇　｜　對應教材 §6.2／§6.3、§4.4.1、§3.4.2　｜　MOOC 第 6 週〈組合資料類型〉</p>
+</div>
+
+</main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 深色模式 ---------- */
+  var root = document.documentElement, themeBtn = document.getElementById('themeBtn');
+  try {
+    var saved = localStorage.getItem('pyListTheme');
+    if (saved) { root.setAttribute('data-theme', saved); }
+  } catch(e){}
+  function syncThemeLabel(){
+    themeBtn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️ 淺色模式' : '🌙 深色模式';
+  }
+  syncThemeLabel();
+  themeBtn.addEventListener('click', function(){
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('pyListTheme', next); } catch(e){}
+    syncThemeLabel();
+  });
+
+  /* ---------- 極簡語法上色 ---------- */
+  var KW = /\b(?:def|for|in|if|else|elif|while|return|import|from|as|not|and|or|True|False|None|del|print|break|continue|pass|try|except|lambda|class|with|is|global)\b/;
+  var BI = /\b(?:len|sum|sorted|list|range|enumerate|str|int|float|type|id|round|max|min|abs|zip|input|copy|deepcopy)\b/;
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function highlight(raw){
+    var s = esc(raw);
+    var re = /(#[^\n]*)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|\b(\d+(?:\.\d+)?)\b|([A-Za-z_]\w*)/g;
+    return s.replace(re, function(m, com, str, num, word){
+      if (com) return '<span class="tok-com">' + com + '</span>';
+      if (str) return '<span class="tok-str">' + str + '</span>';
+      if (num) return '<span class="tok-num">' + num + '</span>';
+      if (word){
+        if (KW.test(word)) return '<span class="tok-kw">' + word + '</span>';
+        if (BI.test(word)) return '<span class="tok-bi">' + word + '</span>';
+      }
+      return m;
+    });
+  }
+  var codeEls = Array.prototype.slice.call(document.querySelectorAll('.code-wrap pre > code'));
+  codeEls.forEach(function(el){
+    el.dataset.raw = el.textContent;
+    el.innerHTML = highlight(el.textContent);
+  });
+
+  /* ---------- 複製 ---------- */
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var wrap = btn.closest('.code-wrap');
+      var code = wrap.querySelector('pre > code');
+      var text = code.dataset.raw || code.textContent;
+      function done(){
+        var old = btn.textContent; btn.textContent = '已複製 ✓';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+      } else { fallback(text, done); }
+    });
+  });
+  function fallback(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- 預期輸出揭曉 ---------- */
+  document.querySelectorAll('.reveal-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ btn.closest('.reveal').classList.add('open'); });
+  });
+
+  /* ---------- 目錄 active ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a[href^="#"]'));
+  var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){
+          links.forEach(function(a){ a.classList.remove('active'); });
+          var hit = links.filter(function(a){ return a.getAttribute('href') === '#' + en.target.id; })[0];
+          if (hit) hit.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-10% 0px -78% 0px', threshold: 0 });
+    targets.forEach(function(t){ io.observe(t); });
+  }
+
+  /* ---------- 進度勾選 ---------- */
+  var ticks = Array.prototype.slice.call(document.querySelectorAll('.tick'));
+  var STORE = 'pyListProgress_v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch(e){ state = {}; }
+  function save(){ try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} }
+  function updateBar(){
+    var done = ticks.filter(function(t){ return t.checked; }).length;
+    var pct = Math.round(done / ticks.length * 100);
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('barFill').style.width = pct + '%';
+  }
+  ticks.forEach(function(t){
+    if (state[t.dataset.key]) t.checked = true;
+    t.addEventListener('change', function(){ state[t.dataset.key] = t.checked; save(); updateBar(); });
+  });
+  updateBar();
+
+  var cks = Array.prototype.slice.call(document.querySelectorAll('.ck'));
+  var CK = 'pyListCheck_v1', cstate = {};
+  try { cstate = JSON.parse(localStorage.getItem(CK) || '{}'); } catch(e){ cstate = {}; }
+  cks.forEach(function(c, i){
+    if (cstate[i]) c.checked = true;
+    c.addEventListener('change', function(){
+      cstate[i] = c.checked;
+      try { localStorage.setItem(CK, JSON.stringify(cstate)); } catch(e){}
+    });
+  });
+
+  /* ---------- 切片實驗室 ---------- */
+  var NUMS = [10, 20, 30, 40, 50, 60], n = NUMS.length;
+  var selStart = document.getElementById('selStart'),
+      selStop  = document.getElementById('selStop'),
+      selStep  = document.getElementById('selStep');
+
+  function addOpt(sel, val, label){
+    var o = document.createElement('option'); o.value = val; o.textContent = label; sel.appendChild(o);
+  }
+  addOpt(selStart, 'null', '省略 (:)');
+  for (var i = -n - 1; i <= n + 1; i++) addOpt(selStart, String(i), String(i));
+  addOpt(selStop, 'null', '省略 (:)');
+  for (var j = -n - 1; j <= n + 1; j++) addOpt(selStop, String(j), String(j));
+  addOpt(selStep, '1', '1（預設）');
+  [-3, -2, -1, 1, 2, 3, 4].forEach(function(v){ if (v !== 1) addOpt(selStep, String(v), String(v)); });
+  selStart.value = 'null'; selStop.value = 'null'; selStep.value = '1';
+
+  function parse(v){ return v === 'null' ? null : parseInt(v, 10); }
+  function pySlice(arr, start, stop, step){
+    var N = arr.length;
+    step = (step === null) ? 1 : step;
+    if (step === 0) return { err: 'ValueError: slice step cannot be zero' };
+    var s, e;
+    if (step > 0){
+      s = (start === null) ? 0 : (start < 0 ? Math.max(0, N + start) : Math.min(N, start));
+      e = (stop  === null) ? N : (stop  < 0 ? Math.max(0, N + stop)  : Math.min(N, stop));
+    } else {
+      s = (start === null) ? N - 1 : (start < 0 ? Math.max(-1, N + start) : Math.min(N - 1, start));
+      e = (stop  === null) ? -1   : (stop  < 0 ? Math.max(-1, N + stop)  : Math.min(N - 1, stop));
+    }
+    var res = [], idx = [];
+    for (var k = s; step > 0 ? k < e : k > e; k += step){
+      if (k >= 0 && k < N){ res.push(arr[k]); idx.push(k); }
+    }
+    return { res: res, idx: idx };
+  }
+  function fmt(v){ return v === null ? '' : String(v); }
+  function renderLab(){
+    var st = parse(selStart.value), sp = parse(selStop.value), sk = parse(selStep.value);
+    document.getElementById('labExpr').textContent = 'nums[' + fmt(st) + ':' + fmt(sp) + ':' + (sk === null ? '' : fmt(sk)) + ']' + '   →   ?';
+    var cells = document.getElementById('labCells');
+    cells.innerHTML = '';
+    var out = pySlice(NUMS, st, sp, sk);
+    var picked = out.idx || [];
+    NUMS.forEach(function(v, i){
+      var d = document.createElement('div');
+      d.className = 'cell' + (picked.indexOf(i) !== -1 ? ' on' : '');
+      d.innerHTML = '<div class="v">' + v + '</div><div class="i">' + i + ' / ' + (i - n) + '</div>';
+      cells.appendChild(d);
+    });
+    var resEl = document.getElementById('labResult');
+    if (out.err){ resEl.innerHTML = '<span class="lab-err">' + out.err + '</span>'; return; }
+    var body = '結果：' + JSON.stringify(out.res).replace(/,/g, ', ') + '\n';
+    body += '共 ' + out.res.length + ' 個元素　|　索引順序：[' + picked.join(', ') + ']';
+    resEl.textContent = body;
+  }
+  [selStart, selStop, selStep].forEach(function(s){ s.addEventListener('change', renderLab); });
+  renderLab();
+
+  /* ---------- 隨堂測驗 ---------- */
+  var QUIZ = [
+    { q: '執行後會印出什麼？', code: 'a = [1, 2, 3, 4]\nprint(a[1:3])', opts: ['[1, 2]', '[2, 3]', '[2, 3, 4]', '[1, 2, 3]'], ans: 1,
+      why: '切片「含頭不含尾」：取索引 1、2，也就是 [2, 3]。見第 3 節。' },
+    { q: '執行後會印出什麼？', code: 'a = [3, 1, 2]\nprint(a.sort())', opts: ['[1, 2, 3]', '[3, 1, 2]', 'None', '會報 TypeError'], ans: 2,
+      why: 'sort() 是原地方法，官方明定回傳 None。要拿到排序結果請印 a 本身，或改用 sorted(a)。見第 6.10 節。' },
+    { q: '關於 sorted(a) 的敘述，何者正確？', code: 'a = [3, 1, 2]\nb = sorted(a)', opts: ['a 和 b 都被排序', '只有 a 被排序', 'b 是新列表，a 保持原樣', 'b 是 None'], ans: 2,
+      why: 'sorted() 是內建函式，永遠回傳一張新的已排序 list，原列表完全不變。見第 6.11 節。' },
+    { q: 'print(v.count(2)) 的結果？', code: 'v = [1, 2, 2, 3, 2]\nprint(v.count(2))', opts: ['1', '2', '3', '會報 ValueError'], ans: 2,
+      why: '2 出現在索引 1、2、4，共 3 次。count 找不到時回傳 0，不會報錯。見第 6.5 節。' },
+    { q: '下列關於 list.index() 的敘述，何者正確？', code: 'v = [1, 2, 3]\nprint(v.index(9))', opts: ['印出 -1', '印出 0', '印出 None', '丟出 ValueError'], ans: 3,
+      why: 'index() 找不到會丟 ValueError: 9 is not in list；這和 count() 回傳 0 不同，是常考差異。見第 6.6 節。' },
+    { q: '執行後 len(a) 是多少？', code: 'a = [1, 2, 3]\nb = a\nb.append(4)\nprint(len(a))', opts: ['3', '4', '0', '會報錯'], ans: 1,
+      why: 'b = a 是別名，兩者指向同一個列表，所以 b.append(4) 也改到了 a。要獨立請用 a.copy() 或 a[:]。見第 6.12 節。' },
+    { q: '想「反轉列表並得到新列表」，最簡潔的寫法是？', code: 'nums = [10, 20, 30]', opts: ['nums.sort(reverse=True)', 'nums[::-1]', 'nums.reverse()', 'del nums[:]'], ans: 1,
+      why: 'nums[::-1] 用負步進切片，回傳反轉後的新列表。reverse() 是原地且回傳 None；sort 是排序不是反轉。見第 3、7 節。' },
+    { q: '下列何者「不是」函式也不是方法？', code: '', opts: ['sum()', 'sorted()', 'del', 'copy()'], ans: 2,
+      why: 'del 是 Python 的陳述句（關鍵字），沒有小括號呼叫、沒有回傳值。sum／sorted 是內建函式，copy 是 list 方法。見第 6.3 節。' },
+    { q: '執行後 a 的內容？', code: 'a = [10, 20, 30, 40]\ndel a[1:3]\nprint(a)', opts: ['[10, 40]', '[10, 20, 40]', '[20, 30]', '[10, 30, 40]'], ans: 0,
+      why: 'del a[1:3] 刪除索引 1、2（20 與 30），留下 [10, 40]。切片含頭不含尾。見第 6.3 節。' },
+    { q: '執行後會印出什麼？', code: 'a = [1, [3]]\nb = a.copy()\nb[1].append(4)\nprint(a[1])', opts: ['[3]', '[3, 4]', '[4]', '會報錯'], ans: 1,
+      why: 'copy() 是淺拷貝，外層獨立但內層列表仍共用，所以改 b[1] 會連 a[1] 一起變成 [3, 4]。需要完全獨立請用 copy.deepcopy()。見第 6.12 節。' }
+  ];
+  var qlist = document.getElementById('quizList'), answered = {};
+  QUIZ.forEach(function(item, qi){
+    var box = document.createElement('div'); box.className = 'quiz-item';
+    var h = document.createElement('p'); h.className = 'quiz-q';
+    h.innerHTML = '<span class="qno">Q' + (qi + 1) + '</span>' + esc(item.q);
+    box.appendChild(h);
+    if (item.code){
+      var c = document.createElement('div'); c.className = 'quiz-code'; c.textContent = item.code; box.appendChild(c);
+    }
+    var opts = document.createElement('div'); opts.className = 'opts';
+    item.opts.forEach(function(text, oi){
+      var o = document.createElement('div'); o.className = 'opt'; o.textContent = String.fromCharCode(65 + oi) + '.  ' + text;
+      o.addEventListener('click', function(){
+        if (answered[qi]) return;
+        answered[qi] = true;
+        Array.prototype.slice.call(opts.children).forEach(function(x){ x.classList.add('disabled'); });
+        o.classList.add(oi === item.ans ? 'correct' : 'wrong');
+        if (oi !== item.ans) opts.children[item.ans].classList.add('correct');
+        fb.className = 'quiz-fb show ' + (oi === item.ans ? 'ok' : 'no');
+        fb.innerHTML = (oi === item.ans ? '✅ 答對了。' : '❌ 答錯了，正確答案是 ' + String.fromCharCode(65 + item.ans) + '。') + '　' + esc(item.why);
+        scoreCard(oi === item.ans);
+      });
+      opts.appendChild(o);
+    });
+    box.appendChild(opts);
+    var fb = document.createElement('div'); fb.className = 'quiz-fb'; box.appendChild(fb);
+    qlist.appendChild(box);
+  });
+  var correctCount = 0;
+  function scoreCard(isRight){
+    if (isRight) correctCount++;
+    var doneCount = Object.keys(answered).length;
+    var el = document.getElementById('quizScore');
+    if (doneCount === QUIZ.length){
+      el.style.display = 'block';
+      var msg = correctCount === QUIZ.length ? '滿分！列表這章可以往下走了 🎉'
+              : correctCount >= 7 ? '不錯，再把答錯的題目回頭對照一次就穩了。'
+              : '別急，建議把第 5 節總覽表與第 7 節對照表重看一遍再測一次。';
+      el.textContent = '已完成 ' + doneCount + ' / ' + QUIZ.length + ' 題　｜　答對 ' + correctCount + ' 題　｜　' + msg;
+    }
+  }
+
+  /* ---------- 列印：展開所有摺疊與輸出 ---------- */
+  var opened = [];
+  window.addEventListener('beforeprint', function(){
+    opened = [];
+    document.querySelectorAll('details').forEach(function(d){
+      if (!d.open){ d.open = true; opened.push(d); }
+    });
+    document.querySelectorAll('.reveal').forEach(function(r){ r.classList.add('open'); });
+  });
+  window.addEventListener('afterprint', function(){
+    opened.forEach(function(d){ d.open = false; });
+  });
+
+})();
+</script>
+</body>
+</html>
