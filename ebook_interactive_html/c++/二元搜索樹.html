@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ 二元搜索樹 (BST) 互動視覺化課件</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Google Fonts: Noto Sans TC, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .code-font {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* SVG 節點與連線平滑過渡 */
+    .bst-node-group {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .bst-edge {
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bst-circle {
+      transition: fill 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease, r 0.25s ease;
+    }
+    /* 程式碼高亮動畫 */
+    .code-line {
+      transition: background-color 0.2s ease, border-left-color 0.2s ease;
+    }
+    .code-line-active {
+      background-color: rgba(99, 102, 241, 0.28);
+      border-left: 3px solid #818cf8;
+    }
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark-scroll::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- 標題區 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white font-mono font-bold text-lg shadow-sm shrink-0">
+          BST
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+            C++ 二元搜索樹互動課件
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">
+            Binary Search Tree • 指標操作視覺化與演算法追蹤
+          </p>
+        </div>
+      </div>
+
+      <!-- 模式切換分頁 -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+        <button onclick="switchTab('lab')" id="tab-lab" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
+          互動實驗室
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          隨堂挑戰
+        </button>
+        <button onclick="switchTab('guide')" id="tab-guide" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          C++ 核心觀念
+        </button>
+      </nav>
+
+      <!-- 音效開關 -->
+      <button onclick="toggleSound()" id="sound-btn" title="切換提示音效" class="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors shrink-0">
+        <svg id="sound-icon-on" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <svg id="sound-icon-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast 訊息提示框 (取代 alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- 分頁 1：互動視覺化實驗室 (LAB MODE)                        -->
+  <!-- ========================================================= -->
+  <main id="view-lab" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-4">
+
+    <!-- 操作控制列 -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <!-- 數值操作區 (Insert / Search / Delete) -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative flex items-center">
+          <input
+            type="number"
+            id="node-val-input"
+            min="1"
+            max="999"
+            placeholder="輸入整數 (1~999)"
+            class="w-40 sm:w-44 px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+            onkeydown="if(event.key==='Enter') handleAction('insert')"
+          />
+        </div>
+        <button onclick="handleAction('insert')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition-all flex items-center gap-1.5">
+          <span>＋ 插入</span>
+          <span class="hidden sm:inline text-indigo-200 text-xs font-mono">insert()</span>
+        </button>
+        <button onclick="handleAction('search')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition-all flex items-center gap-1.5">
+          <span>🔍 搜尋</span>
+          <span class="hidden sm:inline text-emerald-200 text-xs font-mono">search()</span>
+        </button>
+        <button onclick="handleAction('delete')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition-all flex items-center gap-1.5">
+          <span>✕ 刪除</span>
+          <span class="hidden sm:inline text-rose-200 text-xs font-mono">remove()</span>
+        </button>
+      </div>
+
+      <!-- 遍歷與預設樹形工具 -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-1">遍歷：</span>
+        <button onclick="handleTraversal('inorder')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-xs font-semibold transition-colors">
+          中序 In-order
+        </button>
+        <button onclick="handleTraversal('preorder')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-xs font-semibold transition-colors">
+          前序 Pre-order
+        </button>
+        <button onclick="handleTraversal('postorder')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-xs font-semibold transition-colors">
+          後序 Post-order
+        </button>
+        <button onclick="handleTraversal('levelorder')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-xs font-semibold transition-colors">
+          層序 Level
+        </button>
+
+        <div class="h-5 w-px bg-slate-200 mx-1 hidden sm:block"></div>
+
+        <!-- 預設範例下拉 -->
+        <select id="preset-select" onchange="loadPreset(this.value)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+          <option value="" disabled selected>載入預設範例樹...</option>
+          <option value="balanced">標準平衡樹 (7 節點)</option>
+          <option value="complex">進階完整樹 (11 節點)</option>
+          <option value="skewed">右斜退化樹 (最壞 O(N))</option>
+          <option value="random">隨機生成樹</option>
+          <option value="empty">清空整棵樹 (nullptr)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 教學解說與動畫播放控制橫幅 -->
+    <section class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-3.5 sm:px-5 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <span id="step-badge" class="px-2.5 py-1 rounded-lg bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-mono text-xs font-semibold shrink-0">
+          就緒
+        </span>
+        <p id="narration-text" class="text-sm sm:text-base font-medium text-slate-100 leading-snug">
+          請輸入整數進行「插入」、「搜尋」、「刪除」，或點擊上方按鈕觀察四種樹狀遍歷！
+        </p>
+      </div>
+
+      <!-- 播放控制按鈕 -->
+      <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+        <button onclick="stepBackward()" id="btn-prev" disabled class="p-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none transition-colors" title="上一步">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button onclick="togglePlayPause()" id="btn-play" disabled class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 disabled:opacity-35 disabled:pointer-events-none text-xs font-semibold transition-colors flex items-center gap-1">
+          <span id="play-icon">⏸ 暫停</span>
+        </button>
+        <button onclick="stepForward()" id="btn-next" disabled class="p-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none transition-colors" title="下一步">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div class="flex items-center gap-1.5 ml-2 bg-white/10 px-2.5 py-1 rounded-lg">
+          <span class="text-[11px] text-slate-300">速度</span>
+          <input type="range" id="speed-slider" min="200" max="1500" step="100" value="850" oninput="updateSpeed(this.value)" class="w-16 sm:w-20 accent-indigo-400 cursor-pointer" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心雙欄工作區：左側視覺化畫布 + 右側 C++ 程式碼追蹤器 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+
+      <!-- 左側 7 欄：互動 SVG 樹狀畫布 -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-h-[420px]">
+        <!-- 畫布頂部狀態與圖例 -->
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-3 text-slate-600 font-medium">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block ring-2 ring-amber-200"></span>指標所在節點</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block ring-2 ring-emerald-200"></span>完成 / 目標節點</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block ring-2 ring-rose-200"></span>待刪除 / 替換節點</span>
+          </div>
+          <div class="flex items-center gap-3 font-mono text-slate-500">
+            <span id="tree-stats">節點數: 0 | 高度: 0</span>
+          </div>
+        </div>
+
+        <!-- SVG 繪圖區域 -->
+        <div class="relative flex-1 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:20px_20px] flex items-center justify-center overflow-hidden p-2">
+          <svg id="bst-svg" class="w-full h-full min-h-[340px] max-h-[520px] select-none" viewBox="0 0 800 440" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <filter id="node-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.12" />
+              </filter>
+            </defs>
+            <g id="edges-layer"></g>
+            <g id="nodes-layer"></g>
+          </svg>
+
+          <!-- 空樹提示 -->
+          <div id="empty-tree-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-6 pointer-events-none">
+            <div class="px-4 py-2 rounded-xl bg-white/90 border border-slate-200 shadow-sm font-mono text-sm text-slate-600">
+              Node* root = <span class="text-indigo-600 font-bold">nullptr</span>;
+            </div>
+            <p class="text-xs text-slate-500 mt-2">目前為空樹，請在上方輸入數字並點擊「插入」建立根節點！</p>
+          </div>
+        </div>
+
+        <!-- 遍歷輸出序列條 (Traversal Output Bar) -->
+        <div id="traversal-bar" class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 overflow-x-auto">
+            <span id="traversal-label" class="text-xs font-bold text-slate-600 shrink-0">輸出序列：</span>
+            <div id="traversal-output" class="flex items-center gap-1.5 font-mono text-xs min-h-[26px]">
+              <span class="text-slate-400 italic">尚未執行遍歷或操作...</span>
+            </div>
+          </div>
+          <span id="complexity-badge" class="hidden sm:inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 font-mono text-[11px] font-semibold shrink-0">
+            平均時間複雜度: O(log N)
+          </span>
+        </div>
+      </div>
+
+      <!-- 右側 5 欄：C++ 程式碼同步追蹤器 -->
+      <div class="lg:col-span-5 bg-slate-900 rounded-2xl border border-slate-800 shadow-sm flex flex-col overflow-hidden text-slate-200">
+        <!-- 程式碼視窗頂部欄 -->
+        <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+            <span id="code-filename" class="ml-2 text-xs font-mono font-semibold text-slate-300">bst_node.hpp</span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <select id="code-view-select" onchange="changeCodeSnippet(this.value)" class="bg-slate-800 text-slate-200 text-xs font-mono px-2.5 py-1 rounded-lg border border-slate-700 focus:outline-none">
+              <option value="struct">Node 結構定義</option>
+              <option value="insert">insert() 插入</option>
+              <option value="search">search() 搜尋</option>
+              <option value="delete">remove() 刪除</option>
+              <option value="inorder">inorder() 中序</option>
+              <option value="preorder">preorder() 前序</option>
+              <option value="postorder">postorder() 後序</option>
+              <option value="levelorder">levelOrder() 層序</option>
+            </select>
+            <button onclick="copyCurrentCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors" title="複製 C++ 程式碼">
+              複製
+            </button>
+          </div>
+        </div>
+
+        <!-- 程式碼行顯示區 -->
+        <div id="code-container" class="flex-1 overflow-y-auto dark-scroll py-3 font-mono text-xs sm:text-[13px] leading-relaxed select-text">
+          <!-- 由 JS 動態渲染程式碼行 -->
+        </div>
+
+        <!-- 底部 C++ 指標小叮嚀 -->
+        <div class="px-4 py-2.5 bg-slate-950/90 border-t border-slate-800 text-xs text-slate-400 flex items-start gap-2">
+          <span class="text-indigo-400 font-bold shrink-0">C++ 提示：</span>
+          <span id="cpp-tip-text">每個節點透過 <code class="text-indigo-300">Node* left</code> 與 <code class="text-indigo-300">Node* right</code> 指標連結動態配置的記憶體 (<code class="text-emerald-300">new Node</code>)。</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 分頁 2：互動隨堂挑戰 (QUIZ / INTERACTIVE CHALLENGE)         -->
+  <!-- ========================================================= -->
+  <main id="view-quiz" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- 挑戰頂部狀態 -->
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            🎯 二元搜索樹互動實戰挑戰
+          </h2>
+          <p class="text-xs sm:text-sm text-indigo-100 mt-0.5">
+            直接點擊下方樹狀圖中的節點，或選擇正確的 C++ 指標操作答案！
+          </p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="bg-white/15 px-4 py-1.5 rounded-xl text-center">
+            <div class="text-[11px] text-indigo-100">連續答對</div>
+            <div id="quiz-streak" class="text-lg font-mono font-bold">0</div>
+          </div>
+          <div class="bg-white/15 px-4 py-1.5 rounded-xl text-center">
+            <div class="text-[11px] text-indigo-100">總得分</div>
+            <div id="quiz-score" class="text-lg font-mono font-bold">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <!-- 左側互動題目 SVG -->
+        <div class="lg:col-span-7 p-4 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col">
+          <div class="text-xs font-semibold text-slate-500 mb-2 flex items-center justify-between">
+            <span>互動樹狀圖（點擊節點作答）</span>
+            <span id="quiz-tree-hint" class="text-indigo-600 font-medium">點擊對應的圓形節點</span>
+          </div>
+          <div class="flex-1 bg-white rounded-xl border border-slate-200 flex items-center justify-center min-h-[320px] p-2">
+            <svg id="quiz-svg" class="w-full h-full max-h-[380px]" viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet">
+              <g id="quiz-edges-layer"></g>
+              <g id="quiz-nodes-layer"></g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 右側題目描述與選項 -->
+        <div class="lg:col-span-5 p-6 flex flex-col justify-between gap-6">
+          <div>
+            <span id="quiz-category-badge" class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold mb-3">
+              題型：指標追蹤
+            </span>
+            <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+              正在生成題目...
+            </h3>
+            <div id="quiz-code-box" class="mt-3 p-3 rounded-xl bg-slate-900 text-slate-200 font-mono text-xs leading-relaxed hidden"></div>
+
+            <!-- 選擇題選項區 (部分題型顯示) -->
+            <div id="quiz-options-container" class="mt-4 flex flex-col gap-2.5"></div>
+
+            <!-- 回饋解析區 -->
+            <div id="quiz-feedback" class="hidden mt-4 p-4 rounded-xl border text-sm leading-relaxed"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+            <button onclick="generateQuizQuestion()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-all">
+              下一題挑戰 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 分頁 3：C++ 核心觀念解析 (CONCEPT GUIDE)                   -->
+  <!-- ========================================================= -->
+  <main id="view-guide" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- 觀念卡片網格 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- 卡片 1：BST 核心定義 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg mb-4">1</div>
+        <h3 class="text-lg font-bold text-slate-900 mb-2">二元搜索樹 (BST) 的核心性質</h3>
+        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+          對於樹中的<strong>每一個節點</strong> <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-indigo-600">curr</code>，都必須滿足以下嚴格大小關係：
+        </p>
+        <ul class="space-y-2 text-sm text-slate-700">
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-600 font-bold">✓</span>
+            <span><strong>左子樹</strong>所有節點的值，皆<strong>小於</strong> <code class="font-mono">curr-&gt;val</code>。</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-600 font-bold">✓</span>
+            <span><strong>右子樹</strong>所有節點的值，皆<strong>大於</strong> <code class="font-mono">curr-&gt;val</code>。</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-indigo-600 font-bold">★</span>
+            <span><strong>重要推論</strong>：對 BST 進行<strong>中序遍歷 (In-order)</strong>，必定會得到<strong>由小到大遞增排序</strong>的序列！</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 卡片 2：C++ 刪除節點的三種情況 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-lg mb-4">2</div>
+        <h3 class="text-lg font-bold text-slate-900 mb-2">刪除節點 (Delete) 的三種情況</h3>
+        <div class="space-y-3 text-sm text-slate-600">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="font-bold text-slate-800">情況 A：葉節點 (無子節點)</div>
+            <p class="text-xs mt-0.5">直接 <code class="font-mono text-rose-600">delete curr;</code> 並回傳 <code class="font-mono">nullptr</code> 給父節點即可。</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="font-bold text-slate-800">情況 B：只有一個子節點 (左或右)</div>
+            <p class="text-xs mt-0.5">記錄該唯一子節點指標，釋放當前節點後，讓父節點直接指向該子節點（托孤）。</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="font-bold text-slate-800">情況 C：同時擁有左右兩個子節點</div>
+            <p class="text-xs mt-0.5">尋找<strong>右子樹中的最小值</strong>（即「中序後繼者 Inorder Successor」），將其值複製過來，再遞迴刪除右子樹中的該最小值節點。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡片 3：時間複雜度分析 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg mb-4">3</div>
+        <h3 class="text-lg font-bold text-slate-900 mb-2">時間與空間複雜度分析</h3>
+        <div class="overflow-x-auto mt-3">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 font-semibold">操作</th>
+                <th class="py-2 font-semibold">平均情況 (平衡)</th>
+                <th class="py-2 font-semibold">最壞情況 (斜樹)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 font-mono">
+              <tr>
+                <td class="py-2.5 font-sans font-medium text-slate-700">搜尋 Search</td>
+                <td class="py-2.5 text-emerald-600 font-bold">O(log N)</td>
+                <td class="py-2.5 text-rose-600 font-bold">O(N)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 font-sans font-medium text-slate-700">插入 Insert</td>
+                <td class="py-2.5 text-emerald-600 font-bold">O(log N)</td>
+                <td class="py-2.5 text-rose-600 font-bold">O(N)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 font-sans font-medium text-slate-700">刪除 Delete</td>
+                <td class="py-2.5 text-emerald-600 font-bold">O(log N)</td>
+                <td class="py-2.5 text-rose-600 font-bold">O(N)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+          💡 若依序插入 <code class="font-mono">10, 20, 30, 40, 50</code>，BST 會退化成單向鏈結串列（斜樹），高度變為 $N$。進階資料結構如 <strong>AVL Tree</strong> 或 <strong>紅黑樹 (std::set / std::map)</strong> 可透過旋轉維持平衡。
+        </p>
+      </div>
+
+      <!-- 卡片 4：完整可編譯 C++ 參考範本 -->
+      <div class="bg-slate-900 text-slate-200 rounded-2xl border border-slate-800 p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="text-indigo-400 font-mono">&lt;/&gt;</span> C++ 完整類別架構
+            </h3>
+            <button onclick="copyFullTemplate()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors">
+              複製完整 C++ 程式
+            </button>
+          </div>
+          <pre class="font-mono text-xs text-slate-300 bg-slate-950 p-4 rounded-xl overflow-x-auto leading-relaxed">struct Node {
+    int val;
+    Node* left;
+    Node* right;
+    Node(int v) : val(v), left(nullptr), right(nullptr) {}
+};
+
+class BST {
+public:
+    Node* root = nullptr;
+    void insert(int v) { root = insertRec(root, v); }
+    bool search(int v) { return searchRec(root, v) != nullptr; }
+    void remove(int v) { root = removeRec(root, v); }
+};</pre>
+        </div>
+        <p class="text-xs text-slate-400 mt-3">
+          在 C++ 中務必注意記憶體管理：使用 <code class="text-indigo-300">new</code> 配置節點後，刪除節點時必須呼叫 <code class="text-rose-300">delete</code> 避免 Memory Leak。
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. Web Audio API 輕量化合成音效 (無外部音檔依賴)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq = 440, type = 'sine', duration = 0.09, volume = 0.06) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // 忽略自動播放限制錯誤
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon-on').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('sound-icon-off').classList.toggle('hidden', soundEnabled);
+      if (soundEnabled) playTone(587.33, 'sine', 0.1);
+      showToast(soundEnabled ? '已開啟提示音效' : '已靜音', 'info');
+    }
+
+    // =========================================================================
+    // 2. Toast 通知系統 (嚴格禁止 alert/confirm)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-700 text-white border-rose-600'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 3. C++ 程式碼範本與行號對照表
+    // =========================================================================
+    const CPP_SNIPPETS = {
+      struct: {
+        filename: 'bst_node.hpp',
+        tip: '每個節點包含資料 val 以及左右子節點指標 left、right，建構子初始化為 nullptr。',
+        lines: [
+          'struct Node {',
+          '    int val;',
+          '    Node* left;',
+          '    Node* right;',
+          '',
+          '    // 建構子：初始化數值並將左右指標設為空指標',
+          '    Node(int v) : val(v), left(nullptr), right(nullptr) {}',
+          '};'
+        ]
+      },
+      insert: {
+        filename: 'bst_insert.cpp',
+        tip: '遞迴插入時，若遇到 nullptr 代表找到空位，配置 new Node(val) 並回傳給父節點指標。',
+        lines: [
+          'Node* insert(Node* curr, int val) {',
+          '    // 1. 找到空指標位置，建立新節點並回傳',
+          '    if (curr == nullptr) {',
+          '        return new Node(val);',
+          '    }',
+          '    // 2. 目標值較小，往左子樹遞迴',
+          '    if (val < curr->val) {',
+          '        curr->left = insert(curr->left, val);',
+          '    }',
+          '    // 3. 目標值較大，往右子樹遞迴',
+          '    else if (val > curr->val) {',
+          '        curr->right = insert(curr->right, val);',
+          '    }',
+          '    return curr; // 回傳更新後的子樹根指標',
+          '}'
+        ]
+      },
+      search: {
+        filename: 'bst_search.cpp',
+        tip: '每次比較都能排除一半的子樹，在平衡狀態下時間複雜度為 O(log N)。',
+        lines: [
+          'Node* search(Node* curr, int target) {',
+          '    // 1. 走到底仍為空，代表找不到目標',
+          '    if (curr == nullptr) return nullptr;',
+          '    // 2. 找到目標節點，回傳其記憶體位址',
+          '    if (curr->val == target) {',
+          '        return curr;',
+          '    }',
+          '    // 3. 依據 BST 性質決定往左或往右搜尋',
+          '    if (target < curr->val) {',
+          '        return search(curr->left, target);',
+          '    } else {',
+          '        return search(curr->right, target);',
+          '    }',
+          '}'
+        ]
+      },
+      delete: {
+        filename: 'bst_remove.cpp',
+        tip: '刪除擁有兩個子節點的節點時，需找「右子樹最小值 (中序後繼者)」替換數值，再刪除該後繼節點。',
+        lines: [
+          'Node* remove(Node* curr, int key) {',
+          '    if (curr == nullptr) return nullptr;',
+          '    if (key < curr->val) curr->left = remove(curr->left, key);',
+          '    else if (key > curr->val) curr->right = remove(curr->right, key);',
+          '    else { // 找到目標節點 curr！',
+          '        // 情況 A & B：無子節點或僅有一個子節點',
+          '        if (curr->left == nullptr) {',
+          '            Node* temp = curr->right; delete curr; return temp;',
+          '        } else if (curr->right == nullptr) {',
+          '            Node* temp = curr->left; delete curr; return temp;',
+          '        }',
+          '        // 情況 C：有兩個子節點 -> 找右子樹最小值替換',
+          '        Node* succ = findMin(curr->right);',
+          '        curr->val = succ->val;',
+          '        curr->right = remove(curr->right, succ->val);',
+          '    }',
+          '    return curr;',
+          '}'
+        ]
+      },
+      inorder: {
+        filename: 'traversal_inorder.cpp',
+        tip: '中序遍歷順序為「左 → 根 → 右」，在 BST 中會印出完全由小到大排序的結果！',
+        lines: [
+          'void inorder(Node* curr) {',
+          '    if (curr == nullptr) return;',
+          '    inorder(curr->left);        // 1. 先走訪左子樹',
+          '    cout << curr->val << " ";   // 2. 拜訪當前節點',
+          '    inorder(curr->right);       // 3. 再走訪右子樹',
+          '}'
+        ]
+      },
+      preorder: {
+        filename: 'traversal_preorder.cpp',
+        tip: '前序遍歷順序為「根 → 左 → 右」，常用於複製整棵樹的結構或序列化。',
+        lines: [
+          'void preorder(Node* curr) {',
+          '    if (curr == nullptr) return;',
+          '    cout << curr->val << " ";   // 1. 先拜訪當前節點',
+          '    preorder(curr->left);       // 2. 再走訪左子樹',
+          '    preorder(curr->right);      // 3. 最後走訪右子樹',
+          '}'
+        ]
+      },
+      postorder: {
+        filename: 'traversal_postorder.cpp',
+        tip: '後序遍歷順序為「左 → 右 → 根」，適合用來撰寫解構子 ~BST() 安全釋放所有子節點記憶體。',
+        lines: [
+          'void postorder(Node* curr) {',
+          '    if (curr == nullptr) return;',
+          '    postorder(curr->left);      // 1. 先走訪左子樹',
+          '    postorder(curr->right);     // 2. 再走訪右子樹',
+          '    cout << curr->val << " ";   // 3. 最後拜訪當前節點',
+          '}'
+        ]
+      },
+      levelorder: {
+        filename: 'traversal_bfs.cpp',
+        tip: '層序遍歷 (BFS) 使用 C++ STL 的 std::queue，由上而下逐層拜訪節點。',
+        lines: [
+          'void levelOrder(Node* root) {',
+          '    if (!root) return;',
+          '    queue<Node*> q; q.push(root);',
+          '    while (!q.empty()) {',
+          '        Node* curr = q.front(); q.pop();',
+          '        cout << curr->val << " ";',
+          '        if (curr->left) q.push(curr->left);',
+          '        if (curr->right) q.push(curr->right);',
+          '    }',
+          '}'
+        ]
+      }
+    };
+
+    let currentSnippetKey = 'struct';
+
+    function renderCodePanel(snippetKey, activeLine = -1) {
+      currentSnippetKey = snippetKey;
+      const select = document.getElementById('code-view-select');
+      if (select.value !== snippetKey) select.value = snippetKey;
+
+      const snippet = CPP_SNIPPETS[snippetKey] || CPP_SNIPPETS.struct;
+      document.getElementById('code-filename').textContent = snippet.filename;
+      document.getElementById('cpp-tip-text').textContent = snippet.tip;
+
+      const container = document.getElementById('code-container');
+      container.innerHTML = snippet.lines.map((line, idx) => {
+        const lineNum = idx + 1;
+        const isActive = lineNum === activeLine;
+        const highlighted = syntaxHighlightCpp(line);
+        return `
+          <div class="code-line px-4 py-0.5 flex items-start gap-3 ${isActive ? 'code-line-active' : 'border-l-[3px] border-transparent'}">
+            <span class="w-5 text-right text-slate-500 select-none shrink-0">${lineNum}</span>
+            <pre class="whitespace-pre overflow-x-auto flex-1">${highlighted || ' '}</pre>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syntaxHighlightCpp(code) {
+      let escaped = code
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // 註解高亮
+      const commentIdx = escaped.indexOf('//');
+      let commentPart = '';
+      if (commentIdx !== -1) {
+        commentPart = `<span class="text-slate-500 italic">${escaped.slice(commentIdx)}</span>`;
+        escaped = escaped.slice(0, commentIdx);
+      }
+
+      // 關鍵字與型別
+      escaped = escaped
+        .replace(/\b(struct|int|void|if|else|return|new|delete|while)\b/g, '<span class="text-indigo-400 font-semibold">$1</span>')
+        .replace(/\b(Node|queue)\b/g, '<span class="text-emerald-400">$1</span>')
+        .replace(/\b(nullptr)\b/g, '<span class="text-amber-400 font-semibold">$1</span>')
+        .replace(/\b(cout)\b/g, '<span class="text-sky-400">$1</span>');
+
+      return escaped + commentPart;
+    }
+
+    function changeCodeSnippet(key) {
+      renderCodePanel(key, -1);
+    }
+
+    function copyCurrentCode() {
+      const snippet = CPP_SNIPPETS[currentSnippetKey];
+      const text = snippet.lines.join('\n');
+      copyTextFallback(text, `已複製 ${snippet.filename} 程式碼！`);
+    }
+
+    function copyFullTemplate() {
+      const fullCode = `#include <iostream>
+#include <queue>
+using namespace std;
+
+struct Node {
+    int val;
+    Node* left;
+    Node* right;
+    Node(int v) : val(v), left(nullptr), right(nullptr) {}
+};
+
+class BST {
+private:
+    Node* insertRec(Node* curr, int val) {
+        if (curr == nullptr) return new Node(val);
+        if (val < curr->val) curr->left = insertRec(curr->left, val);
+        else if (val > curr->val) curr->right = insertRec(curr->right, val);
+        return curr;
+    }
+
+    Node* findMin(Node* curr) {
+        while (curr && curr->left != nullptr) curr = curr->left;
+        return curr;
+    }
+
+    Node* removeRec(Node* curr, int key) {
+        if (curr == nullptr) return nullptr;
+        if (key < curr->val) curr->left = removeRec(curr->left, key);
+        else if (key > curr->val) curr->right = removeRec(curr->right, key);
+        else {
+            if (curr->left == nullptr) {
+                Node* temp = curr->right; delete curr; return temp;
+            } else if (curr->right == nullptr) {
+                Node* temp = curr->left; delete curr; return temp;
+            }
+            Node* succ = findMin(curr->right);
+            curr->val = succ->val;
+            curr->right = removeRec(curr->right, succ->val);
+        }
+        return curr;
+    }
+
+    void inorderRec(Node* curr) {
+        if (!curr) return;
+        inorderRec(curr->left);
+        cout << curr->val << " ";
+        inorderRec(curr->right);
+    }
+
+public:
+    Node* root = nullptr;
+    void insert(int val) { root = insertRec(root, val); }
+    void remove(int val) { root = removeRec(root, val); }
+    void printInorder() { inorderRec(root); cout << endl; }
+};
+
+int main() {
+    BST tree;
+    for (int x : {50, 30, 70, 20, 40, 60, 80}) tree.insert(x);
+    cout << "In-order: ";
+    tree.printInorder();
+    return 0;
+}`;
+      copyTextFallback(fullCode, '已複製完整可編譯 C++ BST 程式！');
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (err) {
+        showToast('複製失敗，請手動選取程式碼', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 4. BST 核心資料結構與演算法步驟生成器
+    // =========================================================================
+    let nodeIdCounter = 1;
+    let bstRoot = null;
+
+    function createNode(val) {
+      return {
+        id: nodeIdCounter++,
+        val: val,
+        left: null,
+        right: null
+      };
+    }
+
+    function cloneTree(node) {
+      if (!node) return null;
+      return {
+        id: node.id,
+        val: node.val,
+        left: cloneTree(node.left),
+        right: cloneTree(node.right)
+      };
+    }
+
+    function getTreeStats(node) {
+      if (!node) return { count: 0, height: 0 };
+      const l = getTreeStats(node.left);
+      const r = getTreeStats(node.right);
+      return {
+        count: 1 + l.count + r.count,
+        height: 1 + Math.max(l.height, r.height)
+      };
+    }
+
+    // 動畫狀態機
+    let animationSteps = [];
+    let currentStepIdx = -1;
+    let isPlaying = false;
+    let playTimer = null;
+    let animationSpeed = 850;
+
+    function resetAnimation() {
+      clearInterval(playTimer);
+      isPlaying = false;
+      animationSteps = [];
+      currentStepIdx = -1;
+      updatePlaybackControls();
+    }
+
+    function updateSpeed(val) {
+      // 滑桿右邊較快，轉換為毫秒延遲
+      animationSpeed = 1700 - Number(val);
+      if (isPlaying) {
+        clearInterval(playTimer);
+        playTimer = setInterval(advanceAnimation, animationSpeed);
+      }
+    }
+
+    function updatePlaybackControls() {
+      const hasSteps = animationSteps.length > 0;
+      document.getElementById('btn-prev').disabled = !hasSteps || currentStepIdx <= 0;
+      document.getElementById('btn-next').disabled = !hasSteps || currentStepIdx >= animationSteps.length - 1;
+      document.getElementById('btn-play').disabled = !hasSteps;
+      document.getElementById('play-icon').textContent = isPlaying ? '⏸ 暫停' : '▶ 播放';
+    }
+
+    function startAnimationSequence(steps) {
+      resetAnimation();
+      animationSteps = steps;
+      currentStepIdx = 0;
+      isPlaying = true;
+      applyStep(animationSteps[0]);
+      updatePlaybackControls();
+
+      if (animationSteps.length > 1) {
+        playTimer = setInterval(advanceAnimation, animationSpeed);
+      } else {
+        isPlaying = false;
+        updatePlaybackControls();
+      }
+    }
+
+    function advanceAnimation() {
+      if (currentStepIdx < animationSteps.length - 1) {
+        currentStepIdx++;
+        applyStep(animationSteps[currentStepIdx]);
+        updatePlaybackControls();
+      } else {
+        clearInterval(playTimer);
+        isPlaying = false;
+        updatePlaybackControls();
+      }
+    }
+
+    function togglePlayPause() {
+      if (animationSteps.length === 0) return;
+      if (isPlaying) {
+        clearInterval(playTimer);
+        isPlaying = false;
+      } else {
+        if (currentStepIdx >= animationSteps.length - 1) {
+          currentStepIdx = -1;
+        }
+        isPlaying = true;
+        advanceAnimation();
+        playTimer = setInterval(advanceAnimation, animationSpeed);
+      }
+      updatePlaybackControls();
+    }
+
+    function stepForward() {
+      clearInterval(playTimer);
+      isPlaying = false;
+      if (currentStepIdx < animationSteps.length - 1) {
+        currentStepIdx++;
+        applyStep(animationSteps[currentStepIdx]);
+      }
+      updatePlaybackControls();
+    }
+
+    function stepBackward() {
+      clearInterval(playTimer);
+      isPlaying = false;
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        applyStep(animationSteps[currentStepIdx]);
+      }
+      updatePlaybackControls();
+    }
+
+    function applyStep(step) {
+      document.getElementById('step-badge').textContent = `步驟 ${currentStepIdx + 1}/${animationSteps.length}`;
+      document.getElementById('narration-text').textContent = step.message;
+      renderCodePanel(step.snippet, step.codeLine);
+      renderBST(step.tree, {
+        activeId: step.activeId,
+        successId: step.successId,
+        dangerId: step.dangerId,
+        visitedIds: step.visitedIds || []
+      });
+
+      if (step.traversalList !== undefined) {
+        renderTraversalOutput(step.traversalLabel || '走訪順序：', step.traversalList);
+      }
+
+      // 音效回饋
+      if (step.sound === 'success') playTone(659.25, 'triangle', 0.14, 0.08);
+      else if (step.sound === 'danger') playTone(329.63, 'sawtooth', 0.14, 0.06);
+      else playTone(440 + (currentStepIdx % 5) * 45, 'sine', 0.07, 0.05);
+    }
+
+    function renderTraversalOutput(label, list) {
+      document.getElementById('traversal-label').textContent = label;
+      const container = document.getElementById('traversal-output');
+      if (!list || list.length === 0) {
+        container.innerHTML = '<span class="text-slate-400 italic">等待走訪節點...</span>';
+        return;
+      }
+      container.innerHTML = list.map((val, i) => `
+        <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold border border-indigo-200 shadow-2xs">${val}</span>
+        ${i < list.length - 1 ? '<span class="text-slate-400">→</span>' : ''}
+      `).join('');
+    }
+
+    // =========================================================================
+    // 5. 演算法步驟錄製：插入 / 搜尋 / 刪除 / 遍歷
+    // =========================================================================
+    function handleAction(type) {
+      const input = document.getElementById('node-val-input');
+      const val = parseInt(input.value, 10);
+      if (isNaN(val) || val < 1 || val > 999) {
+        showToast('請輸入 1 到 999 之間的整數！', 'warning');
+        input.focus();
+        return;
+      }
+
+      if (type === 'insert') recordInsert(val);
+      else if (type === 'search') recordSearch(val);
+      else if (type === 'delete') recordDelete(val);
+
+      input.value = '';
+    }
+
+    // 5.1 插入 (Insert)
+    function recordInsert(val) {
+      const steps = [];
+      const visited = [];
+
+      if (!bstRoot) {
+        bstRoot = createNode(val);
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'insert',
+          codeLine: 3,
+          successId: bstRoot.id,
+          sound: 'success',
+          message: `目前 root 為 nullptr，執行 new Node(${val}) 建立整棵樹的根節點！`
+        });
+        startAnimationSequence(steps);
+        return;
+      }
+
+      let curr = bstRoot;
+      let parent = null;
+      let isLeft = false;
+
+      while (curr) {
+        visited.push(curr.id);
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'insert',
+          codeLine: 1,
+          activeId: curr.id,
+          visitedIds: [...visited],
+          message: `指標 curr 抵達節點 ${curr.val}，準備與待插入值 ${val} 比較大小。`
+        });
+
+        if (val === curr.val) {
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'insert',
+            codeLine: 14,
+            dangerId: curr.id,
+            visitedIds: [...visited],
+            sound: 'danger',
+            message: `節點 ${val} 已存在於二元搜索樹中！標準 BST 不允許重複鍵值，直接回傳。`
+          });
+          startAnimationSequence(steps);
+          return;
+        }
+
+        parent = curr;
+        if (val < curr.val) {
+          isLeft = true;
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'insert',
+            codeLine: 7,
+            activeId: curr.id,
+            visitedIds: [...visited],
+            message: `因為 ${val} < ${curr.val}，往左子樹指標 curr->left 移動。`
+          });
+          curr = curr.left;
+        } else {
+          isLeft = false;
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'insert',
+            codeLine: 11,
+            activeId: curr.id,
+            visitedIds: [...visited],
+            message: `因為 ${val} > ${curr.val}，往右子樹指標 curr->right 移動。`
+          });
+          curr = curr.right;
+        }
+      }
+
+      const newNode = createNode(val);
+      if (isLeft) parent.left = newNode;
+      else parent.right = newNode;
+
+      steps.push({
+        tree: cloneTree(bstRoot),
+        snippet: 'insert',
+        codeLine: 4,
+        successId: newNode.id,
+        visitedIds: [...visited],
+        sound: 'success',
+        message: `抵達 nullptr 空位！配置 new Node(${val}) 並掛載至節點 ${parent.val} 的${isLeft ? '左' : '右'}子指標。`
+      });
+
+      startAnimationSequence(steps);
+    }
+
+    // 5.2 搜尋 (Search)
+    function recordSearch(target) {
+      const steps = [];
+      const visited = [];
+      let curr = bstRoot;
+
+      if (!curr) {
+        steps.push({
+          tree: null,
+          snippet: 'search',
+          codeLine: 3,
+          sound: 'danger',
+          message: `樹為空 (root == nullptr)，找不到目標值 ${target}，回傳 nullptr。`
+        });
+        startAnimationSequence(steps);
+        return;
+      }
+
+      while (curr) {
+        visited.push(curr.id);
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'search',
+          codeLine: 5,
+          activeId: curr.id,
+          visitedIds: [...visited],
+          message: `檢查節點 ${curr.val}：比較 target (${target}) 與 curr->val (${curr.val})。`
+        });
+
+        if (target === curr.val) {
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'search',
+            codeLine: 6,
+            successId: curr.id,
+            visitedIds: [...visited],
+            sound: 'success',
+            message: `搜尋成功！找到節點 ${target}，回傳該節點指標 (Node*)。`
+          });
+          startAnimationSequence(steps);
+          return;
+        } else if (target < curr.val) {
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'search',
+            codeLine: 10,
+            activeId: curr.id,
+            visitedIds: [...visited],
+            message: `${target} < ${curr.val}，排除右子樹，往 curr->left 繼續搜尋。`
+          });
+          curr = curr.left;
+        } else {
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'search',
+            codeLine: 12,
+            activeId: curr.id,
+            visitedIds: [...visited],
+            message: `${target} > ${curr.val}，排除左子樹，往 curr->right 繼續搜尋。`
+          });
+          curr = curr.right;
+        }
+      }
+
+      steps.push({
+        tree: cloneTree(bstRoot),
+        snippet: 'search',
+        codeLine: 3,
+        visitedIds: [...visited],
+        sound: 'danger',
+        message: `指標走訪至 nullptr，整棵樹中不存在 ${target}，回傳 nullptr。`
+      });
+      startAnimationSequence(steps);
+    }
+
+    // 5.3 刪除 (Delete - 完整呈現 3 種經典情況)
+    function recordDelete(key) {
+      const steps = [];
+      const visited = [];
+
+      if (!bstRoot) {
+        steps.push({
+          tree: null,
+          snippet: 'delete',
+          codeLine: 2,
+          sound: 'danger',
+          message: `目前為空樹，無法刪除 ${key}。`
+        });
+        startAnimationSequence(steps);
+        return;
+      }
+
+      let curr = bstRoot;
+      let parent = null;
+      let isLeft = false;
+
+      while (curr && curr.val !== key) {
+        visited.push(curr.id);
+        parent = curr;
+        if (key < curr.val) {
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'delete',
+            codeLine: 3,
+            activeId: curr.id,
+            visitedIds: [...visited],
+            message: `尋找待刪除節點：${key} < ${curr.val}，往左子樹搜尋。`
+          });
+          isLeft = true;
+          curr = curr.left;
+        } else {
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'delete',
+            codeLine: 4,
+            activeId: curr.id,
+            visitedIds: [...visited],
+            message: `尋找待刪除節點：${key} > ${curr.val}，往右子樹搜尋。`
+          });
+          isLeft = false;
+          curr = curr.right;
+        }
+      }
+
+      if (!curr) {
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'delete',
+          codeLine: 2,
+          visitedIds: [...visited],
+          sound: 'danger',
+          message: `走到 nullptr 仍未找到 ${key}，無需執行刪除。`
+        });
+        startAnimationSequence(steps);
+        return;
+      }
+
+      // 找到待刪除節點 curr
+      steps.push({
+        tree: cloneTree(bstRoot),
+        snippet: 'delete',
+        codeLine: 5,
+        dangerId: curr.id,
+        visitedIds: [...visited],
+        message: `找到待刪除節點 ${curr.val}！檢查它的左右子節點數量...`
+      });
+
+      // 情況 A：無子節點 (葉節點)
+      if (!curr.left && !curr.right) {
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'delete',
+          codeLine: 8,
+          dangerId: curr.id,
+          message: `【情況 A：葉節點】${curr.val} 沒有任何子節點，直接 delete 並回傳 nullptr。`
+        });
+
+        if (!parent) bstRoot = null;
+        else if (isLeft) parent.left = null;
+        else parent.right = null;
+
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'delete',
+          codeLine: 17,
+          sound: 'success',
+          message: `已完成刪除葉節點 ${key} 並釋放記憶體！`
+        });
+      }
+      // 情況 B：只有一個子節點
+      else if (!curr.left || !curr.right) {
+        const child = curr.left ? curr.left : curr.right;
+        const sideText = curr.left ? '左' : '右';
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'delete',
+          codeLine: curr.left ? 10 : 8,
+          dangerId: curr.id,
+          successId: child.id,
+          message: `【情況 B：單一子節點】${curr.val} 只有${sideText}子節點 (${child.val})，將由 ${child.val} 接替位置。`
+        });
+
+        if (!parent) bstRoot = child;
+        else if (isLeft) parent.left = child;
+        else parent.right = child;
+
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'delete',
+          codeLine: 17,
+          successId: child.id,
+          sound: 'success',
+          message: `已釋放 ${key} 記憶體，並將父指標重新連接至子節點 ${child.val}！`
+        });
+      }
+      // 情況 C：有兩個子節點 -> 尋找右子樹最小值 (Inorder Successor)
+      else {
+        let succParent = curr;
+        let succ = curr.right;
+        const succPath = [curr.id, succ.id];
+
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'delete',
+          codeLine: 13,
+          dangerId: curr.id,
+          activeId: succ.id,
+          visitedIds: [...succPath],
+          message: `【情況 C：雙子節點】進入右子樹 (${succ.val})，一路往左尋找最小值（中序後繼者）。`
+        });
+
+        while (succ.left) {
+          succParent = succ;
+          succ = succ.left;
+          succPath.push(succ.id);
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'delete',
+            codeLine: 13,
+            dangerId: curr.id,
+            activeId: succ.id,
+            visitedIds: [...succPath],
+            message: `繼續往左尋找最小值：目前指標位於 ${succ.val}。`
+          });
+        }
+
+        const succVal = succ.val;
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'delete',
+          codeLine: 14,
+          dangerId: curr.id,
+          successId: succ.id,
+          message: `找到右子樹最小值 ${succVal}！將 curr->val (${curr.val}) 覆寫為 ${succVal}。`
+        });
+
+        // 複製數值
+        curr.val = succVal;
+
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'delete',
+          codeLine: 15,
+          successId: curr.id,
+          dangerId: succ.id,
+          message: `數值已替換為 ${succVal}！接著刪除右子樹中原本重複的後繼節點 ${succVal}。`
+        });
+
+        // 刪除 succ 節點 (succ 必定無左子節點)
+        if (succParent === curr) succParent.right = succ.right;
+        else succParent.left = succ.right;
+
+        steps.push({
+          tree: cloneTree(bstRoot),
+          snippet: 'delete',
+          codeLine: 17,
+          successId: curr.id,
+          sound: 'success',
+          message: `刪除完成！整棵樹依然完美維持二元搜索樹的大小性質。`
+        });
+      }
+
+      startAnimationSequence(steps);
+    }
+
+    // 5.4 四種遍歷 (Traversals)
+    function handleTraversal(mode) {
+      if (!bstRoot) {
+        showToast('目前為空樹，請先插入節點再執行遍歷！', 'warning');
+        return;
+      }
+
+      const steps = [];
+      const output = [];
+      const visited = [];
+      const labels = {
+        inorder: '中序遍歷 (左→根→右)：',
+        preorder: '前序遍歷 (根→左→右)：',
+        postorder: '後序遍歷 (左→右→根)：',
+        levelorder: '層序遍歷 (BFS 佇列)：'
+      };
+
+      if (mode === 'inorder') {
+        function dfsIn(node) {
+          if (!node) return;
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'inorder',
+            codeLine: 3,
+            activeId: node.id,
+            visitedIds: [...visited],
+            traversalLabel: labels.inorder,
+            traversalList: [...output],
+            message: `抵達節點 ${node.val}，依照中序規則先遞迴走訪左子樹 inorder(curr->left)。`
+          });
+          dfsIn(node.left);
+
+          visited.push(node.id);
+          output.push(node.val);
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'inorder',
+            codeLine: 4,
+            successId: node.id,
+            visitedIds: [...visited],
+            traversalLabel: labels.inorder,
+            traversalList: [...output],
+            sound: 'success',
+            message: `輸出節點 ${node.val}！接著走訪右子樹 inorder(curr->right)。`
+          });
+          dfsIn(node.right);
+        }
+        dfsIn(bstRoot);
+      } else if (mode === 'preorder') {
+        function dfsPre(node) {
+          if (!node) return;
+          visited.push(node.id);
+          output.push(node.val);
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'preorder',
+            codeLine: 3,
+            successId: node.id,
+            visitedIds: [...visited],
+            traversalLabel: labels.preorder,
+            traversalList: [...output],
+            sound: 'success',
+            message: `前序優先輸出當前根節點 ${node.val}！接著依序走訪左、右子樹。`
+          });
+          dfsPre(node.left);
+          dfsPre(node.right);
+        }
+        dfsPre(bstRoot);
+      } else if (mode === 'postorder') {
+        function dfsPost(node) {
+          if (!node) return;
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'postorder',
+            codeLine: 3,
+            activeId: node.id,
+            visitedIds: [...visited],
+            traversalLabel: labels.postorder,
+            traversalList: [...output],
+            message: `抵達節點 ${node.val}，後序遍歷必須先完成左右子樹走訪才能輸出自己。`
+          });
+          dfsPost(node.left);
+          dfsPost(node.right);
+
+          visited.push(node.id);
+          output.push(node.val);
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'postorder',
+            codeLine: 5,
+            successId: node.id,
+            visitedIds: [...visited],
+            traversalLabel: labels.postorder,
+            traversalList: [...output],
+            sound: 'success',
+            message: `左右子樹皆已完成，輸出節點 ${node.val}！`
+          });
+        }
+        dfsPost(bstRoot);
+      } else if (mode === 'levelorder') {
+        const q = [bstRoot];
+        while (q.length > 0) {
+          const curr = q.shift();
+          visited.push(curr.id);
+          output.push(curr.val);
+          steps.push({
+            tree: cloneTree(bstRoot),
+            snippet: 'levelorder',
+            codeLine: 6,
+            successId: curr.id,
+            visitedIds: [...visited],
+            traversalLabel: labels.levelorder,
+            traversalList: [...output],
+            sound: 'success',
+            message: `從 queue 取出前端節點 ${curr.val} 並輸出，將其左右子節點推入佇列尾端。`
+          });
+          if (curr.left) q.push(curr.left);
+          if (curr.right) q.push(curr.right);
+        }
+      }
+
+      startAnimationSequence(steps);
+    }
+
+    // =========================================================================
+    // 6. SVG 響應式樹狀佈局與繪製引擎
+    // =========================================================================
+    function computeTreeLayout(root) {
+      if (!root) return { nodes: [], edges: [], viewBox: '0 0 800 440' };
+
+      const nodes = [];
+      const edges = [];
+      let inOrderIndex = 0;
+      let maxDepth = 0;
+
+      // 利用中序順序決定 X 座標，深度決定 Y 座標，保證任何樹形絕對不重疊
+      function assignCoords(node, depth) {
+        if (!node) return null;
+        if (depth > maxDepth) maxDepth = depth;
+
+        const leftInfo = assignCoords(node.left, depth + 1);
+        const myIndex = inOrderIndex++;
+        const rightInfo = assignCoords(node.right, depth + 1);
+
+        const xSpacing = 68;
+        const ySpacing = 82;
+        const x = myIndex * xSpacing + 60;
+        const y = depth * ySpacing + 55;
+
+        const currentInfo = { id: node.id, val: node.val, x, y };
+        nodes.push(currentInfo);
+
+        if (leftInfo) {
+          edges.push({ from: currentInfo, to: leftInfo, side: 'L' });
+        }
+        if (rightInfo) {
+          edges.push({ from: currentInfo, to: rightInfo, side: 'R' });
+        }
+
+        return currentInfo;
+      }
+
+      assignCoords(root, 0);
+
+      const width = Math.max(640, inOrderIndex * 68 + 60);
+      const height = Math.max(360, (maxDepth + 1) * 82 + 45);
+      return {
+        nodes,
+        edges,
+        viewBox: `0 0 ${width} ${height}`
+      };
+    }
+
+    function renderBST(root, highlights = {}, targetSvgIds = null) {
+      const svgEl = document.getElementById(targetSvgIds ? targetSvgIds.svg : 'bst-svg');
+      const edgesLayer = document.getElementById(targetSvgIds ? targetSvgIds.edges : 'edges-layer');
+      const nodesLayer = document.getElementById(targetSvgIds ? targetSvgIds.nodes : 'nodes-layer');
+
+      if (!targetSvgIds) {
+        const stats = getTreeStats(root);
+        document.getElementById('tree-stats').textContent = `節點數: ${stats.count} | 高度: ${stats.height}`;
+        document.getElementById('empty-tree-overlay').classList.toggle('hidden', root !== null);
+      }
+
+      if (!root) {
+        edgesLayer.innerHTML = '';
+        nodesLayer.innerHTML = '';
+        return;
+      }
+
+      const layout = computeTreeLayout(root);
+      svgEl.setAttribute('viewBox', layout.viewBox);
+
+      const { activeId, successId, dangerId, visitedIds = [], onNodeClick = null } = highlights;
+
+      // 繪製連線 (Edges)
+      edgesLayer.innerHTML = layout.edges.map(edge => {
+        const isHighlighted = visitedIds.includes(edge.from.id) &&
+          (visitedIds.includes(edge.to.id) || edge.to.id === activeId || edge.to.id === successId || edge.to.id === dangerId);
+        const strokeColor = isHighlighted ? '#6366f1' : '#cbd5e1';
+        const strokeWidth = isHighlighted ? '3.2' : '2.2';
+        return `
+          <line
+            x1="${edge.from.x}" y1="${edge.from.y}"
+            x2="${edge.to.x}" y2="${edge.to.y}"
+            stroke="${strokeColor}"
+            stroke-width="${strokeWidth}"
+            stroke-linecap="round"
+            class="bst-edge"
+          />
+        `;
+      }).join('');
+
+      // 繪製節點 (Nodes)
+      nodesLayer.innerHTML = layout.nodes.map(node => {
+        let fill = '#ffffff';
+        let stroke = '#4f46e5';
+        let textFill = '#0f172a';
+        let strokeWidth = '3';
+        let radius = '23';
+
+        if (node.id === dangerId) {
+          fill = '#f43f5e';
+          stroke = '#be123c';
+          textFill = '#ffffff';
+          strokeWidth = '4';
+          radius = '25';
+        } else if (node.id === successId) {
+          fill = '#10b981';
+          stroke = '#047857';
+          textFill = '#ffffff';
+          strokeWidth = '4';
+          radius = '25';
+        } else if (node.id === activeId) {
+          fill = '#fbbf24';
+          stroke = '#d97706';
+          textFill = '#0f172a';
+          strokeWidth = '4';
+          radius = '25';
+        } else if (visitedIds.includes(node.id)) {
+          fill = '#eef2ff';
+          stroke = '#6366f1';
+          textFill = '#312e81';
+          strokeWidth = '3';
+        }
+
+        const cursorClass = onNodeClick ? 'cursor-pointer hover:opacity-85' : '';
+        const clickAttr = onNodeClick ? `onclick="handleQuizNodeClick(${node.id}, ${node.val})"` : '';
+
+        return `
+          <g transform="translate(${node.x}, ${node.y})" class="bst-node-group ${cursorClass}" ${clickAttr}>
+            <circle
+              r="${radius}"
+              fill="${fill}"
+              stroke="${stroke}"
+              stroke-width="${strokeWidth}"
+              filter="url(#node-shadow)"
+              class="bst-circle"
+            />
+            <text
+              text-anchor="middle"
+              dy="0.35em"
+              fill="${textFill}"
+              font-family="JetBrains Mono, monospace"
+              font-weight="700"
+              font-size="14"
+              class="pointer-events-none"
+            >${node.val}</text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. 預設範例樹載入器
+    // =========================================================================
+    function buildTreeFromArray(arr) {
+      let root = null;
+      for (const val of arr) {
+        if (!root) {
+          root = createNode(val);
+        } else {
+          let curr = root;
+          while (true) {
+            if (val < curr.val) {
+              if (!curr.left) { curr.left = createNode(val); break; }
+              curr = curr.left;
+            } else if (val > curr.val) {
+              if (!curr.right) { curr.right = createNode(val); break; }
+              curr = curr.right;
+            } else {
+              break;
+            }
+          }
+        }
+      }
+      return root;
+    }
+
+    function loadPreset(presetKey) {
+      resetAnimation();
+      document.getElementById('preset-select').value = '';
+      renderTraversalOutput('輸出序列：', []);
+
+      if (presetKey === 'empty') {
+        bstRoot = null;
+        renderBST(bstRoot);
+        document.getElementById('step-badge').textContent = '已清空';
+        document.getElementById('narration-text').textContent = '已將整棵樹清空 (root = nullptr)。';
+        return;
+      }
+
+      let values = [];
+      let desc = '';
+      if (presetKey === 'balanced') {
+        values = [50, 30, 70, 20, 40, 60, 80];
+        desc = '已載入「標準平衡樹」，左右子樹高度一致，搜尋效率最佳 O(log N)。';
+      } else if (presetKey === 'complex') {
+        values = [50, 25, 75, 15, 35, 60, 90, 10, 30, 42, 85];
+        desc = '已載入「進階完整樹」，適合練習刪除雙子節點 (Case C) 與各種遍歷！';
+      } else if (presetKey === 'skewed') {
+        values = [15, 28, 42, 57, 73, 89];
+        desc = '已載入「右斜退化樹」：依序插入遞增數列會使 BST 退化成鏈結串列，時間複雜度惡化為 O(N)！';
+      } else if (presetKey === 'random') {
+        const set = new Set();
+        while (set.size < 8) set.add(Math.floor(Math.random() * 89) + 10);
+        values = Array.from(set);
+        desc = `已隨機生成包含 ${values.length} 個節點的二元搜索樹。`;
+      }
+
+      bstRoot = buildTreeFromArray(values);
+      renderBST(bstRoot);
+      document.getElementById('step-badge').textContent = '已載入';
+      document.getElementById('narration-text').textContent = desc;
+      playTone(523.25, 'sine', 0.1);
+    }
+
+    // =========================================================================
+    // 8. 互動隨堂挑戰引擎 (Interactive Quiz)
+    // =========================================================================
+    let quizScore = 0;
+    let quizStreak = 0;
+    let currentQuiz = null;
+    let quizAnswered = false;
+
+    function generateQuizQuestion() {
+      quizAnswered = false;
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.classList.add('hidden');
+      const optionsEl = document.getElementById('quiz-options-container');
+      optionsEl.innerHTML = '';
+      const codeBoxEl = document.getElementById('quiz-code-box');
+      codeBoxEl.classList.add('hidden');
+
+      // 建立專屬挑戰樹
+      const basePool = [50, 30, 70, 20, 40, 60, 85, 35, 45, 78];
+      const shuffled = [...basePool].sort(() => Math.random() - 0.5).slice(0, 8);
+      const qTree = buildTreeFromArray(shuffled);
+
+      const questionTypes = ['insert_parent', 'inorder_successor', 'traversal_choice'];
+      const chosenType = questionTypes[Math.floor(Math.random() * questionTypes.length)];
+
+      if (chosenType === 'insert_parent') {
+        // 找一個新數字，問它會掛在哪個父節點底下
+        let newVal = Math.floor(Math.random() * 88) + 11;
+        while (shuffled.includes(newVal)) newVal++;
+
+        let curr = qTree;
+        let parent = null;
+        while (curr) {
+          parent = curr;
+          curr = newVal < curr.val ? curr.left : curr.right;
+        }
+
+        currentQuiz = {
+          type: 'node_click',
+          tree: qTree,
+          targetNodeId: parent.id,
+          explanation: `根據 BST 規則，從根節點 ${qTree.val} 開始比較大小，數字 ${newVal} 最終會抵達節點 ${parent.val} 的${newVal < parent.val ? '左' : '右'}空指標位置！`
+        };
+
+        document.getElementById('quiz-category-badge').textContent = '實作題：指標追蹤 (點擊樹狀圖)';
+        document.getElementById('quiz-tree-hint').textContent = '👆 請直接點擊目標父節點';
+        document.getElementById('quiz-question-text').innerHTML =
+          `若呼叫 <code class="text-indigo-600 font-mono bg-indigo-50 px-1.5 py-0.5 rounded">insert(root, ${newVal})</code>，新節點 <strong>${newVal}</strong> 會成為哪一個節點的直接子節點？`;
+
+        renderBST(qTree, { onNodeClick: true }, {
+          svg: 'quiz-svg',
+          edges: 'quiz-edges-layer',
+          nodes: 'quiz-nodes-layer'
+        });
+      } else if (chosenType === 'inorder_successor') {
+        // 找一個有雙子節點的節點，問它的 Inorder Successor 是誰
+        const twoChildNodes = [];
+        function findTwoChild(n) {
+          if (!n) return;
+          if (n.left && n.right) twoChildNodes.push(n);
+          findTwoChild(n.left);
+          findTwoChild(n.right);
+        }
+        findTwoChild(qTree);
+
+        const targetDel = twoChildNodes[0] || qTree;
+        let succ = targetDel.right;
+        while (succ && succ.left) succ = succ.left;
+
+        if (!succ) {
+          generateQuizQuestion();
+          return;
+        }
+
+        currentQuiz = {
+          type: 'node_click',
+          tree: qTree,
+          targetNodeId: succ.id,
+          explanation: `刪除雙子節點 ${targetDel.val} 時，必須進入它的「右子樹 (${targetDel.right.val})」並一路往左走到底，找到最小值節點 ${succ.val}（中序後繼者）進行替換！`
+        };
+
+        document.getElementById('quiz-category-badge').textContent = '實作題：刪除雙子節點 (點擊樹狀圖)';
+        document.getElementById('quiz-tree-hint').textContent = '👆 請點擊中序後繼者節點';
+        document.getElementById('quiz-question-text').innerHTML =
+          `若要刪除節點 <strong class="text-rose-600">${targetDel.val}</strong>（紅框標示），應該選擇哪一個節點作為「中序後繼者 (Inorder Successor)」來替換它的值？`;
+
+        renderBST(qTree, { dangerId: targetDel.id, onNodeClick: true }, {
+          svg: 'quiz-svg',
+          edges: 'quiz-edges-layer',
+          nodes: 'quiz-nodes-layer'
+        });
+      } else {
+        // 遍歷輸出選擇題
+        const inorderArr = [];
+        const preorderArr = [];
+        const postorderArr = [];
+        function walk(n) {
+          if (!n) return;
+          preorderArr.push(n.val);
+          walk(n.left);
+          inorderArr.push(n.val);
+          walk(n.right);
+          postorderArr.push(n.val);
+        }
+        walk(qTree);
+
+        const correctStr = inorderArr.join(' → ');
+        const wrong1 = preorderArr.join(' → ');
+        const wrong2 = postorderArr.join(' → ');
+        const wrong3 = [...inorderArr].reverse().join(' → ');
+
+        const choices = Array.from(new Set([correctStr, wrong1, wrong2, wrong3])).sort(() => Math.random() - 0.5);
+
+        currentQuiz = {
+          type: 'multiple_choice',
+          tree: qTree,
+          correctAnswer: correctStr,
+          explanation: `二元搜索樹的「中序遍歷 (Left → Root → Right)」一定會輸出由小到大嚴格遞增的序列：${correctStr}。`
+        };
+
+        document.getElementById('quiz-category-badge').textContent = '觀念題：樹狀遍歷輸出';
+        document.getElementById('quiz-tree-hint').textContent = '請在右側選擇正確序列';
+        document.getElementById('quiz-question-text').textContent =
+          '對左側這棵二元搜索樹執行「中序遍歷 (In-order Traversal)」，輸出的順序為何？';
+
+        renderBST(qTree, {}, {
+          svg: 'quiz-svg',
+          edges: 'quiz-edges-layer',
+          nodes: 'quiz-nodes-layer'
+        });
+
+        optionsEl.innerHTML = choices.map(choice => `
+          <button onclick="handleQuizOptionClick(this, '${choice}')" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 font-mono text-xs sm:text-sm text-slate-800 transition-all">
+            ${choice}
+          </button>
+        `).join('');
+      }
+    }
+
+    function handleQuizNodeClick(nodeId, nodeVal) {
+      if (!currentQuiz || currentQuiz.type !== 'node_click' || quizAnswered) return;
+      quizAnswered = true;
+
+      const isCorrect = nodeId === currentQuiz.targetNodeId;
+      renderBST(currentQuiz.tree, {
+        successId: currentQuiz.targetNodeId,
+        dangerId: isCorrect ? null : nodeId
+      }, {
+        svg: 'quiz-svg',
+        edges: 'quiz-edges-layer',
+        nodes: 'quiz-nodes-layer'
+      });
+
+      finalizeQuizAnswer(isCorrect, isCorrect
+        ? `🎉 答對了！你點擊了節點 ${nodeVal}。${currentQuiz.explanation}`
+        : `❌ 再想一下喔！你點擊的是 ${nodeVal}。${currentQuiz.explanation}`
+      );
+    }
+
+    function handleQuizOptionClick(btnEl, selectedStr) {
+      if (!currentQuiz || currentQuiz.type !== 'multiple_choice' || quizAnswered) return;
+      quizAnswered = true;
+
+      const isCorrect = selectedStr === currentQuiz.correctAnswer;
+      const buttons = document.querySelectorAll('#quiz-options-container button');
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent.trim() === currentQuiz.correctAnswer) {
+          b.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+        } else if (b === btnEl && !isCorrect) {
+          b.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-900');
+        }
+      });
+
+      finalizeQuizAnswer(isCorrect, isCorrect
+        ? `🎉 完全正確！${currentQuiz.explanation}`
+        : `❌ 答錯了！${currentQuiz.explanation}`
+      );
+    }
+
+    function finalizeQuizAnswer(isCorrect, feedbackText) {
+      if (isCorrect) {
+        quizScore += 10;
+        quizStreak += 1;
+        playTone(659.25, 'triangle', 0.16, 0.08);
+      } else {
+        quizStreak = 0;
+        playTone(261.63, 'sawtooth', 0.18, 0.06);
+      }
+      document.getElementById('quiz-score').textContent = quizScore;
+      document.getElementById('quiz-streak').textContent = quizStreak;
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+      if (isCorrect) {
+        feedbackEl.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+      } else {
+        feedbackEl.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+      }
+      feedbackEl.textContent = feedbackText;
+    }
+
+    // =========================================================================
+    // 9. 分頁導覽與初始化
+    // =========================================================================
+    function switchTab(tabName) {
+      const views = ['lab', 'quiz', 'guide'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName);
+        const btn = document.getElementById(`tab-${v}`);
+        if (v === tabName) {
+          btn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      if (tabName === 'quiz' && !currentQuiz) {
+        generateQuizQuestion();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCodePanel('struct', -1);
+      bstRoot = buildTreeFromArray([50, 30, 70, 20, 40, 60, 80]);
+      renderBST(bstRoot);
+    });
+  </script>
+</body>
+</html>

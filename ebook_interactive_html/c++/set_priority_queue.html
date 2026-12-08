@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STL 入門 ②｜自動排好的點名板 &amp; 永遠最急的待辦箱</title>
+<style>
+:root{
+  --bg:#FBF9F4; --card:#FFFFFF; --ink:#1F2937; --muted:#6B7280;
+  --line:#E7E2D8; --v:#2563EB; --v-soft:#DBEAFE; --v-line:#93C5FD;
+  --m:#EA580C; --m-soft:#FFEDD5; --m-line:#FDBA74;
+  --accent:#0F766E; --accent-soft:#CCFBF1;
+  --warn:#DC2626; --warn-soft:#FEE2E2; --ok:#15803D; --ok-soft:#DCFCE7;
+  --code:#0F172A; --codebg:#F1F5F9;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.85;font-size:16px}
+code,pre,.mono{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Courier New",monospace}
+
+.hero{background:linear-gradient(160deg,#FFFFFF 0%,#EFF6FF 55%,#FFEDD5 100%);
+  border-bottom:1px solid var(--line);padding:44px 24px 30px;text-align:center}
+.hero .kicker{display:inline-block;background:var(--accent-soft);color:var(--accent);
+  font-size:13px;font-weight:700;letter-spacing:.08em;padding:5px 14px;border-radius:99px;margin-bottom:14px}
+.hero h1{font-size:clamp(28px,4.6vw,44px);margin:0 0 8px;letter-spacing:.02em;line-height:1.3}
+.hero h1 .v{color:var(--v)} .hero h1 .m{color:var(--m)}
+.hero p.sub{color:var(--muted);margin:0 auto 22px;max-width:660px;font-size:15px}
+.hero svg{max-width:680px;width:100%;height:auto}
+.hero .tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.tag{background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 13px;font-size:13px;color:var(--muted)}
+.tag b{color:var(--ink)}
+
+.layout{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:210px 1fr;gap:34px;padding:32px 24px 80px}
+.toc{position:sticky;top:20px;align-self:start;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:18px 16px;font-size:14px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.toc h3{margin:0 0 10px;font-size:12px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.toc a{display:block;color:var(--ink);text-decoration:none;padding:7px 10px;border-radius:9px;margin:2px 0}
+.toc a:hover{background:var(--accent-soft);color:var(--accent)}
+.toc a .n{color:var(--muted);font-size:12px;margin-right:7px}
+.toc .foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+main{min-width:0}
+
+section{scroll-margin-top:20px;margin-bottom:52px}
+.sec-head{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.sec-num{flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  font-weight:800;font-size:17px;color:#fff;background:var(--accent)}
+.sec-head.v .sec-num{background:var(--v)} .sec-head.m .sec-num{background:var(--m)}
+h2{font-size:27px;margin:0;letter-spacing:.01em}
+.sec-desc{color:var(--muted);margin:0 0 22px;font-size:15px}
+h3{font-size:19px;margin:30px 0 10px;padding-left:11px;border-left:4px solid var(--accent)}
+section.v h3{border-color:var(--v)} section.m h3{border-color:var(--m)}
+p{margin:0 0 14px}
+.lead{font-size:17px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);
+  border-radius:0 14px 14px 0;padding:14px 18px;margin:0 0 22px}
+section.v .lead{border-left-color:var(--v)} section.m .lead{border-left-color:var(--m)}
+b.hl{background:linear-gradient(transparent 62%,#FDE68A 62%);padding:0 2px}
+
+figure{margin:18px 0 24px;background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:18px;box-shadow:0 2px 10px rgba(15,23,42,.04);text-align:center}
+figure svg{max-width:100%;height:auto}
+figcaption{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6}
+.fig-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0 24px}
+.fig-row figure{margin:0;padding:12px}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.mini{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px}
+.mini .t{font-weight:800;margin-bottom:6px;font-size:15px}
+.mini .d{color:var(--muted);font-size:14px;line-height:1.7}
+.mini.v{border-top:4px solid var(--v)} .mini.m{border-top:4px solid var(--m)}
+.note{border-radius:14px;padding:14px 18px;margin:16px 0;font-size:15px}
+.note.warn{background:var(--warn-soft);border:1px solid #FECACA;color:#7F1D1D}
+.note.ok{background:var(--ok-soft);border:1px solid #BBF7D0;color:#14532D}
+.note.info{background:var(--accent-soft);border:1px solid #99F6E4;color:#134E4A}
+.note .h{font-weight:800;display:block;margin-bottom:4px}
+.note.warn .h::before{content:"⚠ ";}
+.note.ok .h::before{content:"✓ ";}
+.note.info .h::before{content:"💡 ";}
+
+pre{background:var(--code);color:#E2E8F0;border-radius:14px;padding:16px 18px;overflow-x:auto;
+  font-size:13.5px;line-height:1.7;margin:12px 0;border:1px solid #1E293B}
+pre .k{color:#93C5FD} pre .s{color:#FDBA74} pre .c{color:#64748B} pre .f{color:#C4B5FD}
+.codebar{background:#1E293B;color:#94A3B8;font-size:12px;padding:6px 16px;border-radius:14px 14px 0 0;
+  margin:12px 0 -12px;position:relative;top:12px;font-family:inherit}
+code.inl{background:var(--codebg);color:#0F172A;padding:2px 6px;border-radius:6px;font-size:.9em}
+
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14.5px;margin:16px 0}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:#F8FAFC;font-weight:800;font-size:13px;color:var(--muted);letter-spacing:.03em}
+td:first-child{font-weight:700}
+table th.v,table td.v{background:#F5F9FF} table th.m,table td.m{background:#FFF8F2}
+.tsmall{font-size:12.5px}
+.tsmall th,.tsmall td{padding:8px 10px}
+
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:0;margin:12px 0;overflow:hidden}
+summary{cursor:pointer;padding:14px 18px;font-weight:700;background:#F8FAFC;list-style:none;display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--accent);font-size:18px;transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:4px 18px 16px;border-top:1px solid var(--line)}
+.q{background:var(--accent-soft);border-radius:10px;padding:11px 14px;margin:12px 0;font-size:15px}
+
+.demo{background:#fff;border:2px dashed var(--line);border-radius:16px;padding:18px;margin:18px 0}
+.demo h4{margin:0 0 4px;font-size:16px}
+.demo .hint{font-size:13px;color:var(--muted);margin-bottom:14px}
+.slots{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;min-height:66px;margin-bottom:12px}
+.slot{width:56px;height:52px;border-radius:10px;display:grid;place-items:center;font-weight:800;
+  font-family:monospace;font-size:15px;border:2px solid var(--v-line);background:var(--v-soft);color:var(--v)}
+.slot.empty{border-style:dashed;border-color:#CBD5E1;background:#F8FAFC;color:#CBD5E1}
+.slot.hot{border-color:var(--m-line);background:var(--m-soft);color:var(--m)}
+.slot.idx{width:56px;height:20px;border:none;background:none;color:var(--muted);font-size:11px;font-weight:400}
+.btn{border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;
+  font-family:inherit;background:var(--v);color:#fff;margin-right:8px}
+.btn.m{background:var(--m)} .btn.g{background:var(--accent)} .btn.ghost{background:#F1F5F9;color:var(--ink)}
+.stat{font-size:13px;color:var(--muted);margin-top:10px;font-family:monospace}
+.stat b{color:var(--v)}
+input.txt{border:2px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;font-family:inherit;width:150px}
+.out{background:#F8FAFC;border-radius:10px;padding:11px 14px;margin-top:12px;font-size:14px;min-height:44px}
+
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;margin-right:6px}
+.pill.v{background:var(--v-soft);color:var(--v)} .pill.m{background:var(--m-soft);color:var(--m)}
+.pill.g{background:var(--accent-soft);color:var(--accent)}
+.rule{height:1px;background:var(--line);margin:34px 0}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 20px 44px;border-top:1px solid var(--line)}
+.cheat{font-size:13.5px}
+.cheat code{font-size:12.5px}
+@media(max-width:860px){.layout{grid-template-columns:1fr;padding:20px 16px 60px}.toc{position:static}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94A3B8"/></marker>
+<marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2563EB"/></marker>
+<marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#EA580C"/></marker>
+<marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#DC2626"/></marker>
+<marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0F766E"/></marker>
+</defs></svg>
+
+<header class="hero">
+  <div class="kicker">給國中生的第二本 C++ 容器小課本</div>
+  <h1>STL 入門 ②：<span class="v">自動排好的</span>點名板<br>與<span class="m">永遠最急的</span>待辦箱</h1>
+  <p class="sub">上一冊學會「照順序放」和「喊名字查」。<br>這一冊再借兩個更聰明的盒子：<b>一個會自己排好、不收重複</b>，<b>一個永遠把最急的推到最上面</b>。</p>
+  <svg viewBox="0 0 680 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="set 與 priority_queue 兩個新容器對照圖">
+    <rect x="14" y="20" width="316" height="172" rx="16" fill="#fff" stroke="#93C5FD" stroke-width="2"/>
+    <text x="172" y="46" text-anchor="middle" font-size="15" font-weight="700" fill="#2563EB">set｜會自動排好的點名板</text>
+    <g>
+      <rect x="36" y="66" width="52" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+      <rect x="94" y="66" width="52" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+      <rect x="152" y="66" width="52" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+      <rect x="210" y="66" width="52" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+      <rect x="268" y="66" width="44" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+      <g font-size="15" font-weight="700" fill="#1E40AF" text-anchor="middle"><text x="62" y="95">1</text><text x="120" y="95">3</text><text x="178" y="95">5</text><text x="236" y="95">7</text><text x="290" y="95">9</text></g>
+    </g>
+    <text x="172" y="140" text-anchor="middle" font-size="12.5" fill="#6B7280">隨便丟進去 → 自動由小到大排好</text>
+    <text x="172" y="164" text-anchor="middle" font-size="12.5" fill="#2563EB" font-weight="700">同樣的只留一個</text>
+    <text x="172" y="184" text-anchor="middle" font-size="11.5" fill="#94A3B8">沒有「第幾格」這回事</text>
+
+    <rect x="350" y="20" width="316" height="172" rx="16" fill="#fff" stroke="#FDBA74" stroke-width="2"/>
+    <text x="508" y="46" text-anchor="middle" font-size="15" font-weight="700" fill="#EA580C">priority_queue｜最急的待辦箱</text>
+    <g>
+      <rect x="404" y="60" width="208" height="34" rx="8" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5"/>
+      <rect x="404" y="100" width="208" height="28" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <rect x="404" y="134" width="208" height="28" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="424" y="83" font-size="14" font-weight="800" fill="#9A3412">9　最急！</text>
+      <text x="628" y="83" text-anchor="end" font-size="11.5" fill="#EA580C" font-weight="700">top()</text>
+      <text x="424" y="120" font-size="12.5" fill="#94A3B8">5</text>
+      <text x="424" y="154" font-size="12.5" fill="#94A3B8">3　…</text>
+    </g>
+    <text x="508" y="184" text-anchor="middle" font-size="12.5" fill="#EA580C" font-weight="700">只看得見最上面那張</text>
+  </svg>
+  <div class="tags">
+    <span class="tag">適合：<b>讀過第一冊的人</b></span>
+    <span class="tag">重點：<b>set</b> · <b>priority_queue</b></span>
+    <span class="tag">共 <b>21 張</b>示意插圖</span>
+    <span class="tag">附 <b>4 題</b>小練習 + 可動手小程式</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <h3>目錄</h3>
+  <a href="#ch0"><span class="n">00</span>先接上上一冊</a>
+  <a href="#ch1"><span class="n">01</span>set：自動排好的點名板</a>
+  <a href="#ch2"><span class="n">02</span>priority_queue：最急的待辦箱</a>
+  <a href="#ch3"><span class="n">03</span>什麼時候用哪一個</a>
+  <a href="#ch4"><span class="n">04</span>一頁速查 &amp; 常見誤用</a>
+  <a href="#app"><span class="n">＋</span>附錄：兩個綜合範例</a>
+  <div class="foot">讀完約 20 分鐘<br>每個單元都能單獨看</div>
+</nav>
+
+<main>
+
+<!-- ================= CH0 ================= -->
+<section id="ch0">
+  <div class="sec-head"><span class="sec-num">0</span><h2>先接上上一冊</h2></div>
+  <p class="sec-desc">一頁就好。看完就知道這兩個新盒子跟舊的有什麼不一樣。</p>
+
+  <div class="lead">STL 是<b class="hl">別人已經寫好的收納工具組</b>。上一冊借了兩個：<code class="inl">vector</code>（一排編了號的格子）和 <code class="inl">unordered_map</code>（喊名字的抽屜櫃）。<br>這一冊再借兩個：<code class="inl">set</code> 和 <code class="inl">priority_queue</code>——<b>它們都沒有「第幾格」</b>。</div>
+
+  <figure>
+    <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STL 工具箱裡的四個容器，前兩個是上一冊，後兩個是這一冊">
+      <rect x="248" y="18" width="144" height="40" rx="12" fill="#0F766E"/>
+      <text x="320" y="44" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">STL 工具箱</text>
+      <line x1="290" y1="58" x2="90" y2="88" stroke="#94A3B8" stroke-width="2" marker-end="url(#aG)"/>
+      <line x1="310" y1="58" x2="235" y2="88" stroke="#94A3B8" stroke-width="2" marker-end="url(#aG)"/>
+      <line x1="350" y1="58" x2="405" y2="88" stroke="#2563EB" stroke-width="2.5" marker-end="url(#aB)"/>
+      <line x1="370" y1="58" x2="550" y2="88" stroke="#EA580C" stroke-width="2.5" marker-end="url(#aO)"/>
+      <text x="164" y="76" text-anchor="middle" font-size="11" fill="#94A3B8">上一冊</text>
+      <text x="478" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">這一冊 ★</text>
+
+      <rect x="16" y="92" width="144" height="88" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="88" y="118" text-anchor="middle" font-size="14" font-weight="800" fill="#6B7280">vector</text>
+      <text x="88" y="140" text-anchor="middle" font-size="11.5" fill="#94A3B8">一排編了號的格子</text>
+      <text x="88" y="160" text-anchor="middle" font-size="11.5" fill="#94A3B8">照你放的順序</text>
+
+      <rect x="168" y="92" width="144" height="88" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="240" y="118" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6B7280">unordered_map</text>
+      <text x="240" y="140" text-anchor="middle" font-size="11.5" fill="#94A3B8">喊名字的抽屜櫃</text>
+      <text x="240" y="160" text-anchor="middle" font-size="11.5" fill="#94A3B8">名字 → 資料</text>
+
+      <rect x="328" y="92" width="144" height="88" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+      <text x="400" y="118" text-anchor="middle" font-size="14" font-weight="800" fill="#1E40AF">set</text>
+      <text x="400" y="140" text-anchor="middle" font-size="11.5" fill="#1E40AF">自動排好的點名板</text>
+      <text x="400" y="160" text-anchor="middle" font-size="11.5" fill="#1E40AF">重複的不收</text>
+
+      <rect x="480" y="92" width="144" height="88" rx="12" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5"/>
+      <text x="552" y="118" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9A3412">priority_queue</text>
+      <text x="552" y="140" text-anchor="middle" font-size="11.5" fill="#9A3412">最急的待辦箱</text>
+      <text x="552" y="160" text-anchor="middle" font-size="11.5" fill="#9A3412">只看最上面</text>
+    </svg>
+    <figcaption>圖 0-1｜灰色是上一冊、彩色是這一冊。四個盒子都從同一個工具箱拿出來。</figcaption>
+  </figure>
+
+  <h3>你已經會的，快速對個焦</h3>
+  <p>上一冊的兩個盒子，都是「<b>你說要哪一個，它就給你哪一個</b>」：一個靠號碼、一個靠名字。</p>
+  <div class="fig-row">
+    <figure>
+      <svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vector 靠號碼拿第 2 格">
+        <rect x="16" y="24" width="48" height="44" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+        <rect x="70" y="24" width="48" height="44" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+        <rect x="124" y="24" width="48" height="44" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+        <rect x="178" y="24" width="48" height="44" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+        <g font-size="14" fill="#6B7280" text-anchor="middle"><text x="40" y="52">10</text><text x="94" y="52">20</text><text x="148" y="52">30</text><text x="202" y="52">40</text></g>
+        <g font-size="11" fill="#94A3B8" text-anchor="middle"><text x="40" y="84">0</text><text x="94" y="84">1</text><text x="148" y="84">2</text><text x="202" y="84">3</text></g>
+        <text x="120" y="98" text-anchor="middle" font-size="11" fill="#6B7280">v[2] → 30，靠號碼</text>
+      </svg>
+      <figcaption>舊：<code>vector</code> 靠「第幾格」</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="unordered_map 靠名字查資料">
+        <rect x="14" y="20" width="212" height="28" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+        <rect x="14" y="54" width="212" height="28" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+        <text x="28" y="39" font-size="12" fill="#6B7280">小美</text>
+        <text x="212" y="39" text-anchor="end" font-size="12" fill="#6B7280">87</text>
+        <text x="28" y="73" font-size="12" fill="#6B7280">阿宏</text>
+        <text x="212" y="73" text-anchor="end" font-size="12" fill="#6B7280">75</text>
+        <text x="120" y="98" text-anchor="middle" font-size="11" fill="#6B7280">喊名字就查得到</text>
+      </svg>
+      <figcaption>舊：<code>unordered_map</code> 靠「名字」</figcaption>
+    </figure>
+  </div>
+
+  <div class="note info"><span class="h">這一冊的關鍵差異</span>新來的兩個盒子<b>都不給你「第幾格」，也不給你「名字」</b>。它們自己決定東西放哪裡：<code class="inl">set</code> 決定「全部由小到大排好」；<code class="inl">priority_queue</code> 決定「最急的永遠在最上面」。<br>你要做的就是：<b>放進去，然後問它現在輪到誰</b>。</div>
+
+  <figure>
+    <svg viewBox="0 0 560 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="兩個新盒子都沒有第幾格，寫中括號索引會被打叉">
+      <rect x="30" y="26" width="230" height="70" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+      <text x="145" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1E40AF">set</text>
+      <text x="145" y="76" text-anchor="middle" font-size="16" font-weight="800" fill="#DC2626">s[2]  ✗</text>
+      <rect x="300" y="26" width="230" height="70" rx="12" fill="#FFEDD5" stroke="#EA580C" stroke-width="2"/>
+      <text x="415" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#9A3412">priority_queue</text>
+      <text x="415" y="76" text-anchor="middle" font-size="16" font-weight="800" fill="#DC2626">pq[2]  ✗</text>
+      <text x="280" y="114" text-anchor="middle" font-size="12" fill="#6B7280">這兩個都沒有「第 2 格」可以拿</text>
+    </svg>
+    <figcaption>圖 0-2｜先有心理準備：上一冊最好用的 <code>[ ]</code>，這一冊兩個盒子都沒有。</figcaption>
+  </figure>
+</section>
+
+<div class="rule"></div>
+
+<!-- ================= CH1 ================= -->
+<section id="ch1" class="v">
+  <div class="sec-head v"><span class="sec-num">1</span><h2>set：會自動排好、不收重複的點名板</h2></div>
+  <p class="sec-desc">它幫你做兩件事：自動排整齊、同樣的只留一個。代價是——沒有號碼格。</p>
+
+  <div class="lead"><code class="inl">set</code> 像<b class="hl">一塊會自己整理好的點名板</b>：你隨便把東西丟進去，它立刻排成由小到大；<b>同一個再丟一次，會被靜靜擋下來</b>，板上還是一個。</div>
+
+  <h3>1-1　隨便丟，它自己排好</h3>
+  <figure>
+    <svg viewBox="0 0 640 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同一批數字，vector 保留放入順序並有門牌，set 自動排成由小到大且不標號">
+      <rect x="8" y="8" width="624" height="94" rx="12" fill="#F8FAFC" stroke="#E7E2D8" stroke-width="2"/>
+      <text x="24" y="28" font-size="12.5" font-weight="700" fill="#6B7280">第一冊 vector｜你放什麼順序，就留什麼順序；格子有門牌 0~4</text>
+      <g>
+        <rect x="40" y="40" width="52" height="42" rx="8" fill="#fff" stroke="#CBD5E1" stroke-width="2"/>
+        <rect x="98" y="40" width="52" height="42" rx="8" fill="#fff" stroke="#CBD5E1" stroke-width="2"/>
+        <rect x="156" y="40" width="52" height="42" rx="8" fill="#fff" stroke="#CBD5E1" stroke-width="2"/>
+        <rect x="214" y="40" width="52" height="42" rx="8" fill="#fff" stroke="#CBD5E1" stroke-width="2"/>
+        <rect x="272" y="40" width="52" height="42" rx="8" fill="#fff" stroke="#CBD5E1" stroke-width="2"/>
+        <g font-size="15" font-weight="700" fill="#6B7280" text-anchor="middle"><text x="66" y="67">7</text><text x="124" y="67">3</text><text x="182" y="67">9</text><text x="240" y="67">1</text><text x="298" y="67">5</text></g>
+        <g font-size="11" fill="#94A3B8" text-anchor="middle"><text x="66" y="94">0</text><text x="124" y="94">1</text><text x="182" y="94">2</text><text x="240" y="94">3</text><text x="298" y="94">4</text></g>
+      </g>
+      <text x="360" y="60" font-size="12.5" fill="#6B7280">可以喊「第 2 格」→ 9</text>
+      <text x="360" y="82" font-size="12" fill="#94A3B8">順序聽你的</text>
+
+      <rect x="8" y="110" width="624" height="126" rx="12" fill="#fff" stroke="#93C5FD" stroke-width="2.5"/>
+      <text x="24" y="130" font-size="12.5" font-weight="800" fill="#2563EB">這一冊 set｜不管先後，自己排成由小到大，而且不標號</text>
+      <g>
+        <rect x="24" y="150" width="44" height="42" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" transform="rotate(-8 46 171)"/>
+        <rect x="72" y="154" width="44" height="42" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" transform="rotate(6 94 175)"/>
+        <rect x="120" y="148" width="44" height="42" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" transform="rotate(-4 142 169)"/>
+        <rect x="168" y="156" width="44" height="42" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" transform="rotate(7 190 177)"/>
+        <rect x="216" y="150" width="44" height="42" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" transform="rotate(-6 238 171)"/>
+        <g font-size="15" font-weight="700" fill="#6B7280" text-anchor="middle"><text x="46" y="178">7</text><text x="94" y="182">3</text><text x="142" y="176">9</text><text x="190" y="184">1</text><text x="238" y="178">5</text></g>
+      </g>
+      <line x1="272" y1="172" x2="340" y2="172" stroke="#EA580C" stroke-width="3" marker-end="url(#aO)"/>
+      <text x="306" y="158" text-anchor="middle" font-size="13" font-weight="800" fill="#EA580C">insert</text>
+      <text x="306" y="196" text-anchor="middle" font-size="11" fill="#6B7280">交給 set</text>
+      <g>
+        <rect x="352" y="150" width="44" height="44" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="400" y="150" width="44" height="44" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="448" y="150" width="44" height="44" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="496" y="150" width="44" height="44" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="544" y="150" width="44" height="44" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <g font-size="16" font-weight="800" fill="#1E40AF" text-anchor="middle"><text x="374" y="180">1</text><text x="422" y="180">3</text><text x="470" y="180">5</text><text x="518" y="180">7</text><text x="566" y="180">9</text></g>
+      </g>
+      <path d="M60 142 Q310 210 566 142" fill="none" stroke="#15803D" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#aT)"/>
+      <text x="470" y="222" text-anchor="middle" font-size="12.5" font-weight="800" fill="#15803D">✓ 自動排好，不用你動手</text>
+      <text x="310" y="252" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563EB">同一批數字：vector 留住你的順序（有門牌），set 自己重排（沒有門牌）。</text>
+    </svg>
+    <figcaption>圖 1-1｜上下對照：上一冊的 <code>vector</code> 聽你的，這一冊的 <code>set</code> 聽它自己的（由小到大）。</figcaption>
+  </figure>
+
+  <div class="codebar">最小程式（C++11）</div>
+<pre><span class="k">#include</span> <span class="s">&lt;iostream&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;set&gt;</span>
+<span class="k">using namespace</span> std;
+
+<span class="k">int</span> <span class="f">main</span>() {
+    set&lt;<span class="k">int</span>&gt; s;
+    s.<span class="f">insert</span>(7);            <span class="c">// 隨便丟</span>
+    s.<span class="f">insert</span>(3);
+    s.<span class="f">insert</span>(9);
+    s.<span class="f">insert</span>(1);
+    s.<span class="f">insert</span>(5);
+
+    <span class="k">for</span> (<span class="k">int</span> x : s)          <span class="c">// 一個一個看過去</span>
+        cout &lt;&lt; x &lt;&lt; <span class="s">" "</span>; <span class="c">// 1 3 5 7 9</span>
+}</pre>
+  <div class="note info"><span class="h">放進去用 <code>insert</code>，不是 <code>push_back</code></span><code class="inl">set</code> 沒有「尾巴」可以接——它自己會找位置，所以動詞是「<b>放進來</b>」<code class="inl">insert()</code>。<code class="inl">push_back</code> 是 <code class="inl">vector</code> 專用的；<code class="inl">set</code> 也沒有 <code class="inl">at()</code> 和 <code class="inl">[ ]</code>，別把上一冊的按鈕直接搬過來。</div>
+
+  <h3>1-2　同樣的只留一個</h3>
+  <figure>
+    <svg viewBox="0 0 620 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="重複的 5 再丟一次被擋下，點名板沒有變多">
+      <rect x="20" y="34" width="300" height="76" rx="12" fill="#fff" stroke="#2563EB" stroke-width="2.5"/>
+      <text x="170" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#2563EB">點名板上已經有 5 了</text>
+      <g>
+        <rect x="34" y="52" width="48" height="44" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="88" y="52" width="48" height="44" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="142" y="52" width="48" height="44" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="196" y="52" width="48" height="44" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="250" y="52" width="48" height="44" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <g font-size="16" font-weight="800" fill="#1E40AF" text-anchor="middle"><text x="58" y="81">1</text><text x="112" y="81">3</text><text x="166" y="81">5</text><text x="220" y="81">7</text><text x="274" y="81">9</text></g>
+      </g>
+      <rect x="352" y="52" width="60" height="52" rx="9" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.5"/>
+      <text x="382" y="86" text-anchor="middle" font-size="19" font-weight="800" fill="#DC2626">5</text>
+      <line x1="418" y1="78" x2="466" y2="78" stroke="#DC2626" stroke-width="3" marker-end="url(#aR)"/>
+      <text x="442" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626">insert(5)</text>
+      <path d="M478 56 L510 100 M510 56 L478 100" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+      <text x="494" y="126" text-anchor="middle" font-size="12" font-weight="800" fill="#DC2626">擋下！</text>
+      <text x="310" y="146" text-anchor="middle" font-size="12.5" fill="#6B7280">程式不會當掉、不會警告，板子還是 5 個：<b>重複的被安靜忽略</b>。</text>
+    </svg>
+    <figcaption>圖 1-2｜<code>insert(5)</code> 第二次什麼也沒做。這正是它好用的地方，也是最容易被誤會的地方。</figcaption>
+  </figure>
+
+  <div class="grid3">
+    <div class="mini v"><div class="t">放進去 <code>insert(x)</code></div><div class="d">丟一個進去，它自己找位置排好；重複的直接擋下。</div></div>
+    <div class="mini v"><div class="t">問在不在 <code>count(x)</code></div><div class="d">回 <b>1</b> 代表在、<b>0</b> 代表不在。不會改動板子。</div></div>
+    <div class="mini v"><div class="t">拿掉 <code>erase(x)</code>　·　幾個 <code>size()</code> / <code>empty()</code></div><div class="d">用「內容」拿掉，不是用第幾格。空的時候 <code>empty()</code> 回 true。</div></div>
+  </div>
+
+  <h3>1-3　沒有「第幾格」怎麼辦？</h3>
+  <figure>
+    <svg viewBox="0 0 620 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="set 不能用中括號索引，改用 count 或範圍 for">
+      <text x="150" y="24" text-anchor="middle" font-size="12.5" font-weight="800" fill="#DC2626">✗ 想直接拿第 3 個</text>
+      <rect x="30" y="38" width="240" height="52" rx="10" fill="#FEE2E2" stroke="#FECACA" stroke-width="2"/>
+      <text x="150" y="71" text-anchor="middle" font-size="17" font-weight="800" fill="#B91C1C">cout &lt;&lt; s[2];</text>
+      <text x="150" y="106" text-anchor="middle" font-size="12" fill="#6B7280">set 沒有號碼，編譯就過不了</text>
+
+      <text x="470" y="24" text-anchor="middle" font-size="12.5" font-weight="800" fill="#15803D">✓ 換個問法</text>
+      <rect x="340" y="38" width="250" height="52" rx="10" fill="#DCFCE7" stroke="#BBF7D0" stroke-width="2"/>
+      <text x="465" y="64" text-anchor="middle" font-size="13.5" font-weight="700" fill="#14532D">if (s.count(5)) …</text>
+      <text x="465" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#14532D">for (int x : s) …</text>
+      <text x="470" y="106" text-anchor="middle" font-size="12" fill="#6B7280">問「在不在」，或一格格看過去</text>
+      <text x="310" y="140" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">口訣：別問「第幾個」，改問「有沒有」和「全部走一遍」。</text>
+    </svg>
+    <figcaption>圖 1-3｜<code>set</code> 把「位置」這件事藏起來了，換成兩種新問法。</figcaption>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 560 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="範圍 for 一格格走過排好的 set">
+      <g>
+        <rect x="40" y="28" width="62" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="110" y="28" width="62" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="180" y="28" width="62" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="250" y="28" width="62" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="320" y="28" width="62" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <g font-size="16" font-weight="800" fill="#1E40AF" text-anchor="middle"><text x="71" y="58">1</text><text x="141" y="58">3</text><text x="211" y="58">5</text><text x="281" y="58">7</text><text x="351" y="58">9</text></g>
+      </g>
+      <line x1="40" y1="18" x2="382" y2="18" stroke="#15803D" stroke-width="2.5" marker-end="url(#aT)"/>
+      <text x="211" y="12" text-anchor="middle" font-size="12" font-weight="700" fill="#15803D">for (int x : s) 從頭走到尾</text>
+      <g font-size="13" fill="#15803D" text-anchor="middle"><text x="71" y="96">✓</text><text x="141" y="96">✓</text><text x="211" y="96">✓</text><text x="281" y="96">✓</text><text x="351" y="96">✓</text></g>
+      <text x="470" y="58" text-anchor="middle" font-size="12" fill="#6B7280">走出來一定</text>
+      <text x="470" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#2563EB">由小到大</text>
+    </svg>
+    <figcaption>圖 1-4｜範圍 for 走 <code>set</code>，順序永遠是排好的那個順序。</figcaption>
+  </figure>
+
+  <h3>1-4　三個一定要躲開的坑</h3>
+  <div class="note warn"><span class="h">坑 1：寫 <code>s[2]</code> 想拿第 3 個</span><code class="inl">set</code> 根本沒有號碼格，這樣寫<b>編譯就直接失敗</b>，不是印出怪數字。<br>✓ 改：用 <code class="inl">count(5)</code> 問在不在，或用範圍 for 全部走過。</div>
+  <div class="note warn"><span class="h">坑 2：以為重複 <code>insert</code> 會「加第二筆」</span>它會<b>安靜地什麼都不做</b>，不警告也不當掉。你以為加了兩筆，其實筆數沒變。<br>✓ 改：先認清「<b>一個值只配一格</b>」；真的想留兩次，那是 <code class="inl">vector</code> 的工作。</div>
+  <div class="note warn"><span class="h">坑 3：以為印出來會照你放進去的順序</span><code class="inl">set</code> 的順序<b>由它自己決定（由小到大）</b>，跟你 <code class="inl">insert</code> 的先後無關。<br>✓ 改：需要「原本的先後」就用 <code class="inl">vector</code> 另外記一份。</div>
+
+  <details>
+    <summary>選配補充：字串排起來跟你想的不一樣（可跳過）</summary>
+    <div class="body">
+      <p><code class="inl">set&lt;string&gt;</code> 是一個字一個字比，不是比「數字大小」。所以 <code class="inl">"10"</code> 會排在 <code class="inl">"2"</code> <b>前面</b>（因為先比到 <code class="inl">'1'</code> 比 <code class="inl">'2'</code> 小）。</p>
+      <p>入門先記這句就夠：<b>想比數字大小，就放數字進去，別把數字寫成字串</b>。</p>
+    </div>
+  </details>
+
+  <h3>1-5　動手玩：丟數字，看它自己排好</h3>
+  <div class="demo">
+    <h4>set 小實驗</h4>
+    <div class="hint">輸入一個數字丟進去。試試看丟重複的，觀察它會不會變多。</div>
+    <div class="slots" id="sSlots"></div>
+    <input class="txt" id="sInput" type="number" placeholder="例如 5" value="5">
+    <button class="btn" onclick="sInsert()">insert 丟進去</button>
+    <button class="btn ghost" onclick="sClear()">清空</button>
+    <div class="stat" id="sStat"></div>
+    <div class="out" id="sOut">還沒丟東西進去。</div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ================= CH2 ================= -->
+<section id="ch2" class="m">
+  <div class="sec-head m"><span class="sec-num">2</span><h2>priority_queue：永遠把最急的推到最上面</h2></div>
+  <p class="sec-desc">它只保證一件事：最上面那張永遠是最急的。其它都不管。</p>
+
+  <div class="lead"><code class="inl">priority_queue</code> 像<b class="hl">一疊待辦卡，最急的那張永遠浮在最上面</b>。你只能看最上面、拿走最上面；拿走後，下一張才浮上來。<br>它不是排隊——<b>不是先來先處理，是「最急的先處理」</b>。</div>
+
+  <h3>2-1　最急的會自己浮上來</h3>
+  <figure>
+    <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="五張輕重不同的卡片丟進待辦箱，數字最大的 9 浮到最上面">
+      <text x="118" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#6B7280">隨便丟的五張卡（數字＝急迫度）</text>
+      <g>
+        <rect x="18" y="36" width="46" height="42" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+        <rect x="70" y="36" width="46" height="42" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+        <rect x="122" y="36" width="46" height="42" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+        <rect x="174" y="36" width="46" height="42" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+        <rect x="226" y="36" width="46" height="42" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+        <g font-size="16" font-weight="700" fill="#6B7280" text-anchor="middle"><text x="41" y="63">3</text><text x="93" y="63">8</text><text x="145" y="63">1</text><text x="197" y="63">9</text><text x="249" y="63">5</text></g>
+      </g>
+      <line x1="286" y1="60" x2="358" y2="60" stroke="#EA580C" stroke-width="3" marker-end="url(#aO)"/>
+      <text x="322" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="#EA580C">push</text>
+      <text x="322" y="86" text-anchor="middle" font-size="11" fill="#6B7280">全部放進去</text>
+
+      <rect x="374" y="26" width="246" height="140" rx="14" fill="#fff" stroke="#EA580C" stroke-width="2.5"/>
+      <text x="497" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#EA580C">待辦箱（只看得到最上面）</text>
+      <rect x="392" y="34" width="210" height="38" rx="8" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5"/>
+      <text x="412" y="59" font-size="15" font-weight="800" fill="#9A3412">9　最急！</text>
+      <text x="586" y="59" text-anchor="end" font-size="12" font-weight="800" fill="#EA580C">top()</text>
+      <rect x="392" y="78" width="210" height="28" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <rect x="392" y="112" width="210" height="28" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="412" y="97" font-size="12.5" fill="#94A3B8">8</text>
+      <text x="412" y="131" font-size="12.5" fill="#94A3B8">5　…（下面的順序別管）</text>
+      <text x="320" y="182" text-anchor="middle" font-size="12.5" font-weight="700" fill="#EA580C">不管你先丟誰，最大的 9 一定浮到最上面。</text>
+    </svg>
+    <figcaption>圖 2-1｜<code>push</code> 放進去，最急的自動浮上來；盒子只保證「最上面那張」。</figcaption>
+  </figure>
+
+  <div class="codebar">最小程式（C++11）</div>
+<pre><span class="k">#include</span> <span class="s">&lt;iostream&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;queue&gt;</span>
+<span class="k">using namespace</span> std;
+
+<span class="k">int</span> <span class="f">main</span>() {
+    priority_queue&lt;<span class="k">int</span>&gt; pq;
+    pq.<span class="f">push</span>(3);
+    pq.<span class="f">push</span>(8);
+    pq.<span class="f">push</span>(1);
+    pq.<span class="f">push</span>(9);
+    pq.<span class="f">push</span>(5);
+
+    cout &lt;&lt; pq.<span class="f">top</span>() &lt;&lt; <span class="s">"\n"</span>;  <span class="c">// 9，最上面那張</span>
+    pq.<span class="f">pop</span>();                    <span class="c">// 拿走，8 浮上來</span>
+    cout &lt;&lt; pq.<span class="f">top</span>() &lt;&lt; <span class="s">"\n"</span>;  <span class="c">// 8</span>
+}</pre>
+  <div class="note info"><span class="h">四個動詞就夠了</span><code class="inl">push(x)</code> 放進去、<code class="inl">top()</code> 看最上面、<code class="inl">pop()</code> 拿走最上面、<code class="inl">empty()</code> 問是不是空了。<br>注意是 <b><code>top()</code></b>，不是 <code>front()</code> 也不是 <code>back()</code>。</div>
+
+  <h3>2-2　先看、再拿：兩步不能顛倒</h3>
+  <figure>
+    <svg viewBox="0 0 620 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="top 先讀最上面，pop 拿走後下一張浮上來">
+      <text x="104" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#0F766E">① top() 先看</text>
+      <rect x="20" y="34" width="168" height="96" rx="12" fill="#fff" stroke="#EA580C" stroke-width="2"/>
+      <rect x="34" y="46" width="140" height="32" rx="7" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5"/>
+      <rect x="34" y="84" width="140" height="28" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="50" y="68" font-size="14" font-weight="800" fill="#9A3412">9</text>
+      <text x="50" y="103" font-size="12" fill="#94A3B8">8</text>
+      <text x="104" y="146" text-anchor="middle" font-size="12" fill="#6B7280">讀到 9，箱子沒變</text>
+
+      <line x1="196" y1="82" x2="244" y2="82" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#aG)"/>
+      <text x="220" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="#0F766E">② pop()</text>
+
+      <text x="320" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#0F766E">③ 下一張浮上來</text>
+      <rect x="252" y="34" width="168" height="96" rx="12" fill="#fff" stroke="#EA580C" stroke-width="2"/>
+      <rect x="266" y="46" width="140" height="32" rx="7" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5"/>
+      <rect x="266" y="84" width="140" height="28" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="282" y="68" font-size="14" font-weight="800" fill="#9A3412">8</text>
+      <text x="282" y="103" font-size="12" fill="#94A3B8">5</text>
+      <text x="336" y="146" text-anchor="middle" font-size="12" fill="#6B7280">9 被拿走，8 補位</text>
+
+      <rect x="446" y="34" width="156" height="96" rx="12" fill="#FEE2E2" stroke="#FECACA" stroke-width="2"/>
+      <text x="524" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#B91C1C">常見錯覺</text>
+      <text x="524" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#B91C1C">pop() 不會</text>
+      <text x="524" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#B91C1C">把 9 交給你！</text>
+      <text x="310" y="168" text-anchor="middle" font-size="12.5" font-weight="700" fill="#EA580C">想拿到值，一定要先 top() 存起來，再 pop()。</text>
+    </svg>
+    <figcaption>圖 2-2｜<code>pop()</code> 只負責「拿走」，不回傳任何東西。這是全單元最容易錯的一行。</figcaption>
+  </figure>
+
+  <div class="grid3">
+    <div class="mini m"><div class="t">✗ <code>int x = pq.pop();</code></div><div class="d">編譯錯。<code>pop()</code> 不給你值，它只是把最上面丟掉。</div></div>
+    <div class="mini m"><div class="t">✓ 正確兩行</div><div class="d"><code>int x = pq.top();</code><br><code>pq.pop();</code></div></div>
+    <div class="mini m"><div class="t">✓ 全部處理完</div><div class="d"><code>while (!pq.empty()) {</code> 先 top 再 pop <code>}</code></div></div>
+  </div>
+
+  <h3>2-3　它不是排隊，也不給你全部</h3>
+  <figure>
+    <svg viewBox="0 0 620 165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="先進先出的排隊與最急先處理的待辦箱對比">
+      <text x="150" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6B7280">✗ 誤以為：排隊＝先來先處理</text>
+      <rect x="20" y="34" width="260" height="76" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <g font-size="12.5" fill="#6B7280" text-anchor="middle">
+        <text x="62" y="62">3</text><text x="112" y="62">8</text><text x="162" y="62">1</text><text x="212" y="62">9</text>
+        <text x="62" y="90">先</text><text x="212" y="90">後</text>
+      </g>
+      <line x1="30" y1="100" x2="270" y2="100" stroke="#94A3B8" stroke-width="2" marker-end="url(#aG)"/>
+      <text x="150" y="130" text-anchor="middle" font-size="12" fill="#DC2626">若照先來順序，會先處理 3 ✗</text>
+
+      <text x="470" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="#EA580C">✓ 其實：最急的先處理</text>
+      <rect x="340" y="34" width="260" height="76" rx="12" fill="#FFEDD5" stroke="#EA580C" stroke-width="2"/>
+      <rect x="356" y="48" width="228" height="30" rx="7" fill="#fff" stroke="#EA580C" stroke-width="2.5"/>
+      <text x="372" y="69" font-size="13.5" font-weight="800" fill="#9A3412">9　第一個被處理</text>
+      <text x="372" y="98" font-size="12" fill="#9A3412">8、5、3、1 排在下面，順序不用管</text>
+      <text x="470" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#EA580C">跟「誰先來」完全無關</text>
+      <text x="310" y="156" text-anchor="middle" font-size="12.5" fill="#6B7280">名字裡的 priority（優先）就是這個意思；queue 在這裡不是「排隊」的意思。</text>
+    </svg>
+    <figcaption>圖 2-3｜要「先來先服務」請用 <code>vector</code> 或真正的 Queue；要「最急先服務」才用它。</figcaption>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 620 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="想一次照順序印出全部做不到，要用 while 迴圈一次 top 再 pop">
+      <text x="150" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="#DC2626">✗ 想一次印出全部</text>
+      <rect x="20" y="34" width="260" height="52" rx="10" fill="#FEE2E2" stroke="#FECACA" stroke-width="2"/>
+      <text x="150" y="66" text-anchor="middle" font-size="14" font-weight="800" fill="#B91C1C">for (int x : pq) …</text>
+      <text x="150" y="102" text-anchor="middle" font-size="12" fill="#6B7280">它不能走訪，編譯就過不了</text>
+
+      <text x="470" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="#15803D">✓ 一張一張拿，順序自然由大到小</text>
+      <rect x="340" y="34" width="260" height="96" rx="10" fill="#DCFCE7" stroke="#BBF7D0" stroke-width="2"/>
+      <text x="356" y="54" font-size="12" font-weight="700" fill="#14532D">while (!pq.empty()) {</text>
+      <text x="356" y="72" font-size="12" font-weight="700" fill="#14532D">　cout &lt;&lt; pq.top(); pq.pop();</text>
+      <text x="356" y="90" font-size="12" font-weight="700" fill="#14532D">}</text>
+      <text x="356" y="116" font-size="12" fill="#14532D">印出：</text>
+      <text x="404" y="116" font-size="13" font-weight="800" fill="#EA580C">9 8 5 3 1</text>
+      <text x="486" y="116" font-size="11.5" fill="#14532D">由大到小</text>
+      <text x="310" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">想看全部，就得把最上面的一張張拿光。</text>
+    </svg>
+    <figcaption>圖 2-4｜<code>priority_queue</code> 沒有範圍 for。要看全部，只能 <code>top()</code> → <code>pop()</code> 一直重複。</figcaption>
+  </figure>
+
+  <h3>2-4　三個一定要躲開的坑</h3>
+  <div class="note warn"><span class="h">坑 1：以為 <code>pop()</code> 會把東西還給你</span>它<b>只丟掉、不回傳</b>，寫 <code class="inl">int x = pq.pop();</code> 會編譯失敗。<br>✓ 改：<code class="inl">int x = pq.top(); pq.pop();</code> 兩行分開。</div>
+  <div class="note warn"><span class="h">坑 2：空箱子還去 <code>top()</code> 或 <code>pop()</code></span>箱子空了還伸手去拿，是<b>不允許的動作</b>，程式可能印出怪東西或直接當掉。<br>✓ 改：每次拿之前先 <code class="inl">if (!pq.empty())</code>，或直接寫 <code class="inl">while (!pq.empty())</code>。</div>
+  <div class="note warn"><span class="h">坑 3：把它當「先進先出」的排隊，或想照順序印全部</span>它只認「<b>最急的</b>」，且<b>根本不能走訪</b>。<br>✓ 改：要照放入順序 → <code class="inl">vector</code>；要全部排好隨時看 → <code class="inl">set</code>。</div>
+
+  <details>
+    <summary>選配補充：想讓「最小的先出來」怎麼辦？（可跳過）</summary>
+    <div class="body">
+      <p>預設是<b>數字越大越急</b>。想改成小的先出來，宣告時要多寫一點東西（而且要多加一個 <code class="inl">#include &lt;functional&gt;</code>）：</p>
+      <pre><span class="k">priority_queue</span>&lt;<span class="k">int</span>, vector&lt;<span class="k">int</span>&gt;, greater&lt;<span class="k">int</span>&gt; &gt; pq;</pre>
+      <p><code class="inl">greater&lt;int&gt;</code> 要多加 <code class="inl">#include &lt;functional&gt;</code>；中間的 <code class="inl">vector&lt;int&gt;</code> 不能省，也不能寫成 <code class="inl">greater&lt;&gt;</code>（那是 C++14 才有的寫法）。三個尖括號裡的東西、<code class="inl">&gt; &gt;</code> 中間要留空格，都屬於後面才會學的。<b>入門先把預設的「大的先出來」用熟就好</b>。</p>
+    </div>
+  </details>
+
+  <h3>2-5　動手玩：一直處理「最急的」</h3>
+  <div class="demo">
+    <h4>priority_queue 小實驗</h4>
+    <div class="hint">丟幾個數字進去，再按「處理最急的」，看 <code>top()</code> → <code>pop()</code> 的順序。</div>
+    <div class="slots" id="pSlots"></div>
+    <input class="txt" id="pInput" type="number" placeholder="例如 7" value="7">
+    <button class="btn m" onclick="pPush()">push 放進去</button>
+    <button class="btn g" onclick="pDo()">處理最急的（top + pop）</button>
+    <button class="btn ghost" onclick="pReset()">重來</button>
+    <div class="stat" id="pStat"></div>
+    <div class="out" id="pOut">還沒丟東西進去。</div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ================= CH3 ================= -->
+<section id="ch3">
+  <div class="sec-head"><span class="sec-num">3</span><h2>什麼時候用哪一個？</h2></div>
+  <p class="sec-desc">四個盒子放一起，用「你到底想怎麼拿東西」來選，不要用名字長不長來選。</p>
+
+  <figure>
+    <svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四個容器的選擇流程圖">
+      <rect x="238" y="14" width="184" height="40" rx="12" fill="#0F766E"/>
+      <text x="330" y="40" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">我要怎麼拿東西？</text>
+      <line x1="330" y1="54" x2="330" y2="74" stroke="#94A3B8" stroke-width="2" marker-end="url(#aG)"/>
+
+      <rect x="196" y="76" width="268" height="38" rx="10" fill="#fff" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="330" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#1F2937">要「每一個」都照某種順序看過？</text>
+      <line x1="196" y1="95" x2="120" y2="95" stroke="#94A3B8" stroke-width="2" marker-end="url(#aG)"/>
+      <line x1="464" y1="95" x2="540" y2="95" stroke="#94A3B8" stroke-width="2" marker-end="url(#aG)"/>
+      <text x="158" y="88" text-anchor="middle" font-size="11" fill="#6B7280">是</text>
+      <text x="502" y="88" text-anchor="middle" font-size="11" fill="#6B7280">否／只要最急的</text>
+
+      <rect x="16" y="118" width="208" height="66" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="120" y="142" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6B7280">順序誰決定？</text>
+      <text x="120" y="162" text-anchor="middle" font-size="12" fill="#6B7280">我放的順序 → vector</text>
+      <text x="120" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#2563EB">自動由小到大 → set</text>
+
+      <rect x="436" y="118" width="208" height="66" rx="12" fill="#FFEDD5" stroke="#EA580C" stroke-width="2"/>
+      <text x="540" y="142" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9A3412">priority_queue</text>
+      <text x="540" y="162" text-anchor="middle" font-size="12" fill="#9A3412">永遠先處理最急的</text>
+      <text x="540" y="178" text-anchor="middle" font-size="12" fill="#9A3412">只看最上面那張</text>
+
+      <line x1="330" y1="114" x2="330" y2="204" stroke="#94A3B8" stroke-width="2" marker-end="url(#aG)"/>
+      <text x="348" y="160" font-size="11" fill="#6B7280">只想「喊名字查」？</text>
+      <rect x="206" y="206" width="248" height="52" rx="12" fill="#fff" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="330" y="228" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6B7280">unordered_map（上一冊）</text>
+      <text x="330" y="248" text-anchor="middle" font-size="12" fill="#94A3B8">名字 → 資料，順序不固定</text>
+
+      <rect x="60" y="268" width="540" height="26" rx="9" fill="#CCFBF1"/>
+      <text x="330" y="286" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F766E">要排隊用 vector，要查名用 map；要自動排好用 set，要最急先用 priority_queue。</text>
+    </svg>
+    <figcaption>圖 3-1｜先問「我想怎麼拿」，答案就出來了。</figcaption>
+  </figure>
+
+  <h3>3-1　四個生活情境</h3>
+  <div class="fig-row">
+    <figure>
+      <svg viewBox="0 0 230 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="抽獎中獎名單不能重複，適合 set">
+        <text x="115" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#2563EB">抽獎中獎名單</text>
+        <rect x="16" y="32" width="198" height="30" rx="7" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <rect x="16" y="68" width="198" height="30" rx="7" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <text x="30" y="52" font-size="12" fill="#1E40AF">3 號</text>
+        <text x="30" y="88" font-size="12" fill="#1E40AF">17 號</text>
+        <text x="200" y="52" text-anchor="end" font-size="11" fill="#6B7280">中一次</text>
+        <text x="200" y="88" text-anchor="end" font-size="11" fill="#DC2626">再抽到 → 擋下</text>
+        <text x="115" y="120" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563EB">→ set</text>
+      </svg>
+      <figcaption>同一個人不能領兩次</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 230 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="急診室依病情輕重處理，適合 priority_queue">
+        <text x="115" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#EA580C">急診室檢傷</text>
+        <rect x="16" y="32" width="198" height="30" rx="7" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5"/>
+        <rect x="16" y="68" width="198" height="30" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+        <text x="30" y="52" font-size="12" font-weight="700" fill="#9A3412">病况 9　先處理</text>
+        <text x="30" y="88" font-size="12" fill="#94A3B8">病况 3　等一下</text>
+        <text x="115" y="120" text-anchor="middle" font-size="11.5" font-weight="700" fill="#EA580C">→ priority_queue</text>
+      </svg>
+      <figcaption>不是先來先看，是最急先看</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 230 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="已繳作業座號用 vector 會留下重複，用 set 自動排好且不重複">
+        <text x="115" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#2563EB">已繳作業的座號</text>
+        <text x="56" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6B7280">vector（照先後）</text>
+        <text x="172" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563EB">set（有沒有）</text>
+        <g>
+          <rect x="8" y="38" width="22" height="28" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+          <rect x="32" y="38" width="22" height="28" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+          <rect x="56" y="38" width="22" height="28" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+          <rect x="80" y="38" width="22" height="28" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+          <g font-size="9.5" fill="#6B7280" text-anchor="middle"><text x="19" y="57">12</text><text x="43" y="57">3</text><text x="67" y="57">12</text><text x="91" y="57">25</text></g>
+        </g>
+        <line x1="106" y1="52" x2="120" y2="52" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#aG)"/>
+        <g>
+          <rect x="124" y="38" width="26" height="28" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+          <rect x="152" y="38" width="26" height="28" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+          <rect x="180" y="38" width="26" height="28" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+          <g font-size="10" font-weight="700" fill="#1E40AF" text-anchor="middle"><text x="137" y="57">3</text><text x="165" y="57">12</text><text x="193" y="57">25</text></g>
+        </g>
+        <text x="56" y="82" text-anchor="middle" font-size="10" fill="#DC2626">兩個 12 ✗</text>
+        <text x="172" y="82" text-anchor="middle" font-size="10" fill="#15803D">自動排好 ✓</text>
+        <text x="115" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563EB">→ set：不重複、由小到大</text>
+        <text x="115" y="122" text-anchor="middle" font-size="9.5" fill="#6B7280">vector 記「先後」，set 記「有沒有」</text>
+      </svg>
+      <figcaption>和第一冊 <code>vector</code> 正面對比：用 vector 得自己檢查重複</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 230 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="午餐排隊先來先服務，不適合 priority_queue">
+        <text x="115" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#6B7280">午餐排隊</text>
+        <g>
+          <rect x="16" y="42" width="42" height="34" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="64" y="42" width="42" height="34" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="112" y="42" width="42" height="34" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+          <rect x="160" y="42" width="42" height="34" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+          <g font-size="11" fill="#94A3B8" text-anchor="middle"><text x="37" y="64">1</text><text x="85" y="64">2</text><text x="133" y="64">3</text><text x="181" y="64">4</text></g>
+        </g>
+        <line x1="16" y1="92" x2="206" y2="92" stroke="#94A3B8" stroke-width="2" marker-end="url(#aG)"/>
+        <text x="115" y="110" text-anchor="middle" font-size="11" fill="#DC2626">插隊不行 ✗ 不是最急先用</text>
+        <text x="115" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6B7280">→ vector／Queue</text>
+      </svg>
+      <figcaption>先來先服務 ≠ 最急先服務</figcaption>
+    </figure>
+  </div>
+
+  <h3>3-2　一張表看完四個盒子</h3>
+  <table>
+    <tr><th>　</th><th class="v">set<br>自動排好的點名板</th><th class="m">priority_queue<br>最急的待辦箱</th><th>（上一冊）<br>vector</th></tr>
+    <tr><td>東西怎麼排</td><td class="v">自動由小到大，你不用管</td><td class="m">只保證最上面最急，下面不管</td><td>照你放進去的先後</td></tr>
+    <tr><td>能不能重複</td><td class="v"><b>不行</b>，同一個只留一格</td><td class="m">可以，同一個數字放幾次都留著</td><td>可以，放幾次留幾次</td></tr>
+    <tr><td>看得到全部嗎</td><td class="v">可以，範圍 for 全部走過</td><td class="m"><b>不行</b>，只看得到最上面</td><td>可以，範圍 for 全部走過</td></tr>
+    <tr><td>一次拿哪一個</td><td class="v">問「有沒有」<code>count()</code>；或走過全部</td><td class="m"><code>top()</code> 看、<code>pop()</code> 拿走最上面</td><td>報號碼 <code>v[2]</code>，或走過全部</td></tr>
+    <tr><td>有第幾格嗎</td><td class="v"><b>沒有</b>，寫 <code>s[2]</code> 會錯</td><td class="m"><b>沒有</b>，也不能範圍 for</td><td>有，從 <b>0</b> 開始編號</td></tr>
+    <tr><td>順序聽誰的</td><td class="v">聽 <code>set</code> 的（由小到大）</td><td class="m">聽「誰最急」的</td><td>聽你的（放入順序）</td></tr>
+    <tr><td>常見誤用</td><td class="v">想拿第 3 個、以為重複會加兩筆</td><td class="m">以為 <code>pop()</code> 會給值、以為是先進先出</td><td>拿它當「名字 → 資料」查詢表</td></tr>
+  </table>
+
+  <h3>3-3　常見誤用，一次改好</h3>
+  <div class="note warn"><span class="h">誤用 1：以為 <code>set</code> 可以 <code>s[2]</code> 拿第 3 個</span>→ 它沒有號碼格，<b>編譯就失敗</b>。→ 改問「有沒有」<code class="inl">count(5)</code>，或用範圍 for 走過全部；真的需要第幾格就用 <code class="inl">vector</code>。</div>
+  <div class="note warn"><span class="h">誤用 2：以為 <code>priority_queue</code> 是先進先出的排隊</span>→ 3 先放、9 後放，先出來的還是 <b>9</b>，因為它認「最急」不認「先來」。→ 要排隊請用 <code class="inl">vector</code>；要最急先用它。</div>
+  <div class="note warn"><span class="h">誤用 3：以為 <code>pop()</code> 會把最上面那張交給你</span>→ 它只丟掉，什麼都不回傳，你會拿不到值。→ 改 <code class="inl">top()</code> 先存起來，再 <code class="inl">pop()</code>。</div>
+  <div class="note warn"><span class="h">誤用 4：想「照順序印出 <code>priority_queue</code> 全部」</span>→ 它<b>不能範圍 for</b>，而且本來就沒答應下面的順序。→ 要全部看，就 <code class="inl">while (!pq.empty())</code> 一直 <code class="inl">top()</code> + <code class="inl">pop()</code>，但<b>這會把箱子清空</b>；想留一份名單，請另外用 <code class="inl">set</code> 或 <code class="inl">vector</code> 記。要隨時看全部又排好，直接用 <code class="inl">set</code>。</div>
+
+  <div class="note ok"><span class="h">決策口訣（和第一冊串成一整套，四句背起來）</span>
+  <b>先後用 vector、喊名用 map、<br>去重自動排用 set、最急先辦用 priority_queue。</b><br>
+  <span style="font-size:13.5px">前兩句就是第一冊的「要排隊用 vector，要查名用 map」；後兩句是這一冊新學的。上面流程圖底下的那行是它的短版。</span></div>
+
+  <div class="note info"><span class="h">最好記的一組對比</span><b>vector 記「先後」，set 記「有沒有」。</b><br>老師問「誰先繳的」→ <code class="inl">vector</code>；問「誰繳了」→ <code class="inl">set</code>。同一份資料，問題不同，盒子就不同。</div>
+
+  <figure>
+    <svg viewBox="0 0 620 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="兩冊共四個容器一覽表">
+      <text x="310" y="22" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F766E">兩冊學過的四個盒子</text>
+      <rect x="16" y="36" width="140" height="112" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="86" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#6B7280">vector</text>
+      <text x="86" y="86" text-anchor="middle" font-size="11.5" fill="#94A3B8">第幾格</text>
+      <text x="86" y="106" text-anchor="middle" font-size="11.5" fill="#94A3B8">你的順序</text>
+      <text x="86" y="130" text-anchor="middle" font-size="11" fill="#6B7280">① 冊</text>
+
+      <rect x="166" y="36" width="140" height="112" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="236" y="62" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6B7280">unordered_map</text>
+      <text x="236" y="86" text-anchor="middle" font-size="11.5" fill="#94A3B8">喊名字</text>
+      <text x="236" y="106" text-anchor="middle" font-size="11.5" fill="#94A3B8">名字 → 資料</text>
+      <text x="236" y="130" text-anchor="middle" font-size="11" fill="#6B7280">① 冊</text>
+
+      <rect x="316" y="36" width="140" height="112" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+      <text x="386" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#1E40AF">set</text>
+      <text x="386" y="86" text-anchor="middle" font-size="11.5" fill="#1E40AF">自動排好</text>
+      <text x="386" y="106" text-anchor="middle" font-size="11.5" fill="#1E40AF">不收重複</text>
+      <text x="386" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#2563EB">② 冊 ★</text>
+
+      <rect x="466" y="36" width="140" height="112" rx="12" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5"/>
+      <text x="536" y="62" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9A3412">priority_queue</text>
+      <text x="536" y="86" text-anchor="middle" font-size="11.5" fill="#9A3412">最急的先</text>
+      <text x="536" y="106" text-anchor="middle" font-size="11.5" fill="#9A3412">只看最上面</text>
+      <text x="536" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#EA580C">② 冊 ★</text>
+      <text x="310" y="164" text-anchor="middle" font-size="12" fill="#6B7280">左邊兩個靠「你指定」，右邊兩個靠「盒子自己決定」。</text>
+    </svg>
+    <figcaption>圖 3-2｜把兩冊放在一起看：差別只在「誰決定順序」。</figcaption>
+  </figure>
+
+  <details>
+    <summary>這套比喻只回答三件事（想多學一點再打開）</summary>
+    <div class="body">
+      <p>「點名板／待辦箱」只回答三件事：<b>會不會重複、照什麼順序、一次拿哪一張</b>。碰到下面的需求，就要明說換做法，別再硬套：</p>
+      <p>· 想<b>改掉已經放進去的那一張</b>　· 想問<b>它在第幾格</b>　· 想<b>自己規定誰比誰急</b>（例如改成最小的先出來）　· 想<b>把兩箱併起來</b>　· 想<b>同一個值留好幾筆</b>。</p>
+      <p>這些留到後面再學。入門先把「放進去、問在不在、拿最上面」用熟，就很夠了。</p>
+    </div>
+  </details>
+</section>
+
+<div class="rule"></div>
+
+<!-- ================= CH4 ================= -->
+<section id="ch4">
+  <div class="sec-head"><span class="sec-num">4</span><h2>一頁速查 &amp; 常見誤用</h2></div>
+  <p class="sec-desc">寫作業前瞄一眼就夠。</p>
+
+  <table class="cheat">
+    <tr><th>想做的事</th><th class="v">set</th><th class="m">priority_queue</th></tr>
+    <tr><td>宣告</td><td class="v"><code>set&lt;int&gt; s;</code></td><td class="m"><code>priority_queue&lt;int&gt; pq;</code></td></tr>
+    <tr><td>要加的標頭</td><td class="v"><code>#include &lt;set&gt;</code></td><td class="m"><code>#include &lt;queue&gt;</code></td></tr>
+    <tr><td>放一個進去</td><td class="v"><code>s.insert(5);</code></td><td class="m"><code>pq.push(5);</code></td></tr>
+    <tr><td>看內容</td><td class="v"><code>for (int x : s)</code></td><td class="m"><code>pq.top()</code>（只有最上面）</td></tr>
+    <tr><td>問在不在</td><td class="v"><code>s.count(5)</code> → 0 或 1</td><td class="m">—（沒有這功能）</td></tr>
+    <tr><td>拿掉</td><td class="v"><code>s.erase(5);</code></td><td class="m"><code>pq.pop();</code>（不回傳值）</td></tr>
+    <tr><td>幾個 / 空了沒</td><td class="v"><code>s.size()</code> · <code>s.empty()</code></td><td class="m"><code>pq.size()</code> · <code>pq.empty()</code></td></tr>
+    <tr><td>範圍 for</td><td class="v">✓ 可以，由小到大</td><td class="m"><b>✗ 不行</b></td></tr>
+    <tr><td><code>[ ]</code> 索引</td><td class="v"><b>✗ 不行</b></td><td class="m"><b>✗ 不行</b></td></tr>
+    <tr><td>順序</td><td class="v">自動由小到大</td><td class="m">最急（最大）的先出來</td></tr>
+  </table>
+
+  <div class="note warn"><span class="h">交作業前，四個自我檢查</span>
+  ① 有沒有寫 <code class="inl">s[2]</code> 或 <code class="inl">pq[2]</code>？→ 這兩個沒有號碼格。<br>
+  ② 有沒有寫 <code class="inl">= pq.pop()</code>？→ <code class="inl">pop()</code> 不給值，先 <code class="inl">top()</code>。<br>
+  ③ 拿之前有沒有先問 <code class="inl">empty()</code>？→ 空箱子不能 <code class="inl">top()</code>／<code class="inl">pop()</code>。<br>
+  ④ 是不是其實需要「照放入順序」？→ 那就回頭用 <code class="inl">vector</code>。</div>
+
+  <h3>4-1　四題小練習</h3>
+  <details><summary>練習 1｜下面這段會印出什麼？</summary><div class="body">
+    <div class="q"><code>set&lt;int&gt; s; s.insert(7); s.insert(2); s.insert(7); s.insert(9);<br>for (int x : s) cout &lt;&lt; x &lt;&lt; " ";</code></div>
+    <p><b>答：</b><code class="inl">2 7 9</code>。重複的 7 被擋下，而且自動由小到大排好，跟你放入的順序無關。</p>
+  </div></details>
+  <details><summary>練習 2｜這行哪裡錯？</summary><div class="body">
+    <div class="q"><code>priority_queue&lt;int&gt; pq; pq.push(9);<br>int best = pq.pop();</code></div>
+    <p><b>答：</b><code class="inl">pop()</code> 不回傳值，不能指派給 <code class="inl">best</code>。改成兩行：<code class="inl">int best = pq.top(); pq.pop();</code></p>
+  </div></details>
+  <details><summary>練習 3｜該選哪個盒子？</summary><div class="body">
+    <div class="q">「記錄全班已經交作業的座號，同一個人繳兩次也只算一次，最後要由小到大印出名單。」</div>
+    <p><b>答：</b><code class="inl">set</code>。自動排好 + 不收重複，剛好兩個條件都中；範圍 for 就能印。<br>用 <code class="inl">vector</code> 會留下重複，還得自己排序；用 <code class="inl">priority_queue</code> 不能一次印全部。</p>
+  </div></details>
+  <details><summary>練習 4｜該選哪個盒子？</summary><div class="body">
+    <div class="q">「遊戲裡有 20 個待處理任務，每個有急迫度。每次都要先處理最急的那個，處理完就移除。」</div>
+    <p><b>答：</b><code class="inl">priority_queue</code>。<code class="inl">push()</code> 放任務，<code class="inl">top()</code> 看最急的、<code class="inl">pop()</code> 拿掉，一路做到 <code class="inl">empty()</code> 為止。<br><code class="inl">set</code> 雖然也排得好，但它是給你「全部看」用的，不是給你「一直拿走最前面」用的。</p>
+  </div></details>
+
+  <details>
+    <summary>給老師的備註：標準版本與編譯器支援（學生可跳過）</summary>
+    <div class="body">
+      <p>本冊以 <b>C++11</b> 為底。下表為 cppreference〈Compiler support〉C++11／14／17／20 各表的查表值，供備課參考；標準庫版本會變動，上課前請以現表為準。<b>查無專列者一律標「需查證」，不要寫成確定值。</b></p>
+      <table class="tsmall">
+        <tr><th>特性</th><th>標準</th><th>GCC</th><th>Clang</th><th>MSVC</th></tr>
+        <tr><td><code>std::set</code>／<code>std::priority_queue</code></td><td><b>C++98</b>（1994 年 HP Labs 的 HP STL 即有、後成 SGI STL；ISO/IEC 14882:1998 首版即收錄，C++03 僅缺陷修訂）</td><td colspan="3">三家首代即備；該表無 C++98 專表，<b>精確最低版本需查證</b></td></tr>
+        <tr><td>範圍 for</td><td><b>C++11</b></td><td>4.6</td><td>3.0</td><td>17.0 (VS 2012)</td></tr>
+        <tr><td><code>auto</code> 型別推導</td><td><b>C++11</b></td><td>4.4</td><td>表未給版號，需查證</td><td>16.0 (VS 2010)</td></tr>
+        <tr><td>大括號初始化 <code>{...}</code></td><td><b>C++11</b> (N2672)</td><td>4.4</td><td>3.1</td><td>18.0 (VS 2013)</td></tr>
+        <tr><td><code>set::emplace</code>／<code>std::unordered_set</code>（標準庫）</td><td><b>C++11</b>（unordered_set 前身 TR1／Boost.Unordered）</td><td>表無專列，保守 4.8</td><td>需查證，保守 3.3</td><td>需查證，保守 19.0 (VS 2015)</td></tr>
+        <tr><td><code>std::greater&lt;&gt;</code> 透明比較子</td><td><b>C++14</b> (N3421)</td><td>libstdc++ 4.9</td><td>libc++ 3.4</td><td>STL 18.0 (VS 2013)</td></tr>
+        <tr><td>結構化綁定 <code>auto [a,b]</code></td><td><b>C++17</b></td><td>7</td><td>4</td><td>19.11 (VS 2017)</td></tr>
+        <tr><td><code>map</code> 家族的 <code>try_emplace</code>（<b><code>set</code> 沒有</b>）</td><td><b>C++17</b></td><td>libstdc++ 6.1</td><td>libc++ 3.7</td><td>STL 19.0 (VS 2015)</td></tr>
+        <tr><td><code>set::contains(k)</code></td><td><b>C++20</b></td><td>libstdc++ 9</td><td>libc++ 13</td><td>STL 19.21 (VS 2019)</td></tr>
+      </table>
+      <p><b>C++11 不能用的寫法 → 替代：</b><code>s.contains(x)</code>（C++20）→ <code>s.count(x)</code>；<code>std::greater&lt;&gt;</code>（C++14）→ <code>greater&lt;int&gt;</code>（C++98 就有，可用）；<code>auto [a,b]</code>（C++17）→ <code>for (int x : s)</code>／<code>for (const auto&amp; x : s)</code>；CTAD（<code>std::set s{...};</code>，C++17）→ 型別寫全；<code>std::erase_if(s, ...)</code>（C++20）→ 不教。</p>
+      <p><b>三個易混點：</b>① <code>set</code> 與 <code>priority_queue</code> 都是 <b>C++98</b> 就有的老成員，別因名字看起來新就以為要 C++11；新的是 <code>unordered_set</code>。② <b><code>try_emplace</code> 只屬 <code>map</code>／<code>unordered_map</code> 家族，<code>set</code> 沒有這個成員函式</b>；<code>set</code> 對應的是 <code>emplace</code>（C++11）。③ <code>greater&lt;int&gt;</code>（C++98）與 <code>greater&lt;&gt;</code>（C++14 透明比較子）別混為一談。④ Clang 欄在「標準庫特性」是 <b>libc++ 版本</b>，在「語言特性」才是 <b>Clang 編譯器版本</b>；MSVC 欄為 MSVC STL。</p>
+      <p><b><code>priority_queue</code> 底層備註（一定要留，否則無法解釋「丟 1,5,3 卻印 5,3,1」）：</b>白話一句是「箱子預設認定<b>數字越大越急</b>，最上面就是最大的；底下用 <code>vector</code> 裝只是搬家工具，不用跟學生講」。若要改成小的先出來，請給學生一行照抄、不解釋尖括號：<code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt; &gt; q;</code>——三個型別都要寫全、中間的 <code>vector&lt;int&gt;</code> 不能省、不能寫成 <code>greater&lt;&gt;</code>；<code>greater&lt;int&gt;</code> 在 <code>#include &lt;functional&gt;</code>，而 <code>&lt;vector&gt;</code> 已由 <code>&lt;queue&gt;</code> 帶入。課本正文只講「最急的浮到最上面」，不講堆、不講樹、不講比較子。</p>
+      <p><b>刻意不教的內容：</b>模板／泛型與 <code>&lt;...&gt;</code> 的型別寫法、迭代器與 <code>begin()/end()</code>、複雜度與 <code>O(log n)</code>、紅黑樹／heap／堆積、分配器、比較子原理與自訂排序、<code>insert</code> 回傳的 pair、<code>set</code> 與 <code>unordered_set</code> 的底層差異與選型、<code>emplace</code> 與 <code>insert</code> 的效能比較（當同義詞帶過）、移動語意、<code>const auto&amp;</code> 為何加 <code>const</code>、<code>try/catch</code> 與「未定義行為」一詞（改說「不允許的動作，可能當掉」）。</p>
+    </div>
+  </details>
+</section>
+
+<div class="rule"></div>
+
+<!-- ================= APPENDIX ================= -->
+<section id="app">
+  <div class="sec-head"><span class="sec-num">＋</span><h2>附錄：兩個綜合範例</h2></div>
+  <p class="sec-desc">看兩個容器在同一支程式裡怎麼分工。</p>
+
+  <h3>範例 A｜闖關遊戲：過關紀錄 + 待處理的最高分</h3>
+  <p>同一批關卡資料有兩種問法：<code class="inl">set</code> 記「<b>已經破過哪幾關</b>」（自動排好、重複不算），<code class="inl">priority_queue</code> 記「<b>待處理的分數，先處理最高的</b>」。</p>
+  <figure>
+    <svg viewBox="0 0 640 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="闖關遊戲中 set 記已破關卡，priority_queue 記待處理分數">
+      <text x="320" y="20" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F766E">今天玩了：第 3 關、第 1 關、第 3 關（又破一次）、第 5 關、第 2 關</text>
+      <line x1="150" y1="34" x2="150" y2="56" stroke="#94A3B8" stroke-width="2" marker-end="url(#aG)"/>
+      <line x1="490" y1="34" x2="490" y2="56" stroke="#94A3B8" stroke-width="2" marker-end="url(#aG)"/>
+
+      <rect x="16" y="58" width="288" height="100" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+      <text x="160" y="80" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E40AF">set｜破過的關卡</text>
+      <g>
+        <rect x="30" y="92" width="48" height="40" rx="8" fill="#fff" stroke="#2563EB" stroke-width="2"/>
+        <rect x="84" y="92" width="48" height="40" rx="8" fill="#fff" stroke="#2563EB" stroke-width="2"/>
+        <rect x="138" y="92" width="48" height="40" rx="8" fill="#fff" stroke="#2563EB" stroke-width="2"/>
+        <rect x="192" y="92" width="48" height="40" rx="8" fill="#fff" stroke="#2563EB" stroke-width="2"/>
+        <g font-size="15" font-weight="800" fill="#1E40AF" text-anchor="middle"><text x="54" y="118">1</text><text x="108" y="118">2</text><text x="162" y="118">3</text><text x="216" y="118">5</text></g>
+      </g>
+      <text x="160" y="150" text-anchor="middle" font-size="11.5" fill="#2563EB">第 3 關重複 → 擋下；自動排好</text>
+
+      <rect x="336" y="58" width="288" height="100" rx="12" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5"/>
+      <text x="480" y="80" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9A3412">priority_queue｜待處理分數</text>
+      <rect x="352" y="90" width="256" height="30" rx="7" fill="#fff" stroke="#EA580C" stroke-width="2.5"/>
+      <rect x="352" y="126" width="256" height="22" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="366" y="110" font-size="13" font-weight="800" fill="#9A3412">95　先處理</text>
+      <text x="366" y="141" font-size="11.5" fill="#94A3B8">80、70… 下面的順序別管</text>
+      <text x="480" y="150" text-anchor="middle" font-size="11.5" fill="#EA580C">top() 看 → pop() 拿走</text>
+    </svg>
+    <figcaption>圖 A-1｜同一批資料，一個負責「排好且不重複」，一個負責「最急的先」。</figcaption>
+  </figure>
+
+  <div class="codebar">完整可貼去編譯的範例（C++11）</div>
+<pre><span class="k">#include</span> <span class="s">&lt;iostream&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;set&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;queue&gt;</span>
+<span class="k">using namespace</span> std;
+
+<span class="k">int</span> <span class="f">main</span>() {
+    set&lt;<span class="k">int</span>&gt; cleared;                  <span class="c">// 破過的關卡（自動排好、不重複）</span>
+    priority_queue&lt;<span class="k">int</span>&gt; scores;        <span class="c">// 待處理分數（最急的先）</span>
+
+    <span class="k">int</span> level[] = {3, 1, 3, 5, 2};
+    <span class="k">for</span> (<span class="k">int</span> L : level) cleared.<span class="f">insert</span>(L);
+
+    scores.<span class="f">push</span>(70); scores.<span class="f">push</span>(95); scores.<span class="f">push</span>(80);
+
+    cout &lt;&lt; <span class="s">"破過的關卡："</span>;
+    <span class="k">for</span> (<span class="k">int</span> L : cleared) cout &lt;&lt; L &lt;&lt; <span class="s">" "</span>;   <span class="c">// 1 2 3 5</span>
+    cout &lt;&lt; <span class="s">"\n"</span>;
+
+    <span class="k">while</span> (!scores.<span class="f">empty</span>()) {
+        <span class="k">int</span> best = scores.<span class="f">top</span>();          <span class="c">// ① 先看</span>
+        scores.<span class="f">pop</span>();                       <span class="c">// ② 再拿走</span>
+        cout &lt;&lt; <span class="s">"處理 "</span> &lt;&lt; best &lt;&lt; <span class="s">"\n"</span>;     <span class="c">// 95 80 70</span>
+    }
+}</pre>
+
+  <h3>範例 B｜班級急件：和上一冊的 <code>vector</code> 對照</h3>
+  <p>同一份「作業登記」，三種問法會選到三個不同盒子——這張圖可以直接拿去複習第一冊。</p>
+  <figure>
+    <svg viewBox="0 0 620 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同一份作業資料用三種容器回答三個不同問題">
+      <rect x="240" y="14" width="140" height="34" rx="10" fill="#0F766E"/>
+      <text x="310" y="36" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">同一份作業資料</text>
+      <line x1="270" y1="48" x2="100" y2="70" stroke="#94A3B8" stroke-width="2" marker-end="url(#aG)"/>
+      <line x1="310" y1="48" x2="310" y2="70" stroke="#2563EB" stroke-width="2.5" marker-end="url(#aB)"/>
+      <line x1="350" y1="48" x2="520" y2="70" stroke="#EA580C" stroke-width="2.5" marker-end="url(#aO)"/>
+
+      <rect x="16" y="72" width="180" height="68" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="106" y="94" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6B7280">vector</text>
+      <text x="106" y="114" text-anchor="middle" font-size="11.5" fill="#94A3B8">「誰先繳的？」</text>
+      <text x="106" y="132" text-anchor="middle" font-size="11.5" fill="#94A3B8">照登記順序印</text>
+
+      <rect x="212" y="72" width="196" height="68" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
+      <text x="310" y="94" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E40AF">set</text>
+      <text x="310" y="114" text-anchor="middle" font-size="11.5" fill="#1E40AF">「哪些座號繳了？」</text>
+      <text x="310" y="132" text-anchor="middle" font-size="11.5" fill="#1E40AF">不重複、由小到大</text>
+
+      <rect x="424" y="72" width="180" height="68" rx="12" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5"/>
+      <text x="514" y="94" text-anchor="middle" font-size="12" font-weight="800" fill="#9A3412">priority_queue</text>
+      <text x="514" y="114" text-anchor="middle" font-size="11.5" fill="#9A3412">「先改哪一張？」</text>
+      <text x="514" y="132" text-anchor="middle" font-size="11.5" fill="#9A3412">最急的先</text>
+    </svg>
+    <figcaption>圖 A-2｜資料一樣，問題不一樣，選的盒子就不一樣。</figcaption>
+  </figure>
+
+  <h3>範例 C｜班級急件日（兩個容器同時登場）</h3>
+  <p>點名板記「今天上台報告過的座號」（報告第二次不算），待辦箱記「老師丟進來的急件」（分數越大越急）。辦完一件就划掉一件。</p>
+  <div class="codebar">完整可貼去編譯的範例（C++11）</div>
+<pre><span class="k">#include</span> <span class="s">&lt;iostream&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;set&gt;</span>
+<span class="k">#include</span> <span class="s">&lt;queue&gt;</span>
+<span class="k">using namespace</span> std;
+
+<span class="k">int</span> <span class="f">main</span>() {
+    set&lt;<span class="k">int</span>&gt; reported;              <span class="c">// 點名板：報告過的座號</span>
+    reported.<span class="f">insert</span>(12);
+    reported.<span class="f">insert</span>(3);
+    reported.<span class="f">insert</span>(12);            <span class="c">// 再報一次 → 被擋下</span>
+    reported.<span class="f">insert</span>(25);
+
+    priority_queue&lt;<span class="k">int</span>&gt; tasks;        <span class="c">// 待辦箱：分數越大越急</span>
+    tasks.<span class="f">push</span>(2);
+    tasks.<span class="f">push</span>(9);
+    tasks.<span class="f">push</span>(5);
+
+    cout &lt;&lt; <span class="s">"已報告座號："</span>;
+    <span class="k">for</span> (<span class="k">int</span> seat : reported)       <span class="c">// 範圍 for 只能用在 set</span>
+        cout &lt;&lt; seat &lt;&lt; <span class="s">" "</span>;         <span class="c">// 3 12 25</span>
+    cout &lt;&lt; <span class="s">"\n"</span>;
+
+    cout &lt;&lt; <span class="s">"現在最急："</span> &lt;&lt; tasks.<span class="f">top</span>() &lt;&lt; <span class="s">"\n"</span>;    <span class="c">// 9</span>
+    tasks.<span class="f">pop</span>();                                    <span class="c">// 辦完，划掉</span>
+    cout &lt;&lt; <span class="s">"辦完換這張："</span> &lt;&lt; tasks.<span class="f">top</span>() &lt;&lt; <span class="s">"\n"</span>; <span class="c">// 5</span>
+}</pre>
+  <div class="note info"><span class="h">三個地方正好把本冊重點各考一次</span>
+  ① <code class="inl">insert(12)</code> 第二次被擋下，所以印出 <code class="inl">3 12 25</code>（自動排好、不重複）。<br>
+  ② 範圍 for <b>只能用在 <code>set</code></b>，<code class="inl">priority_queue</code> 沒有「從頭到尾」。<br>
+  ③ 一定先 <code class="inl">top()</code> 看（印出 9），再 <code class="inl">pop()</code> 划掉，下一張 5 才浮上來——<b>順序不能倒</b>。</div>
+
+  <div class="note ok"><span class="h">你已經學會了</span>
+  <span class="pill v">set</span>自動由小到大、重複會被擋下、<code class="inl">insert</code>／<code class="inl">count</code>／<code class="inl">erase</code>、範圍 for、<b>沒有 <code>[ ]</code></b><br>
+  <span class="pill m">priority_queue</span>最急的浮最上面、<code class="inl">push</code>／<code class="inl">top</code>／<code class="inl">pop</code>、<b><code>pop()</code> 不給值</b>、不能範圍 for、不是先進先出<br>
+  <span class="pill g">選型</span>要排隊用 vector，要查名用 map；要自動排好用 set，要最急先用 priority_queue
+  </div>
+
+  <div class="note info"><span class="h">最後一句</span>這兩個盒子都把「位置」藏起來了。<b>別再問第幾格，改問「有沒有」或「現在輪到誰」</b>——這就是從第一冊升級到第二冊最重要的一步。</div>
+</section>
+
+</main>
+</div>
+
+<footer>《STL 入門 ②｜自動排好的點名板 &amp; 永遠最急的待辦箱》 · 給國中生的第二本 C++ 容器小課本<br>只看圖也能懂，動手做過就記得住。</footer>
+
+<script>
+/* ---- set 小實驗 ---- */
+let sVals = [];
+function sRender(){
+  const box = document.getElementById('sSlots');
+  const sorted = sVals.slice().sort(function(a,b){return a-b;});
+  let h = '';
+  if (sorted.length === 0) h = '<div class="slot empty">·</div>';
+  for (let i = 0; i < sorted.length; i++) h += '<div class="slot">' + sorted[i] + '</div>';
+  box.innerHTML = h;
+  document.getElementById('sStat').innerHTML = 'size = <b>' + sorted.length + '</b>　（自動由小到大排好）';
+}
+function sInsert(){
+  const raw = document.getElementById('sInput').value.trim();
+  const n = parseInt(raw, 10);
+  const out = document.getElementById('sOut');
+  if (isNaN(n)) { out.innerHTML = '請輸入一個整數。'; return; }
+  if (sVals.indexOf(n) !== -1) {
+    out.innerHTML = '⚠ <b>insert(' + n + ')</b>：點名板上已經有 ' + n + ' 了，<b>被安靜擋下</b>，size 沒變。';
+  } else {
+    sVals.push(n);
+    out.innerHTML = '✓ <b>insert(' + n + ')</b>：放進去了，點名板<b>自動重新排好</b>。';
+  }
+  sRender();
+}
+function sClear(){ sVals = []; sRender(); document.getElementById('sOut').innerHTML = '清空了。'; }
+sRender();
+
+/* ---- priority_queue 小實驗 ---- */
+let pVals = [], pDone = [];
+function pRender(){
+  const box = document.getElementById('pSlots');
+  const sorted = pVals.slice().sort(function(a,b){return b-a;});
+  let h = '';
+  if (sorted.length === 0) h = '<div class="slot empty">·</div>';
+  for (let i = 0; i < sorted.length; i++)
+    h += '<div class="slot' + (i === 0 ? ' hot' : '') + '">' + sorted[i] + '</div>';
+  box.innerHTML = h;
+  document.getElementById('pStat').innerHTML =
+    'size = <b>' + pVals.length + '</b>　最上面(top) = <b>' + (sorted.length ? sorted[0] : '（空）') + '</b>　已處理：<b>' + (pDone.length ? pDone.join('、') : '無') + '</b>';
+}
+function pPush(){
+  const raw = document.getElementById('pInput').value.trim();
+  const n = parseInt(raw, 10);
+  const out = document.getElementById('pOut');
+  if (isNaN(n)) { out.innerHTML = '請輸入一個整數。'; return; }
+  pVals.push(n);
+  const sorted = pVals.slice().sort(function(a,b){return b-a;});
+  out.innerHTML = '✓ <b>push(' + n + ')</b>：放進去了。不管先丟誰，最急的 <b>' + sorted[0] + '</b> 一定浮到最上面。';
+  pRender();
+}
+function pDo(){
+  const out = document.getElementById('pOut');
+  if (pVals.length === 0) { out.innerHTML = '⚠ 箱子空了還 <b>top()／pop()</b> 是不允許的動作。先 push 幾個吧。'; return; }
+  const sorted = pVals.slice().sort(function(a,b){return b-a;});
+  const best = sorted[0];
+  pVals.splice(pVals.indexOf(best), 1);
+  pDone.push(best);
+  out.innerHTML = '① <b>top()</b> 讀到 <b>' + best + '</b> → ② <b>pop()</b> 拿走（它不回傳值）→ 下一張浮上來。';
+  pRender();
+}
+function pReset(){ pVals = []; pDone = []; pRender(); document.getElementById('pOut').innerHTML = '重來了。'; }
+pRender();
+</script>
+</body>
+</html>
