@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 06｜配接器與工具｜C++14 STL 互動學習手冊</title>
+  <meta name="description" content="認識 C++ STL 的容器配接器：stack、queue、priority_queue，以及 pair 與 string 等常用工具。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/stl-adaptors.js" defer></script>
+</head>
+<body data-page="06">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="STL Lab 首頁">
+        <span class="brand-mark brand-mark--angles" aria-hidden="true">&lt; &gt;</span>
+        <span class="brand-copy">
+          <strong>STL Lab</strong>
+          <span>C++14 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 06 · 配接器與工具</p>
+        <h1>配接器與工具：stack、queue、priority_queue、pair</h1>
+        <p class="page-lead">除了容器與演算法，STL 還有配接器（把其他容器包裝成特定介面）與工具。<code>stack</code> 是後進先出、<code>queue</code> 是先進先出、<code>priority_queue</code> 每次取出優先順序最高的元素。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用 <code>stack</code> 進行後進先出的操作：push、top、pop。</li>
+          <li>用 <code>queue</code> 進行先進先出的操作：push、front、back、pop。</li>
+          <li>知道 <code>priority_queue</code> 預設每次取出最大值。</li>
+          <li>使用 <code>pair</code> 與 <code>string</code> 這兩個常用工具。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="adaptor">
+        <p class="section-kicker">概念</p>
+        <h2>配接器：把容器包裝成特定介面</h2>
+        <p>配接器不是新的儲存結構，而是包裝在其他容器外面，提供一組更受限、但更符合特定用途的操作。例如 stack 只讓你在同一端加入與取出，因此自然形成「後進先出」。</p>
+
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>配接器</th>
+                <th>取出順序</th>
+                <th>主要操作</th>
+                <th>迭代器？</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>stack</code></td>
+                <td>後進先出（LIFO）</td>
+                <td><code>push</code>、<code>top</code>、<code>pop</code>、<code>size</code>、<code>empty</code></td>
+                <td>不提供</td>
+              </tr>
+              <tr>
+                <td><code>queue</code></td>
+                <td>先進先出（FIFO）</td>
+                <td><code>push</code>、<code>front</code>、<code>back</code>、<code>pop</code>、<code>size</code>、<code>empty</code></td>
+                <td>不提供</td>
+              </tr>
+              <tr>
+                <td><code>priority_queue</code></td>
+                <td>優先順序最高者先出（預設最大）</td>
+                <td><code>push</code>、<code>top</code>、<code>pop</code>、<code>size</code>、<code>empty</code></td>
+                <td>不提供</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">注意</div>
+          <p><code>stack</code> 與 <code>queue</code> 的 <code>pop()</code> 都<strong>沒有回傳值</strong>。要先讀取 <code>top()</code> 或 <code>front()</code>，再呼叫 <code>pop()</code>。而且呼叫前要確認容器不是空的。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="stack">
+        <p class="section-kicker">LIFO</p>
+        <h2>stack：最後放進去的，最先拿出來</h2>
+        <p>想像一疊盤子：最後放上去的盤子在最上面，最先被拿走。stack 的 <code>top()</code> 就是最上面的元素。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-stack">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-stack" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;stack&gt;
+using namespace std;
+
+int main() {
+    stack&lt;int&gt; st;
+    st.push(10);
+    st.push(20);
+    st.push(30);
+
+    cout &lt;&lt; st.top() &lt;&lt; '\n';
+    st.pop();
+    cout &lt;&lt; st.top() &lt;&lt; '\n';
+    cout &lt;&lt; st.size() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">30
+20
+2</pre>
+          </div>
+        </div>
+
+        <p>push 的順序是 10 → 20 → 30，所以 top 是 30；pop 一次之後，top 變成 20，剩下 2 個元素。</p>
+      </section>
+
+      <section class="lesson-section" id="queue">
+        <p class="section-kicker">FIFO</p>
+        <h2>queue：最先進去的，最先拿出來</h2>
+        <p>queue 像排隊：先來的人先進去。它的 <code>front()</code> 是最前面的元素，<code>back()</code> 是最後面的元素。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-queue">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-queue" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;queue&gt;
+using namespace std;
+
+int main() {
+    queue&lt;int&gt; q;
+    q.push(10);
+    q.push(20);
+    q.push(30);
+
+    cout &lt;&lt; q.front() &lt;&lt; '\n';
+    q.pop();
+    cout &lt;&lt; q.front() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">10
+20</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="priority">
+        <p class="section-kicker">優先順序</p>
+        <h2>priority_queue：每次都取出最大</h2>
+        <p><code>priority_queue</code> 像一個會自動選出最大值的容器。預設情況下，<code>top()</code> 是最大的元素；<code>pop()</code> 會移除它。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-priority">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-priority" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;queue&gt;
+using namespace std;
+
+int main() {
+    priority_queue&lt;int&gt; pq;
+    pq.push(10);
+    pq.push(50);
+    pq.push(30);
+
+    cout &lt;&lt; pq.top() &lt;&lt; '\n';
+    pq.pop();
+    cout &lt;&lt; pq.top() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">50
+30</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">進階</div>
+          <p>如果要讓 priority_queue 每次取出最小值，可以寫 <code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;</code>；需要包含 <code>&lt;queue&gt;</code>、<code>&lt;vector&gt;</code> 與 <code>&lt;functional&gt;</code>。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：stack 與 queue 對照</h2>
+        <p>按 push 把相同順序的數字放進 stack 與 queue，再按 pop 各取出一次，觀察兩者取出的元素有甚麼不同。</p>
+
+        <div class="lab-card" data-stl-adaptors>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>stack 與 queue 對照</h3>
+            </div>
+            <span class="lab-badge">相同輸入，不同取出順序</span>
+          </div>
+
+          <div class="adaptor-controls" data-stl-adaptor-actions role="group" aria-label="加入或取出元素"></div>
+
+          <div class="adaptor-panels">
+            <div class="adaptor-panel">
+              <h4><code>stack&lt;int&gt;</code></h4>
+              <p class="adaptor-sub">後進先出（LIFO）</p>
+              <div class="adaptor-items" data-stl-stack-items></div>
+              <p class="adaptor-info" data-stl-stack-info></p>
+            </div>
+            <div class="adaptor-panel">
+              <h4><code>queue&lt;int&gt;</code></h4>
+              <p class="adaptor-sub">先進先出（FIFO）</p>
+              <div class="adaptor-items" data-stl-queue-items></div>
+              <p class="adaptor-info" data-stl-queue-info></p>
+            </div>
+          </div>
+
+          <div class="code-output-grid">
+            <div class="code-card">
+              <div class="code-head">
+                <span class="code-lang">C++</span>
+                <button type="button" class="copy-btn" data-copy="stl-adaptor-code">複製</button>
+              </div>
+              <pre class="code-body"><code id="stl-adaptor-code" class="language-cpp"></code></pre>
+            </div>
+            <div class="output-card">
+              <div class="output-head"><span>輸出／狀態</span></div>
+              <pre class="output-body" data-stl-adaptor-output></pre>
+            </div>
+          </div>
+
+          <p class="explore-note" data-stl-adaptor-note aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="tools">
+        <p class="section-kicker">其他工具</p>
+        <h2>pair 與 string</h2>
+        <p><code>pair</code> 可以綁定兩個不同型別的值，常和 map 一起使用。<code>string</code> 則是 C++ 標準程式庫的字串類別，雖然它不是 STL 的核心起源，但日常和 STL 一起使用非常方便。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-pair">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-pair" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    pair&lt;string, int&gt; p = make_pair("Alice", 20);
+    cout &lt;&lt; p.first &lt;&lt; ' ' &lt;&lt; p.second &lt;&lt; '\n';
+
+    string s = "hello";
+    s += " world";
+    cout &lt;&lt; s.size() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Alice 20
+11</pre>
+          </div>
+        </div>
+
+        <p><code>pair</code> 的第一個元素叫 <code>first</code>，第二個叫 <code>second</code>。<code>string</code> 的 <code>size()</code> 回傳字元數量；C++11 的 <code>to_string()</code> 也可以把數字轉成字串。</p>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-06-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span>對 stack 依序 <code>push(10)</code>、<code>push(20)</code>、<code>push(30)</code>，再呼叫一次 <code>pop()</code>，此時 <code>top()</code> 是甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>20</code></button>
+              <button type="button" class="quiz-option"><code>10</code></button>
+              <button type="button" class="quiz-option"><code>30</code></button>
+              <button type="button" class="quiz-option">stack 已經空了</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>stack 是後進先出：push 順序 10、20、30，top 是 30；pop 移除 30 之後，top 變成 20。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li><code>stack</code> 是後進先出，<code>queue</code> 是先進先出；兩者的 <code>pop()</code> 都沒有回傳值。</li>
+          <li><code>priority_queue</code> 預設每次取出最大值。</li>
+          <li>配接器與工具讓 STL 的使用更方便；使用前仍要確認容器是否為空。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會用測驗與挑戰把六個核心單元串起來。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="06">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="05-algorithms.html">
+          <span>← 上一單元</span>
+          <strong>演算法</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="07-quiz.html">
+          <span>下一單元 →</span>
+          <strong>測驗與挑戰</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>STL Lab</strong> · 單元 06「配接器與工具」<br>範例以 g++ -std=c++14 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

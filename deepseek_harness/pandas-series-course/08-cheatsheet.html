@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 08｜速查表與延伸｜Pandas Series 互動學習手冊</title>
+  <meta name="description" content="可搜尋的 pandas Series 速查表：建立、選取、缺失值、統計、對齊、重排、字串與日期方法，以及常見錯誤。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/cheatsheet.js" defer></script>
+</head>
+<body data-page="08">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Series Lab 首頁">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy">
+          <strong>Series Lab</strong>
+          <span>Pandas 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 08 · 工具箱</p>
+        <h1>速查表與延伸：明天還會用到的 Series 工具箱</h1>
+        <p class="page-lead">這頁把前面六個單元的重點整理成可以搜尋的卡片。忘了某個方法時，不用重頭讀；輸入關鍵字，或按 <code>/</code> 直接把游標放進搜尋框。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 5 分鐘</span>
+          <span class="meta-chip">可搜尋卡片</span>
+          <span class="meta-chip">除錯急救站</span>
+        </div>
+      </header>
+
+      <section class="lesson-section" id="cards">
+        <p class="section-kicker">速查卡</p>
+        <h2>找方法，不用背語法</h2>
+        <div data-cheat>
+          <div class="cheat-search" role="search">
+            <label class="visually-hidden" for="cheat-search">搜尋速查卡</label>
+            <div class="search-wrap">
+              <input id="cheat-search" class="search-input" type="search" placeholder="搜尋方法，例如：loc、排序、NaN、to_frame" autocomplete="off" data-cheat-search>
+            </div>
+            <span class="search-count" data-cheat-count aria-live="polite"></span>
+            <button type="button" class="search-clear" data-cheat-clear hidden>清除</button>
+            <button type="button" class="btn btn-ghost btn-small" data-print>列印這頁</button>
+          </div>
+          <p class="empty-state" data-cheat-empty hidden>找不到符合的卡片。試試更短的關鍵字，例如 loc、sort、NaN 或 to_frame。</p>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">建立</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="create make series list rangeindex default index create series">
+                <h3>從 list 建立</h3>
+                <p class="cheat-desc">沒有指定 index 時，pandas 會自動建立 0、1、2… 的 RangeIndex。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-01">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-01" class="language-python">pd.Series([88, 92, 79])</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#建立</span><span class="cheat-tag">#list</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="custom index name labels series create index name">
+                <h3>自訂 index 與 name</h3>
+                <p class="cheat-desc">提供一組標籤，並用 name 替整個 Series 命名。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-02">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-02" class="language-python">pd.Series(
+    [88, 92, 79],
+    index=["Anna", "Ben", "Coco"],
+    name="分數",
+)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#建立</span><span class="cheat-tag">#index</span><span class="cheat-tag">#name</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="create dict scalar series dictionary keys">
+                <h3>從 dict 或純量</h3>
+                <p class="cheat-desc">dict 的鍵會成為 index；純量會重複填滿你給的 index。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-03">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-03" class="language-python">pd.Series({"Anna": 88, "Ben": 92})
+pd.Series(0, index=["A", "B"], name="分數")</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#建立</span><span class="cheat-tag">#dict</span><span class="cheat-tag">#scalar</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">檢視</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="inspect structure index values dtype shape size name attributes">
+                <h3>看結構</h3>
+                <p class="cheat-desc">拿到 Series 後，先確認標籤、型別、形狀與名稱。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-04">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-04" class="language-python">s.index
+s.values
+s.dtype
+s.shape
+s.size
+s.name</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#檢視</span><span class="cheat-tag">#index</span><span class="cheat-tag">#dtype</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="head tail len length preview rows">
+                <h3>頭尾與長度</h3>
+                <p class="cheat-desc">快速預覽前幾列、後幾列，或確認總共幾列。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-05">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-05" class="language-python">len(s)
+s.head(3)
+s.tail(2)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#檢視</span><span class="cheat-tag">#head</span><span class="cheat-tag">#tail</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">選取</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="loc label labels slice inclusive select">
+                <h3>.loc：用標籤</h3>
+                <p class="cheat-desc">單一標籤、標籤清單或標籤切片；切片包含終點。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-06">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-06" class="language-python">s.loc["Ben"]
+s.loc[["Anna", "Eva"]]
+s.loc["Ben":"Dan"]      # 包含終點</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#選取</span><span class="cheat-tag">#loc</span><span class="cheat-tag">#label</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="iloc position positions slice exclusive integer select">
+                <h3>.iloc：用位置</h3>
+                <p class="cheat-desc">位置從 0 開始；切片不包含終點，負數從尾端數。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-07">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-07" class="language-python">s.iloc[1]
+s.iloc[1:4]             # 不含終點
+s.iloc[-1]</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#選取</span><span class="cheat-tag">#iloc</span><span class="cheat-tag">#position</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="boolean mask filter condition between mask">
+                <h3>布林索引</h3>
+                <p class="cheat-desc">先產生 True / False 的條件，再把符合條件的列留下。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-08">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-08" class="language-python">s[s &gt; 85]
+s.loc[s &gt; 85]
+s.between(80, 90)       # 預設包含 80 和 90</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#選取</span><span class="cheat-tag">#filter</span><span class="cheat-tag">#mask</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">缺失值與統計</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="missing nan isna notna count sum missing value">
+                <h3>找出缺失值</h3>
+                <p class="cheat-desc">isna 逐列顯示是否缺失；加上 sum 就能數出總數。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-09">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-09" class="language-python">s.isna()
+s.notna()
+s.isna().sum()</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#缺失值</span><span class="cheat-tag">#isna</span><span class="cheat-tag">#NaN</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="fillna dropna missing fill remove na mean">
+                <h3>填補或移除</h3>
+                <p class="cheat-desc">fillna 用指定值填補；dropna 直接移除缺失列。兩者都回傳新 Series。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-10">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-10" class="language-python">s.fillna(0)
+s.fillna(s.mean())
+s.dropna()</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#缺失值</span><span class="cheat-tag">#fillna</span><span class="cheat-tag">#dropna</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="sum mean count max min average statistics skipna">
+                <h3>基本統計</h3>
+                <p class="cheat-desc">sum、mean、max、min 預設略過 NaN；count 只算非缺失筆數。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-11">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-11" class="language-python">s.sum()
+s.mean()
+s.count()
+s.max()
+s.min()</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#統計</span><span class="cheat-tag">#sum</span><span class="cheat-tag">#mean</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="value_counts unique nunique frequency count mode">
+                <h3>次數與唯一值</h3>
+                <p class="cheat-desc">value_counts 看每個值出現幾次（預設排除 NaN）；unique 看有哪些值。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-12">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-12" class="language-python">s.value_counts()
+s.value_counts(dropna=False)
+s.unique()
+s.nunique()</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#統計</span><span class="cheat-tag">#value_counts</span><span class="cheat-tag">#unique</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">運算與對齊</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="vectorized arithmetic math add subtract multiply round">
+                <h3>向量化運算</h3>
+                <p class="cheat-desc">把運算直接套用到整個 Series，不需要寫 for 迴圈。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-13">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-13" class="language-python">s + 5
+s * 2
+s.round(1)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#運算</span><span class="cheat-tag">#vectorized</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="align alignment add sub mul fill_value union nan index">
+                <h3>索引對齊與 fill_value</h3>
+                <p class="cheat-desc">運算前先聯集索引、再按標籤配對；fill_value 會補上缺少的標籤或其中一邊的 NaN。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-14">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-14" class="language-python">left + right
+left.add(right, fill_value=0)
+left.sub(right, fill_value=0)
+left.mul(right, fill_value=0)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#對齊</span><span class="cheat-tag">#fill_value</span><span class="cheat-tag">#NaN</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">重排與更新</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="sort sort_values sort_index ascending order">
+                <h3>排序</h3>
+                <p class="cheat-desc">依值或依索引排序；預設回傳新的 Series，不修改原本的 s。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-15">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-15" class="language-python">s.sort_values()
+s.sort_values(ascending=False)
+s.sort_index()</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#重排</span><span class="cheat-tag">#sort_values</span><span class="cheat-tag">#sort_index</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="reindex index order new labels fill_value">
+                <h3>reindex</h3>
+                <p class="cheat-desc">指定新的索引順序；不存在的標籤補 NaN，未列出的舊標籤會被排除。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-16">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-16" class="language-python">s.reindex(["Dan", "Ben", "Eva"])
+s.reindex(["Dan", "Ben", "Eva"], fill_value=0)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#重排</span><span class="cheat-tag">#reindex</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="drop remove delete rename label name">
+                <h3>drop 與 rename</h3>
+                <p class="cheat-desc">drop 刪除指定標籤；rename 可用字典改標籤，或用字串改 Series 名稱。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-17">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-17" class="language-python">s.drop("Ben")
+s.rename({"Coco": "Chloe"})
+s.rename("新名稱")</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#重排</span><span class="cheat-tag">#drop</span><span class="cheat-tag">#rename</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="update assignment loc set new label add modify">
+                <h3>更新與新增</h3>
+                <p class="cheat-desc">用單一步驟的 .loc 指派；更新既有標籤，或新增一個標籤。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-18">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-18" class="language-python">s.loc["Ben"] = 96
+s.loc["Eva"] = 84
+s.loc[s &gt; 90] = 100</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#更新</span><span class="cheat-tag">#loc</span><span class="cheat-tag">#assignment</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">轉換與延伸</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="map replace apply transform function lambda">
+                <h3>map / replace / apply</h3>
+                <p class="cheat-desc">map 用字典查表轉換；replace 取代指定值；apply 放入自訂函式。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-19">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-19" class="language-python">s.map({"A": "優秀", "B": "良好"})
+s.replace(88, 90)
+s.apply(lambda x: x * 2)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#轉換</span><span class="cheat-tag">#map</span><span class="cheat-tag">#apply</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="string str text strip lower contains case">
+                <h3>字串方法 .str</h3>
+                <p class="cheat-desc">當值是文字時，用 <code>.str</code> 存取字串方法。<code>contains</code> 預設區分大小寫。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-20">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-20" class="language-python">s.str.strip()
+s.str.lower()
+s.str.contains("a", case=False)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#延伸</span><span class="cheat-tag">#string</span><span class="cheat-tag">#str</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="datetime date time dt year month day_name">
+                <h3>日期方法 .dt</h3>
+                <p class="cheat-desc">當值是 datetime 時，用 <code>.dt</code> 取得年份、月份或星期名稱。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-21">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-21" class="language-python">s.dt.year
+s.dt.month
+s.dt.day_name()</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#延伸</span><span class="cheat-tag">#datetime</span><span class="cheat-tag">#dt</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="convert tolist tolist to_dict to_frame astype type">
+                <h3>轉成其他型態</h3>
+                <p class="cheat-desc">轉成 Python list、dict、DataFrame，或明確轉換 dtype。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-22">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-22" class="language-python">s.tolist()
+s.to_dict()
+s.to_frame()
+s.astype("float64")</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#轉換</span><span class="cheat-tag">#to_frame</span><span class="cheat-tag">#astype</span></div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">搜尋小技巧</div>
+          <p>可以搜尋中文或英文：例如輸入「對齊」找 fill_value，輸入「缺失」找 isna / fillna，或直接輸入方法名稱 <code>loc</code>、<code>sort_index</code>。按 <code>/</code> 會把游標放進搜尋框，按 <code>Esc</code> 清空。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="errors">
+        <p class="section-kicker">除錯</p>
+        <h2>除錯急救站</h2>
+        <p>看到錯誤時，先讀錯誤類型，再對照這裡的常見原因。</p>
+
+        <div class="table-wrap">
+          <table class="content-table error-table">
+            <thead>
+              <tr>
+                <th>你可能看到</th>
+                <th>常見原因</th>
+                <th>怎麼修</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>KeyError</code></td>
+                <td>用 <code>.loc</code> 或 <code>s[...]</code> 取值時，標籤不存在。</td>
+                <td>先用 <code>s.index.tolist()</code> 確認標籤，或檢查拼寫與大小寫。</td>
+              </tr>
+              <tr>
+                <td><code>IndexError: single positional indexer is out-of-bounds</code></td>
+                <td>用 <code>.iloc</code> 時，位置超出範圍。</td>
+                <td>位置從 0 開始，最後一個位置是 <code>len(s) - 1</code>，也可以使用 <code>-1</code>。</td>
+              </tr>
+              <tr>
+                <td><code>ValueError: Length of values ... does not match length of index ...</code></td>
+                <td>建立 Series 時，values 和 index 的長度不一致。</td>
+                <td>數一數兩邊的數量；index 的長度必須等於值的數量。</td>
+              </tr>
+              <tr>
+                <td><code>TypeError: Cannot index by location index with a non-integer key</code></td>
+                <td>在 <code>.iloc</code> 放了文字標籤。</td>
+                <td><code>.iloc</code> 只接受整數位置；用標籤請改用 <code>.loc</code>。</td>
+              </tr>
+              <tr>
+                <td><code>TypeError: unsupported operand type(s) for +: ...</code></td>
+                <td>數字和文字直接相加，或運算的型別不相容。</td>
+                <td>先檢查 <code>dtype</code>，必要時用 <code>astype()</code> 轉型。</td>
+              </tr>
+              <tr>
+                <td><code>SettingWithCopyWarning</code>，或「明明有賦值但原始資料沒變」</td>
+                <td>鏈式賦值，或在選取出來的副本上修改。</td>
+                <td>回到原始 Series，用單一步驟的 <code>.loc</code> 指派；需要保留原資料時先 <code>copy()</code>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="to-frame">
+        <p class="section-kicker">往外延伸</p>
+        <h2>從 Series 到 DataFrame</h2>
+        <p>Series 是 DataFrame 的積木：把一個 Series 轉成 DataFrame，它的 index 會成為列索引，<code>name</code> 會成為欄位名稱。反過來，DataFrame 的每一欄也可以用 Series 的方式處理。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit8-frame">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit8-frame" class="language-python">scores = pd.Series(
+    [88, 92],
+    index=["Anna", "Ben"],
+    name="分數",
+)
+scores.to_frame()</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">      分數
+Anna    88
+Ben     92</pre>
+            <p class="output-caption">Series 的 name 成為 DataFrame 的欄位標題。</p>
+          </div>
+        </div>
+
+        <p>下一步可以學 DataFrame 的欄選取、<code>groupby</code>、<code>merge</code> 與樞紐分析；你會發現，這些操作都離不開這一頁學到的「標籤」與「對齊」。</p>
+      </section>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>把速查表也完成吧</strong>
+          <span>標記完成後，學習地圖上的八個單元就全部亮起來了。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="08">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="07-quiz.html">
+          <span>← 上一單元</span>
+          <strong>測驗與挑戰</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="index.html">
+          <span>回到起點 →</span>
+          <strong>學習地圖</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Series Lab</strong> · 單元 08「速查表與延伸」<br>範例以 pandas 2.x 為準。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="07-quiz.html">測驗</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

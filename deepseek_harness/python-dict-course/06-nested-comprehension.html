@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 06｜巢狀字典與推導式｜Python 字典互動學習手冊</title>
+  <meta name="description" content="學會走進巢狀 Python 字典、安全導航、更新內層資料，並用字典推導式整理與轉換資料。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/dict-nested.js" defer></script>
+</head>
+<body data-page="06">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Dict Lab 首頁">
+        <span class="brand-mark brand-mark--braces" aria-hidden="true">{ }</span>
+        <span class="brand-copy">
+          <strong>Dict Lab</strong>
+          <span>Python 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 06 · 巢狀與推導</p>
+        <h1>巢狀字典與字典推導式：走進資料，也整理資料</h1>
+        <p class="page-lead">真實資料常常是「字典裡還有字典」：例如使用者資料、API 回傳的 JSON。學會多層取值與安全導航，再用字典推導式把資料轉成新的形狀。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 15 分鐘</span>
+          <span class="meta-chip">互動實驗 2 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用連續的方括號取得巢狀字典中的資料。</li>
+          <li>用 <code>get("contact", {}).get(...)</code> 安全導航，避免中間層缺失造成 KeyError。</li>
+          <li>更新巢狀字典，並知道淺層複製會共用內層字典。</li>
+          <li>用 <code>{k: v for ...}</code> 建立新字典，包括轉換、篩選與反轉。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="nested">
+        <p class="section-kicker">巢狀字典</p>
+        <h2>字典裡面的字典</h2>
+        <p>一個字典的 value 可以是任何型別，包括另一個字典或串列。下面的 <code>student</code> 就同時包含字串、巢狀字典和串列：</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-data">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-data" class="language-python">student = {
+    "name": "Alice",
+    "contact": {
+        "email": "alice@example.com",
+        "phone": "1234",
+    },
+    "skills": ["Python", "SQL"],
+}
+student</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'name': 'Alice', 'contact': {'email': 'alice@example.com', 'phone': '1234'}, 'skills': ['Python', 'SQL']}</pre>
+          </div>
+        </div>
+
+        <p>要拿到內層的資料，就一層一層往裡走。每一步都先問：「這個 key 對應到的值是甚麼型別？」</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-access">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-access" class="language-python">print(student["contact"]["email"])
+print(student["skills"][0])</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">alice@example.com
+Python</pre>
+            <p class="output-caption"><code>student["contact"]</code> 先取得內層字典，再用 <code>["email"]</code> 取值。</p>
+          </div>
+        </div>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p><code>student["contact"]["email"]</code> 是從左到右逐步計算的：先得到 <code>student["contact"]</code>，再對它的結果取 <code>["email"]</code>。如果其中一層不存在，就會在那一層拋出 <code>KeyError</code>。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="safe-navigation">
+        <p class="section-kicker">安全導航</p>
+        <h2>用 get() 走進不確定的巢狀資料</h2>
+        <p>如果 <code>contact</code> 或 <code>address</code> 可能不存在，直接使用方括號很容易讓程式停下來。搭配 <code>get()</code> 可以提供預設值：</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-safe">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-safe" class="language-python">print(student.get("contact", {}).get("address"))
+print(student.get("contact", {}).get("address", "N/A"))</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">None
+N/A</pre>
+          </div>
+        </div>
+
+        <p><code>student.get("contact", {})</code> 的意思是：「如果 contact 存在就回傳它，否則回傳一個空字典」。接著再對結果呼叫 <code>get("address")</code>；如果每一步都找不到，就會得到你指定的預設值。</p>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心</div>
+          <p>不要寫 <code>student["contact"]["address"]</code> 來期待它回傳 None；只要 address 不存在，就會拋出 <code>KeyError</code>。如果你需要「缺失時有預設值」，請用 <code>get()</code>，或先用 <code>in</code> 檢查。</p>
+        </div>
+
+        <h3>更新巢狀字典</h3>
+        <p>更新內層資料時，要先走到內層字典，再對它指派：</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-update">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-update" class="language-python">student["contact"]["phone"] = "5678"
+student["contact"]["country"] = "Taiwan"
+student</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'name': 'Alice', 'contact': {'email': 'alice@example.com', 'phone': '5678', 'country': 'Taiwan'}, 'skills': ['Python', 'SQL']}</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心：淺層複製</div>
+          <p><code>copy()</code> 只複製外層字典；內層的字典仍然共用同一個物件。修改複本中的內層字典，也會影響原來的字典。若需要完全獨立的巢狀資料，先 <code>import copy</code>，再使用 <code>copy.deepcopy()</code>。</p>
+        </div>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-shallow">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-shallow" class="language-python">a = {"name": "Alice", "contact": {"phone": "1234"}}
+b = a.copy()
+b["contact"]["phone"] = "9999"
+a["contact"]["phone"]</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">'9999'</pre>
+            <p class="output-caption">b 和 a 的 contact 指向同一個字典，所以 a 也看到新的電話。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="nested-lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：巢狀字典導航器</h2>
+        <p>這個實驗室使用一份<strong>還沒有 country 與 address</strong> 的原始 <code>student</code>，讓你能比較直接取值與安全取值的差別。切換不同的路徑，觀察哪一行成功、哪一行得到 KeyError，以及 <code>get()</code> 如何接住缺失。</p>
+
+        <div class="lab-card dict-nested-card" data-dict-nested>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗 1</p>
+              <h3>巢狀字典導航器</h3>
+            </div>
+            <span class="lab-badge">一層一層往裡走</span>
+          </div>
+
+          <div class="explore-grid">
+            <div class="explore-data">
+              <p class="panel-label">student</p>
+              <div class="code-card">
+                <div class="code-head">
+                  <span class="code-lang">Python</span>
+                  <button type="button" class="copy-btn" data-copy="nested-data-code">複製</button>
+                </div>
+                <pre class="code-body"><code id="nested-data-code" class="language-python">student = {
+    "name": "Alice",
+    "contact": {
+        "email": "alice@example.com",
+        "phone": "1234",
+    },
+    "skills": ["Python", "SQL"],
+}</code></pre>
+              </div>
+            </div>
+
+            <div class="explore-work">
+              <div class="method-tabs" data-dict-nested-methods role="group" aria-label="選擇取值路徑"></div>
+              <div class="result-box" data-dict-nested-result aria-live="polite">
+                <p class="result-label">運算式</p>
+                <code class="result-code" data-dict-nested-code></code>
+                <p class="result-label">結果</p>
+                <pre class="output-body" data-dict-nested-output></pre>
+                <p class="result-note" data-dict-nested-note></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="comprehension">
+        <p class="section-kicker">字典推導式</p>
+        <h2>用一行程式碼產生新字典</h2>
+        <p>字典推導式（dictionary comprehension）的語法是 <code>{key: value for ... in ...}</code>。它會走訪一個可迭代物件，為每一項產生一組 key: value。最後也可以加上 <code>if</code> 條件。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-comp">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-comp" class="language-python">scores = {"Anna": 88, "Ben": 92, "Coco": 79, "Dan": 95}
+{name: score + 5 for name, score in scores.items()}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'Anna': 93, 'Ben': 97, 'Coco': 84, 'Dan': 100}</pre>
+          </div>
+        </div>
+
+        <p>加上 <code>if</code> 條件，就可以只保留符合條件的資料：</p>
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-filter">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-filter" class="language-python">{
+    name: score
+    for name, score in scores.items()
+    if score >= 90
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'Ben': 92, 'Dan': 95}</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">小技巧</div>
+          <p>推導式會產生一個<strong>新字典</strong>，不會修改原本的 <code>scores</code>。如果推導出重複的 key，後面的值會覆蓋前面的值；這點和一般建立字典的規則相同。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="comp-lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：字典推導式實驗室</h2>
+        <p>同一組 <code>scores</code>，用不同的推導式轉成新的字典。留意 key 和 value 的位置，以及 <code>if</code> 的作用。</p>
+
+        <div class="lab-card dict-comp-card" data-dict-comp>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗 2</p>
+              <h3>字典推導式實驗室</h3>
+            </div>
+            <span class="lab-badge">四個學生的成績</span>
+          </div>
+
+          <div class="chip-group" data-dict-comp-ops role="group" aria-label="選擇推導式"></div>
+
+          <div class="code-output-grid">
+            <div class="code-card">
+              <div class="code-head">
+                <span class="code-lang">Python</span>
+                <button type="button" class="copy-btn" data-copy="dict-comp-code">複製</button>
+              </div>
+              <pre class="code-body"><code id="dict-comp-code" class="language-python"></code></pre>
+            </div>
+            <div class="output-card">
+              <div class="output-head"><span>輸出</span></div>
+              <pre class="output-body" data-dict-comp-output></pre>
+            </div>
+          </div>
+
+          <p class="explore-note" data-dict-comp-note></p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-06-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>{x: x * 2 for x in range(3)}</code> 的結果是甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>{0: 0, 1: 2, 2: 4}</code></button>
+              <button type="button" class="quiz-option"><code>{0: 0, 1: 1, 2: 4}</code></button>
+              <button type="button" class="quiz-option"><code>{0: 2, 1: 4, 2: 6}</code></button>
+              <button type="button" class="quiz-option">會報錯，因為 range 不能用在字典推導式</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>range(3)</code> 會產生 0、1、2；每一個 x 都成為 key，而 value 是 x * 2，所以結果是 <code>{0: 0, 1: 2, 2: 4}</code>。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li>巢狀字典要一層一層取值；不確定的地方用 <code>get("key", {}).get(...)</code>。</li>
+          <li>淺層複製只複製外層，內層字典仍共用；需要完全獨立時用 <code>copy.deepcopy()</code>。</li>
+          <li>字典推導式 <code>{key: value for ...}</code> 會建立新字典，可加 <code>if</code> 條件。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會用測驗與實作挑戰把六個核心單元串起來。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="06">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="05-iterate-dict.html">
+          <span>← 上一單元</span>
+          <strong>走訪與排序</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="07-quiz.html">
+          <span>下一單元 →</span>
+          <strong>測驗與挑戰</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Dict Lab</strong> · 單元 06「巢狀字典與推導式」<br>範例以 Python 3.10 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="07-quiz.html">測驗</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

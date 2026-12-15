@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 01｜認識字典｜Python 字典互動學習手冊</title>
+  <meta name="description" content="認識 Python 字典的基本結構：key、value、查表、鍵的唯一性與可雜湊性。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/dict-anatomy.js" defer></script>
+</head>
+<body data-page="01">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Dict Lab 首頁">
+        <span class="brand-mark brand-mark--braces" aria-hidden="true">{ }</span>
+        <span class="brand-copy">
+          <strong>Dict Lab</strong>
+          <span>Python 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 01 · 核心概念</p>
+        <h1>認識字典：用鍵找值的對照表</h1>
+        <p class="page-lead">字典（dict）是 Python 的對照表：每一個 key 都對應一個 value。它不靠位置編號查找，而是靠 key；因此 key 必須唯一，而且必須是可雜湊的。先把這個心智模型建立好，後面學取值、更新與走訪都會清楚很多。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 10 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用自己的話說出字典如何用 key 對應 value。</li>
+          <li>分辨 key、value 與插入位置（position）。</li>
+          <li>知道 key 必須唯一、可雜湊；list 和 dict 不能當 key。</li>
+          <li>用 <code>student["age"]</code> 查表，並看懂字典的顯示格式。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="idea">
+        <p class="section-kicker">概念</p>
+        <h2>一本可以查表的字典</h2>
+        <p class="lead-in">把字典想成一本電話簿：你要找的是「某個名字（key）」對應的「電話號碼（value）」。不需要從第一頁開始逐行掃描，而是直接用名字查找。</p>
+        <p>在 Python 裡，字典用大括號 <code>{ }</code> 表示，每一組資料寫成 <code>key: value</code>。下面這個字典記錄了一位學生：</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit1-create">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit1-create" class="language-python">student = {"name": "Alice", "age": 20, "city": "Taipei"}
+student</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'name': 'Alice', 'age': 20, 'city': 'Taipei'}</pre>
+            <p class="output-caption">每一組 key: value 用逗號分隔，整個字典用大括號包起來。</p>
+          </div>
+        </div>
+
+        <p>如果我們想知道年齡，只需要把 <code>"age"</code> 放進方括號：</p>
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit1-lookup">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit1-lookup" class="language-python">student["age"]</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">20</pre>
+          </div>
+        </div>
+
+        <p>這裡的 <code>"age"</code> 是 <strong>key（鍵）</strong>，<code>20</code> 是 <strong>value（值）</strong>。查找的方向永遠是：<strong>用 key 找 value</strong>。</p>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p><strong>字典 = 一組 key → value 的對應。</strong>同一個字典中的 key 不會重複；key 是查找的入口，value 是對應到的資料。<code>len(student)</code> 會得到 3，代表有三組鍵值對。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="anatomy">
+        <p class="section-kicker">拆解</p>
+        <h2>互動：字典解剖台</h2>
+        <p>下面的表格把同一個字典拆成「位置、key、value」三欄。點選上方按鈕，觀察每個部分代表什麼，以及查表時到底用了哪一個。</p>
+
+        <div class="lab-card anatomy-card" data-dict-anatomy data-active="key">
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>字典解剖台</h3>
+            </div>
+            <span class="lab-badge">點選部位，看它是什麼</span>
+          </div>
+
+          <div class="anatomy-chips" role="group" aria-label="選擇要觀察的部分">
+            <button type="button" class="part-chip is-active" data-part="key" aria-pressed="true">key <small>鍵</small></button>
+            <button type="button" class="part-chip" data-part="value" aria-pressed="false">value <small>值</small></button>
+            <button type="button" class="part-chip" data-part="position" aria-pressed="false">position <small>插入順序</small></button>
+            <button type="button" class="part-chip" data-part="lookup" aria-pressed="false">lookup <small>查表</small></button>
+          </div>
+
+          <div class="anatomy-table-wrap">
+            <table class="anatomy-table">
+              <thead>
+                <tr>
+                  <th class="col-pos">位置</th>
+                  <th class="col-key">key（鍵）</th>
+                  <th class="col-val">value（值）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="col-pos">0</td><td class="col-key">name</td><td class="col-val">Alice</td></tr>
+                <tr class="is-lookup-row"><td class="col-pos">1</td><td class="col-key">age</td><td class="col-val">20</td></tr>
+                <tr><td class="col-pos">2</td><td class="col-key">city</td><td class="col-val">Taipei</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="anatomy-readout" data-dict-anatomy-readout aria-live="polite">key（鍵）是查找資料的標籤：name、age、city。同一個字典中，key 不會重複；用 key 可以找到對應的值。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>部分</th>
+                <th>在這個例子中</th>
+                <th>作用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>key（鍵）</td>
+                <td><code>name, age, city</code></td>
+                <td>查找與辨認資料的標籤；不可重複。</td>
+              </tr>
+              <tr>
+                <td>value（值）</td>
+                <td><code>Alice, 20, Taipei</code></td>
+                <td>key 對應到的內容，可以是任何型別。</td>
+              </tr>
+              <tr>
+                <td>position（插入順序）</td>
+                <td><code>0, 1, 2</code></td>
+                <td>保留加入的順序，但查表時不使用位置。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">小技巧</div>
+          <p>字典顯示時，每一組都是 <code>'key': value</code> 的形式。單引號表示 key 是字串；數字 <code>20</code> 則沒有引號。之後選取時，記得方括號裡放的是 key：<code>student["age"]</code>，不是 <code>student[1]</code>。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="rules">
+        <p class="section-kicker">規則</p>
+        <h2>key 的兩個規則：唯一、可雜湊</h2>
+        <h3>1. key 不能重複</h3>
+        <p>如果同一個字典裡出現兩次相同的 key，後面的值會覆蓋前面的值。key 本身只會保留一組：</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit1-duplicate">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit1-duplicate" class="language-python">{"a": 1, "b": 2, "a": 3}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'a': 3, 'b': 2}</pre>
+            <p class="output-caption">最後一個 <code>"a": 3</code> 覆蓋了前面的 <code>"a": 1</code>。</p>
+          </div>
+        </div>
+
+        <h3>2. key 必須是可雜湊的（hashable）</h3>
+        <p>字典會用 key 計算出一個位置來快速查找，所以 key 必須是可雜湊的（hashable）。常見的內建 key（字串、整數、浮點數、布林值，以及元素也可雜湊的 tuple）都是不可變的；list、dict、set 則可以改變內容，不能當 key。</p>
+
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>型別</th>
+                <th>例子</th>
+                <th>可否當 key</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>不可變、可雜湊</td>
+                <td><code>"name"</code>、<code>42</code>、<code>("a", 1)</code></td>
+                <td>可以。</td>
+              </tr>
+              <tr>
+                <td>可變、不可雜湊</td>
+                <td><code>["a", 1]</code>、<code>{"a": 1}</code>、<code>{1, 2}</code></td>
+                <td>不可以；內容改變後，hash 也會改變。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit1-unhashable">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit1-unhashable" class="language-python">d = {["a", "b"]: 1}</code></pre>
+          </div>
+          <div class="output-card output-card--error">
+            <div class="output-head"><span>錯誤</span></div>
+            <pre class="output-body">TypeError: unhashable type: 'list'</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心</div>
+          <p>在 Python 中，<code>True == 1</code>、<code>1 == 1.0</code>。因此 <code>{True: "yes", 1: "one"}</code> 只會有 <strong>一個</strong> key；第二筆會覆蓋第一筆。若你需要把它們當成不同的 key，請改用不同的字串，例如 <code>"1"</code> 和 <code>"true"</code>。</p>
+        </div>
+
+        <h3>插入順序不是排序</h3>
+        <p>由 Python 3.7 起，字典會保留 key 被加入的順序（插入順序），所以 <code>for</code> 走訪時會照這個順序。但「保留插入順序」不等於「按 key 排序」：<code>{"b": 1, "a": 2}</code> 仍然會先顯示 b，再顯示 a。</p>
+
+        <div class="callout callout--note">
+          <div class="callout-label">補充</div>
+          <p>空的 <code>{}</code> 是空字典；空集合要寫成 <code>set()</code>。可以試試看 <code>type({})</code> 和 <code>type(set())</code>，它們分別是 <code>&lt;class 'dict'&gt;</code> 與 <code>&lt;class 'set'&gt;</code>。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-01-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span>在 <code>student = {"name": "Alice", "age": 20}</code> 中，<code>student["age"]</code> 是用甚麼來找值？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">key <code>"age"</code></button>
+              <button type="button" class="quiz-option">位置 1</button>
+              <button type="button" class="quiz-option">value <code>20</code></button>
+              <button type="button" class="quiz-option">索引 0</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>方括號中的 <code>"age"</code> 是 key；字典用 key 找到對應的 value 20。位置 1 只是 age 的插入順序，不是查找的依據。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li>字典用 key 對應 value：查找時看 key，不看位置。</li>
+          <li>key 不能重複，而且必須可雜湊；list、dict、set 不能當 key。</li>
+          <li>Python 會保留插入順序，但字典不會自動按 key 排序。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會帶你用不同的方法建立字典。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="01">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="index.html">
+          <span>← 上一頁</span>
+          <strong>學習地圖</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="02-create-dict.html">
+          <span>下一單元 →</span>
+          <strong>建立字典</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Dict Lab</strong> · 單元 01「認識字典」<br>範例以 Python 3.10 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

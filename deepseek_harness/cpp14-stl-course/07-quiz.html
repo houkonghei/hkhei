@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 07｜測驗與挑戰｜C++14 STL 互動學習手冊</title>
+  <meta name="description" content="用 10 題選擇題與 3 個 C++14 STL 實作挑戰，檢查你對容器、迭代器與演算法的理解。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body data-page="07">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="STL Lab 首頁">
+        <span class="brand-mark brand-mark--angles" aria-hidden="true">&lt; &gt;</span>
+        <span class="brand-copy">
+          <strong>STL Lab</strong>
+          <span>C++14 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 07 · 練習與驗收</p>
+        <h1>測驗與挑戰：把六個單元串起來</h1>
+        <p class="page-lead">先做 10 題選擇題，檢查觀念有沒有連起來；再往下用 3 個實作挑戰，把想法寫成真正的 C++ 程式碼。所有題目都以 C++14 範圍內的工具為準。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 20 分鐘</span>
+          <span class="meta-chip">10 題選擇題</span>
+          <span class="meta-chip">3 個實作挑戰</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">完成後，你應該能夠</h2>
+        <ul>
+          <li>分辨 STL 的容器、迭代器、演算法與配接器。</li>
+          <li>選用 vector、array、set、map 等常見容器，並知道它們的差異。</li>
+          <li>使用 sort、find、count、accumulate 與 stack / queue 的基本操作。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="quiz">
+        <p class="section-kicker">第一部分</p>
+        <h2>選擇題：10 題觀念檢查</h2>
+        <div class="quiz-intro">
+          <p>每題只有一個最佳答案。答完一題會立刻看到解釋；分數以<strong>第一次作答</strong>為準。全部答完後，單元 07 會自動標記為完成。</p>
+          <span class="quiz-topic">容器 · 迭代器 · 演算法 · 配接器</span>
+        </div>
+
+        <div class="quiz" data-quiz-id="final">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">01</span><span>STL 的 <code>sort</code> 屬於哪一類元件？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">演算法（Algorithm）</button>
+              <button type="button" class="quiz-option">容器（Container）</button>
+              <button type="button" class="quiz-option">迭代器（Iterator）</button>
+              <button type="button" class="quiz-option">配接器（Adaptor）</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>sort</code> 定義在 <code>&lt;algorithm&gt;</code>，是透過迭代器對元素排序的演算法。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="2">
+            <p class="quiz-prompt"><span class="q-number">02</span><span>要在程式中使用 <code>vector</code>，應該包含哪個標頭檔？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>&lt;vector&gt;</code></button>
+              <button type="button" class="quiz-option"><code>&lt;list&gt;</code></button>
+              <button type="button" class="quiz-option"><code>&lt;algorithm&gt;</code></button>
+              <button type="button" class="quiz-option"><code>&lt;array&gt;</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>vector</code> 的定義在 <code>&lt;vector&gt;</code>。<code>&lt;array&gt;</code> 是另一種容器，不是 vector。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="3">
+            <p class="quiz-prompt"><span class="q-number">03</span><span>哪一個容器的大小是固定的，不能使用 <code>push_back</code>？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>std::array</code></button>
+              <button type="button" class="quiz-option"><code>std::vector</code></button>
+              <button type="button" class="quiz-option"><code>std::deque</code></button>
+              <button type="button" class="quiz-option"><code>std::list</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>std::array&lt;int, 3&gt;</code> 的大小是型別的一部分，建立後不能改變；它沒有 <code>push_back</code>。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="4">
+            <p class="quiz-prompt"><span class="q-number">04</span><span><code>set&lt;int&gt; s = {5, 1, 3, 1};</code>，走訪 <code>s</code> 時，元素出現的順序是甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>1, 3, 5</code></button>
+              <button type="button" class="quiz-option"><code>5, 1, 3, 1</code></button>
+              <button type="button" class="quiz-option"><code>5, 3, 1</code></button>
+              <button type="button" class="quiz-option"><code>1, 3, 5, 1</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>set</code> 會移除重複的 1，並依 key 由小到大排序：1、3、5。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="5">
+            <p class="quiz-prompt"><span class="q-number">05</span><span><code>map&lt;string, int&gt; m;</code> 之後執行 <code>cout &lt;&lt; m["apple"];</code>，會發生甚麼事？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">新增 <code>"apple": 0</code>，然後輸出 0</button>
+              <button type="button" class="quiz-option">輸出空字串，不會新增 key</button>
+              <button type="button" class="quiz-option">編譯失敗，因為 map 不能用 <code>[]</code></button>
+              <button type="button" class="quiz-option">輸出 -1，不會新增 key</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>map 的 <code>operator[]</code> 在 key 不存在時會插入預設值。int 的預設值是 0；如果只想查詢，請用 <code>find()</code> 或 <code>count()</code>。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="6">
+            <p class="quiz-prompt"><span class="q-number">06</span><span>關於 <code>unordered_map</code>，哪一句是正確的？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">查找平均很快，但走訪順序不保證</button>
+              <button type="button" class="quiz-option">它會自動依 key 排序</button>
+              <button type="button" class="quiz-option">它只儲存 key，不儲存 value</button>
+              <button type="button" class="quiz-option">它的查找一定是 O(n)</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>unordered_map</code> 使用雜湊表，查找平均 O(1)，但不會依 key 排序。需要固定順序時請用 <code>map</code>。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="7">
+            <p class="quiz-prompt"><span class="q-number">07</span><span><code>v.end()</code> 指向哪裡？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">最後一個元素的下一格</button>
+              <button type="button" class="quiz-option">最後一個元素</button>
+              <button type="button" class="quiz-option">第一個元素</button>
+              <button type="button" class="quiz-option"><code>nullptr</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>end()</code> 是半開範圍的右邊界，指向最後一個元素的下一格，不能解參考。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="8">
+            <p class="quiz-prompt"><span class="q-number">08</span><span>下面的程式會輸出甚麼？</span></p>
+            <div class="code-card">
+              <div class="code-head"><span class="code-lang">C++</span></div>
+              <pre class="code-body"><code class="language-cpp">vector&lt;int&gt; v = {30, 10, 40, 20};
+sort(v.begin(), v.end(), [](int a, int b) {
+    return a &gt; b;
+});
+for (int x : v) cout &lt;&lt; x &lt;&lt; '\n';</code></pre>
+            </div>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>40</code>、<code>30</code>、<code>20</code>、<code>10</code></button>
+              <button type="button" class="quiz-option"><code>10</code>、<code>20</code>、<code>30</code>、<code>40</code></button>
+              <button type="button" class="quiz-option"><code>30</code>、<code>10</code>、<code>40</code>、<code>20</code></button>
+              <button type="button" class="quiz-option">會編譯失敗，因為 lambda 不能傳給 sort</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>lambda 的 <code>return a &gt; b;</code> 表示較大的元素排在前面，所以由大到小排序。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="9">
+            <p class="quiz-prompt"><span class="q-number">09</span><span>下面的程式輸出甚麼？</span></p>
+            <div class="code-card">
+              <div class="code-head"><span class="code-lang">C++</span></div>
+              <pre class="code-body"><code class="language-cpp">stack&lt;int&gt; st;
+st.push(10);
+st.push(20);
+st.push(30);
+st.pop();
+cout &lt;&lt; st.top();</code></pre>
+            </div>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>20</code></button>
+              <button type="button" class="quiz-option"><code>10</code></button>
+              <button type="button" class="quiz-option"><code>30</code></button>
+              <button type="button" class="quiz-option">stack 已經空了</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>stack 後進先出：push 10、20、30 後 top 是 30；pop 移除 30 後，top 是 20。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="10">
+            <p class="quiz-prompt"><span class="q-number">10</span><span><code>vector&lt;int&gt; v = {1, 2, 3, 4};</code> 之後，<code>accumulate(v.begin(), v.end(), 0)</code> 的結果是甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>10</code></button>
+              <button type="button" class="quiz-option"><code>0</code></button>
+              <button type="button" class="quiz-option"><code>4</code></button>
+              <button type="button" class="quiz-option">需要先呼叫 <code>sort</code> 才能加總</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>accumulate</code> 把範圍內元素加到起始值上：0 + 1 + 2 + 3 + 4 = 10。它定義在 <code>&lt;numeric&gt;</code>。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">答完之後</div>
+          <p>如果分數不理想，先別急著重做。回到那個單元，把互動實驗室再玩一次，特別是答錯的那個觀念。再回來重做時，試著先說出理由，再選答案。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="challenges">
+        <p class="section-kicker">第二部分</p>
+        <h2>實作挑戰：把觀念寫成程式碼</h2>
+        <p>在下面的文字框裡寫下你的解法，草稿會自動存在這台裝置。寫完後再按「查看參考答案」對照；記得用 <code>g++ -std=c++14</code> 編譯。</p>
+
+        <div class="challenge-list">
+          <article class="challenge" data-challenge="c1">
+            <div class="challenge-head">
+              <h3>挑戰 1 · vector 與演算法</h3>
+              <span class="challenge-level">暖身</span>
+            </div>
+            <p class="challenge-task">建立 <code>vector&lt;int&gt; v = {5, 2, 8, 1};</code>，用 <code>sort</code> 由小到大排序，逐行印出每個元素，最後用 <code>accumulate</code> 印出總和。</p>
+            <label class="visually-hidden" for="challenge-c1">挑戰 1 的程式碼</label>
+            <textarea id="challenge-c1" class="challenge-input" spellcheck="false" placeholder="在這裡寫 C++..."></textarea>
+            <div class="challenge-actions">
+              <button type="button" class="btn btn-ghost btn-small challenge-toggle" aria-expanded="false">查看參考答案</button>
+              <span class="challenge-saved"></span>
+            </div>
+            <div class="challenge-solution" hidden>
+              <div class="code-card">
+                <div class="code-head">
+                  <span class="code-lang">參考答案</span>
+                  <button type="button" class="copy-btn" data-copy="solution-c1">複製</button>
+                </div>
+                <pre class="code-body"><code id="solution-c1" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;numeric&gt;
+using namespace std;
+
+int main() {
+    vector&lt;int&gt; v = {5, 2, 8, 1};
+    sort(v.begin(), v.end());
+
+    for (int x : v) {
+        cout &lt;&lt; x &lt;&lt; '\n';
+    }
+    cout &lt;&lt; accumulate(v.begin(), v.end(), 0) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+              </div>
+              <ul class="challenge-checks">
+                <li>排序後應印出 1、2、5、8。</li>
+                <li>最後一行總和應為 16。</li>
+                <li><code>accumulate</code> 需要 <code>&lt;numeric&gt;</code> 標頭檔。</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="challenge" data-challenge="c2">
+            <div class="challenge-head">
+              <h3>挑戰 2 · map 查找與更新</h3>
+              <span class="challenge-level">map</span>
+            </div>
+            <p class="challenge-task">建立 <code>map&lt;string, int&gt; scores = {{"Anna", 88}, {"Ben", 92}, {"Coco", 79}};</code>。先用 <code>find("Ben")</code> 印出 Ben 的分數，然後把 Ben 更新為 95、新增 Dan 為 99，最後用範圍 for 印出每一組 <code>key: value</code>。</p>
+            <label class="visually-hidden" for="challenge-c2">挑戰 2 的程式碼</label>
+            <textarea id="challenge-c2" class="challenge-input" spellcheck="false" placeholder="在這裡寫 C++..."></textarea>
+            <div class="challenge-actions">
+              <button type="button" class="btn btn-ghost btn-small challenge-toggle" aria-expanded="false">查看參考答案</button>
+              <span class="challenge-saved"></span>
+            </div>
+            <div class="challenge-solution" hidden>
+              <div class="code-card">
+                <div class="code-head">
+                  <span class="code-lang">參考答案</span>
+                  <button type="button" class="copy-btn" data-copy="solution-c2">複製</button>
+                </div>
+                <pre class="code-body"><code id="solution-c2" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    map&lt;string, int&gt; scores = {
+        {"Anna", 88}, {"Ben", 92}, {"Coco", 79}
+    };
+
+    auto it = scores.find("Ben");
+    if (it != scores.end()) {
+        cout &lt;&lt; it-&gt;first &lt;&lt; ' ' &lt;&lt; it-&gt;second &lt;&lt; '\n';
+    }
+
+    scores["Ben"] = 95;
+    scores["Dan"] = 99;
+
+    for (auto&amp; p : scores) {
+        cout &lt;&lt; p.first &lt;&lt; ": " &lt;&lt; p.second &lt;&lt; '\n';
+    }
+    return 0;
+}</code></pre>
+              </div>
+              <ul class="challenge-checks">
+                <li>第一段應印出 <code>Ben 92</code>。</li>
+                <li>最後的走訪順序應是 Anna、Ben、Coco、Dan。</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="challenge" data-challenge="c3">
+            <div class="challenge-head">
+              <h3>挑戰 3 · stack 與 queue</h3>
+              <span class="challenge-level">配接器</span>
+            </div>
+            <p class="challenge-task">建立 <code>stack&lt;int&gt; st</code>，依序 push 10、20、30，印出 top，pop 一次後再印出 top。再建立 <code>queue&lt;int&gt; q</code>，依序 push 10、20、30，印出 front，pop 一次後再印出 front。</p>
+            <label class="visually-hidden" for="challenge-c3">挑戰 3 的程式碼</label>
+            <textarea id="challenge-c3" class="challenge-input" spellcheck="false" placeholder="在這裡寫 C++..."></textarea>
+            <div class="challenge-actions">
+              <button type="button" class="btn btn-ghost btn-small challenge-toggle" aria-expanded="false">查看參考答案</button>
+              <span class="challenge-saved"></span>
+            </div>
+            <div class="challenge-solution" hidden>
+              <div class="code-card">
+                <div class="code-head">
+                  <span class="code-lang">參考答案</span>
+                  <button type="button" class="copy-btn" data-copy="solution-c3">複製</button>
+                </div>
+                <pre class="code-body"><code id="solution-c3" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;stack&gt;
+#include &lt;queue&gt;
+using namespace std;
+
+int main() {
+    stack&lt;int&gt; st;
+    st.push(10);
+    st.push(20);
+    st.push(30);
+    cout &lt;&lt; st.top() &lt;&lt; '\n';
+    st.pop();
+    cout &lt;&lt; st.top() &lt;&lt; '\n';
+
+    queue&lt;int&gt; q;
+    q.push(10);
+    q.push(20);
+    q.push(30);
+    cout &lt;&lt; q.front() &lt;&lt; '\n';
+    q.pop();
+    cout &lt;&lt; q.front() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+              </div>
+              <ul class="challenge-checks">
+                <li>stack 的兩行輸出是 30、20。</li>
+                <li>queue 的兩行輸出是 10、20。</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <div class="next-step">
+        <div>
+          <h3>想看更多用法？</h3>
+          <p>把速查表加到書籤；之後寫 C++ 時，可以用搜尋快速找回容器與演算法。</p>
+        </div>
+        <a class="btn btn-primary" href="08-cheatsheet.html">打開速查表 <span aria-hidden="true">→</span></a>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="06-adaptors-utilities.html">
+          <span>← 上一單元</span>
+          <strong>配接器與工具</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="08-cheatsheet.html">
+          <span>下一單元 →</span>
+          <strong>速查表與延伸</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>STL Lab</strong> · 單元 07「測驗與挑戰」<br>範例以 g++ -std=c++14 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 08｜速查表與延伸｜C++14 STL 互動學習手冊</title>
+  <meta name="description" content="可搜尋的 C++14 STL 速查表：vector、array、deque、list、set、map、unordered_map、迭代器、演算法、stack、queue 與 pair。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/cheatsheet.js" defer></script>
+</head>
+<body data-page="08">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="STL Lab 首頁">
+        <span class="brand-mark brand-mark--angles" aria-hidden="true">&lt; &gt;</span>
+        <span class="brand-copy">
+          <strong>STL Lab</strong>
+          <span>C++14 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 08 · 工具箱</p>
+        <h1>速查表與延伸：C++14 STL 工具箱</h1>
+        <p class="page-lead">這頁把前面六個單元的重點整理成可以搜尋的卡片。忘了某個容器或演算法時，不用重頭讀；輸入關鍵字，或按 <code>/</code> 直接把游標放進搜尋框。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 5 分鐘</span>
+          <span class="meta-chip">可搜尋卡片</span>
+          <span class="meta-chip">除錯急救站</span>
+        </div>
+      </header>
+
+      <section class="lesson-section" id="cards">
+        <p class="section-kicker">速查卡</p>
+        <h2>找容器、找方法，不用背語法</h2>
+        <div data-cheat>
+          <div class="cheat-search" role="search">
+            <label class="visually-hidden" for="cheat-search">搜尋速查卡</label>
+            <div class="search-wrap">
+              <input id="cheat-search" class="search-input" type="search" placeholder="搜尋方法，例如：vector、sort、find、stack、C++14" autocomplete="off" data-cheat-search>
+            </div>
+            <span class="search-count" data-cheat-count aria-live="polite"></span>
+            <button type="button" class="search-clear" data-cheat-clear hidden>清除</button>
+            <button type="button" class="btn btn-ghost btn-small" data-print>列印這頁</button>
+          </div>
+          <p class="empty-state" data-cheat-empty hidden>找不到符合的卡片。試試更短的關鍵字，例如 vector、sort、map、stack 或 C++14。</p>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">基礎</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="header include namespace std using 標頭 命名空間">
+                <h3>標頭檔與命名空間</h3>
+                <p class="cheat-desc">STL 元件需要包含對應標頭檔；本教材使用 <code>using namespace std;</code> 讓程式碼較短。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-01">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-01" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#基礎</span><span class="cheat-tag">#include</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="compile g++ C++14 version standard 編譯 版本">
+                <h3>C++14 編譯與版本邊界</h3>
+                <p class="cheat-desc">本課使用 C++14 以前的 STL 功能；不要使用 C++17 的 structured binding、string_view、optional 或 filesystem。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Terminal</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-02">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-02" class="language-cpp">g++ -std=c++14 -Wall -Wextra main.cpp -o main</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#C++14</span><span class="cheat-tag">#g++</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="components container iterator algorithm adaptor 總覽 元件">
+                <h3>STL 元件速記</h3>
+                <p class="cheat-desc">容器存資料、迭代器指出範圍、演算法對範圍做事；配接器包裝容器提供特定介面。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-03">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-03" class="language-cpp">vector&lt;int&gt; v;        // 可變長度
+set&lt;int&gt; s;           // 去重、排序
+map&lt;string, int&gt; m;   // key → value
+stack&lt;int&gt; st;        // LIFO</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#總覽</span><span class="cheat-tag">#STL</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="iterator begin end dereference increment auto 迭代器">
+                <h3>迭代器</h3>
+                <p class="cheat-desc"><code>begin()</code> 指向第一個元素，<code>end()</code> 是最後元素的下一格；不能解參考 <code>end()</code>。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-04">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-04" class="language-cpp">auto it = v.begin();
+++it;
+cout &lt;&lt; *it &lt;&lt; '\n';
+cout &lt;&lt; (it != v.end()) &lt;&lt; '\n';</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#迭代器</span><span class="cheat-tag">#begin</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">序列容器</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="vector push_back pop_back insert erase 序列">
+                <h3>vector 基本操作</h3>
+                <p class="cheat-desc">尾端新增與移除很快；中間插入或刪除需要搬移元素。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-05">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-05" class="language-cpp">v.push_back(40);
+v.pop_back();
+v.insert(v.begin() + 1, 15);
+v.erase(v.begin() + 1);</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#vector</span><span class="cheat-tag">#序列</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="vector size empty front back at access 大小 存取">
+                <h3>vector 大小與存取</h3>
+                <p class="cheat-desc"><code>[]</code> 不檢查範圍；<code>at()</code> 越界會拋出例外。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-06">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-06" class="language-cpp">v.size()
+v.empty()
+v.front()
+v.back()
+v[1]
+v.at(1)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#vector</span><span class="cheat-tag">#size</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="array fixed size 固定 長度">
+                <h3>array：固定大小</h3>
+                <p class="cheat-desc">大小是型別的一部分，不能 push_back。適合數量固定的資料。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-07">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-07" class="language-cpp">array&lt;int, 3&gt; a = {1, 2, 3};
+cout &lt;&lt; a.size() &lt;&lt; '\n';
+cout &lt;&lt; a[1] &lt;&lt; '\n';</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#array</span><span class="cheat-tag">#序列</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="deque push_front push_back 兩端 雙向">
+                <h3>deque：兩端進出</h3>
+                <p class="cheat-desc">支援 <code>push_front</code> 與 <code>push_back</code>，也支援索引存取。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-08">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-08" class="language-cpp">deque&lt;int&gt; d = {2, 3};
+d.push_front(1);
+d.push_back(4);
+cout &lt;&lt; d.front() &lt;&lt; ' ' &lt;&lt; d.back() &lt;&lt; '\n';</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#deque</span><span class="cheat-tag">#序列</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="list linked list push_front sort 雙向 連結">
+                <h3>list：雙向連結串列</h3>
+                <p class="cheat-desc">不能用索引存取，通常用迭代器或範圍 for；排序要用成員函式 <code>sort()</code>。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-09">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-09" class="language-cpp">list&lt;int&gt; lst = {2, 3};
+lst.push_front(1);
+lst.push_back(4);
+lst.sort();</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#list</span><span class="cheat-tag">#序列</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">關聯容器</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="set unique sorted count find 集合 去重">
+                <h3>set：去重與查找</h3>
+                <p class="cheat-desc">只存 key、不重複、依 key 排序；用 <code>count</code> 或 <code>find</code> 查找。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-10">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-10" class="language-cpp">set&lt;int&gt; s = {3, 1, 2, 1};
+s.insert(4);
+cout &lt;&lt; s.count(2) &lt;&lt; '\n';</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#set</span><span class="cheat-tag">#關聯</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="map key value operator[] find count 對照">
+                <h3>map：查找與更新</h3>
+                <p class="cheat-desc">key 不重複且排序；<code>operator[]</code> 在 key 不存在時會插入預設值。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-11">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-11" class="language-cpp">map&lt;string, int&gt; m = {{"Anna", 88}};
+m["Ben"] = 92;
+auto it = m.find("Ben");
+if (it != m.end()) cout &lt;&lt; it-&gt;second &lt;&lt; '\n';</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#map</span><span class="cheat-tag">#關聯</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="unordered_map hash map 雜湊 無序">
+                <h3>unordered_map：無序但快</h3>
+                <p class="cheat-desc">查找平均 O(1)，但走訪順序不保證；不要依賴輸出順序。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-12">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-12" class="language-cpp">unordered_map&lt;string, int&gt; u = {{"Anna", 88}};
+u["Ben"] = 92;
+cout &lt;&lt; u.count("Ben") &lt;&lt; '\n';</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#unordered_map</span><span class="cheat-tag">#雜湊</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">走訪</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="range for auto reference const 範圍 for">
+                <h3>範圍 for</h3>
+                <p class="cheat-desc">走訪容器的最簡潔寫法；只讀時可用 <code>const auto&amp;</code>。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-13">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-13" class="language-cpp">for (int x : v) {
+    cout &lt;&lt; x &lt;&lt; '\n';
+}
+
+for (const auto&amp; x : v) {
+    cout &lt;&lt; x &lt;&lt; '\n';
+}</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#走訪</span><span class="cheat-tag">#range-for</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="map iterate pair first second iterator 走訪">
+                <h3>走訪 map 的 pair</h3>
+                <p class="cheat-desc">map 的每個元素是 <code>pair</code>；用 <code>p.first</code> 取得 key、<code>p.second</code> 取得 value。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-14">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-14" class="language-cpp">for (auto&amp; p : scores) {
+    cout &lt;&lt; p.first &lt;&lt; ": " &lt;&lt; p.second &lt;&lt; '\n';
+}</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#map</span><span class="cheat-tag">#走訪</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">演算法</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="sort lambda compare ascending descending 排序">
+                <h3>sort 與 lambda</h3>
+                <p class="cheat-desc">預設由小到大；傳入 lambda 可以自訂比較方式。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-15">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-15" class="language-cpp">sort(v.begin(), v.end());
+sort(v.begin(), v.end(), [](int a, int b) {
+    return a &gt; b;
+});</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#sort</span><span class="cheat-tag">#lambda</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="find count search 查找 計數">
+                <h3>find / count</h3>
+                <p class="cheat-desc"><code>find</code> 回傳迭代器，使用前要檢查 <code>end()</code>；<code>count</code> 回傳次數。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-16">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-16" class="language-cpp">auto it = find(v.begin(), v.end(), 30);
+if (it != v.end()) cout &lt;&lt; *it &lt;&lt; '\n';
+cout &lt;&lt; count(v.begin(), v.end(), 20) &lt;&lt; '\n';</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#find</span><span class="cheat-tag">#count</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="accumulate sum min_element max_element numeric 加總 極值">
+                <h3>accumulate 與極值</h3>
+                <p class="cheat-desc"><code>accumulate</code> 在 <code>&lt;numeric&gt;</code>；<code>min_element</code> / <code>max_element</code> 回傳迭代器。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-17">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-17" class="language-cpp">cout &lt;&lt; accumulate(v.begin(), v.end(), 0) &lt;&lt; '\n';
+auto mn = min_element(v.begin(), v.end());
+auto mx = max_element(v.begin(), v.end());
+cout &lt;&lt; *mn &lt;&lt; ' ' &lt;&lt; *mx &lt;&lt; '\n';</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#accumulate</span><span class="cheat-tag">#algorithm</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="reverse reverse order 反轉">
+                <h3>reverse</h3>
+                <p class="cheat-desc">把範圍內的元素反轉，直接修改容器。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-18">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-18" class="language-cpp">reverse(v.begin(), v.end());</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#reverse</span><span class="cheat-tag">#algorithm</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">配接器與工具</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="stack queue LIFO FIFO push pop top front">
+                <h3>stack 與 queue</h3>
+                <p class="cheat-desc"><code>stack</code> 後進先出；<code>queue</code> 先進先出。兩者的 <code>pop()</code> 都沒有回傳值。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-19">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-19" class="language-cpp">stack&lt;int&gt; st;
+st.push(10);
+cout &lt;&lt; st.top() &lt;&lt; '\n';
+st.pop();
+
+queue&lt;int&gt; q;
+q.push(10);
+cout &lt;&lt; q.front() &lt;&lt; '\n';
+q.pop();</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#stack</span><span class="cheat-tag">#queue</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="priority_queue heap max min greater 優先">
+                <h3>priority_queue</h3>
+                <p class="cheat-desc">預設每次取出最大值；<code>top()</code> 取得目前最大元素。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-20">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-20" class="language-cpp">priority_queue&lt;int&gt; pq;
+pq.push(10);
+pq.push(50);
+cout &lt;&lt; pq.top() &lt;&lt; '\n';</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#priority_queue</span><span class="cheat-tag">#heap</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="pair make_pair first second utility 配對">
+                <h3>pair</h3>
+                <p class="cheat-desc">綁定兩個值，常用於 map；<code>first</code> 和 <code>second</code> 是兩個成員。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-21">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-21" class="language-cpp">pair&lt;string, int&gt; p = make_pair("Alice", 20);
+cout &lt;&lt; p.first &lt;&lt; ' ' &lt;&lt; p.second &lt;&lt; '\n';</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#pair</span><span class="cheat-tag">#utility</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="string size append standard library 字串">
+                <h3>string</h3>
+                <p class="cheat-desc">標準程式庫的字串類別；很常和 STL 一起使用，但不是 STL 的核心起源。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-22">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-22" class="language-cpp">string s = "hello";
+s += " world";
+cout &lt;&lt; s.size() &lt;&lt; '\n';</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#string</span><span class="cheat-tag">#工具</span></div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">搜尋小技巧</div>
+          <p>可以搜尋中文或英文：例如輸入「容器」找 vector / map，輸入「排序」找 sort，或直接輸入方法名稱 <code>push_back</code>、<code>stack</code>。按 <code>/</code> 會把游標放進搜尋框，按 <code>Esc</code> 清空。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="errors">
+        <p class="section-kicker">除錯</p>
+        <h2>除錯急救站</h2>
+        <p>看到錯誤時，先讀錯誤類型，再對照這裡的常見原因。編譯時請記得加上 <code>-std=c++14</code>。</p>
+
+        <div class="table-wrap">
+          <table class="content-table error-table">
+            <thead>
+              <tr>
+                <th>你可能看到</th>
+                <th>常見原因</th>
+                <th>怎麼修</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>'vector' was not declared in this scope</code></td>
+                <td>沒有包含 <code>&lt;vector&gt;</code>，或沒有指定 <code>std::</code> / <code>using namespace std;</code>。</td>
+                <td>加入 <code>#include &lt;vector&gt;</code>，並確認命名空間。</td>
+              </tr>
+              <tr>
+                <td><code>no matching function for call to 'sort(std::list&lt;int&gt;::iterator, ...)'</code></td>
+                <td>list 的迭代器不是隨機存取迭代器，不能直接交給 <code>std::sort</code>。</td>
+                <td>使用 <code>lst.sort()</code> 成員函式。</td>
+              </tr>
+              <tr>
+                <td><code>no match for 'operator[]' ...</code></td>
+                <td>對 list 使用 <code>lst[i]</code>；list 不支援隨機存取。</td>
+                <td>用迭代器或範圍 for 走訪 list。</td>
+              </tr>
+              <tr>
+                <td><code>void value not ignored as it ought to be</code> 或 <code>invalid use of void expression</code></td>
+                <td>把 <code>stack.pop()</code> / <code>queue.pop()</code> 的回傳值拿來用；它們回傳 void。</td>
+                <td>先讀取 <code>top()</code> / <code>front()</code>，再呼叫 <code>pop()</code>。</td>
+              </tr>
+              <tr>
+                <td><code>structured bindings only available with '-std=c++17' or '-std=gnu++17'</code></td>
+                <td>使用了 C++17 的 <code>auto [a, b]</code> 結構化綁定。</td>
+                <td>本課程改用 <code>auto&amp; p</code>，以 <code>p.first</code> / <code>p.second</code> 存取。</td>
+              </tr>
+              <tr>
+                <td><code>terminate called after throwing an instance of 'std::out_of_range'</code></td>
+                <td>使用 <code>at()</code> 時索引超出範圍，或沒有先檢查容器大小。</td>
+                <td>先確認 <code>size()</code> 或使用 <code>find()</code> 檢查。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="next">
+        <p class="section-kicker">往外延伸</p>
+        <h2>下一步可以學甚麼？</h2>
+        <p>你已經認識了 STL 的容器、迭代器、演算法與配接器。接下來可以繼續認識更多演算法（例如 <code>lower_bound</code>、<code>unique</code>、<code>remove_if</code>），或學習 template、class 與智慧型指標（<code>unique_ptr</code>、<code>shared_ptr</code>）。</p>
+
+        <div class="callout callout--note">
+          <div class="callout-label">C++14 之後</div>
+          <p>等到你熟悉 C++14 的 STL 之後，可以再學 C++17/20 的新功能，例如 structured binding、<code>std::optional</code>、<code>std::string_view</code> 與 ranges。這份教材刻意先打好 C++14 的基礎。</p>
+        </div>
+      </section>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>把速查表也完成吧</strong>
+          <span>標記完成後，學習地圖上的八個單元就全部亮起來了。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="08">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="07-quiz.html">
+          <span>← 上一單元</span>
+          <strong>測驗與挑戰</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="index.html">
+          <span>回到起點 →</span>
+          <strong>學習地圖</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>STL Lab</strong> · 單元 08「速查表與延伸」<br>範例以 g++ -std=c++14 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="07-quiz.html">測驗</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

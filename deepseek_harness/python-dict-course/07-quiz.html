@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 07｜測驗與挑戰｜Python 字典互動學習手冊</title>
+  <meta name="description" content="用 10 題選擇題與 3 個實作挑戰，檢查你對 Python 字典的理解。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body data-page="07">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Dict Lab 首頁">
+        <span class="brand-mark brand-mark--braces" aria-hidden="true">{ }</span>
+        <span class="brand-copy">
+          <strong>Dict Lab</strong>
+          <span>Python 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 07 · 練習與驗收</p>
+        <h1>測驗與挑戰：把六個單元串起來</h1>
+        <p class="page-lead">先做 10 題選擇題，檢查觀念有沒有連起來；再往下用 3 個實作挑戰，把想法寫成真正的 Python 程式碼。答題後會立即看到解釋。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 20 分鐘</span>
+          <span class="meta-chip">10 題選擇題</span>
+          <span class="meta-chip">3 個實作挑戰</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">完成後，你應該能夠</h2>
+        <ul>
+          <li>說出字典的結構，以及 <code>{ }</code>、<code>dict()</code>、<code>zip()</code> 等建立方式。</li>
+          <li>正確使用 <code>d[key]</code>、<code>get()</code>、<code>in</code>、<code>update()</code> 與刪除方法。</li>
+          <li>走訪 keys、values、items，並用巢狀取值與字典推導式整理資料。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="quiz">
+        <p class="section-kicker">第一部分</p>
+        <h2>選擇題：10 題觀念檢查</h2>
+        <div class="quiz-intro">
+          <p>每題只有一個最佳答案。答完一題會立刻看到解釋；分數以<strong>第一次作答</strong>為準。全部答完後，單元 07 會自動標記為完成。</p>
+          <span class="quiz-topic">建立 · 取值 · 更新 · 走訪 · 巢狀 · 推導式</span>
+        </div>
+
+        <div class="quiz" data-quiz-id="final">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">01</span><span>Python 字典最核心的概念是甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">一組 key → value 的對應，用 key 查找 value</button>
+              <button type="button" class="quiz-option">一組依位置編號的資料，用索引查找</button>
+              <button type="button" class="quiz-option">一組不能重複的數字</button>
+              <button type="button" class="quiz-option">一段用來定義函式的程式碼</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>字典是鍵值對的集合：用 key 查找對應的 value。它不是靠位置索引的序列。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="2">
+            <p class="quiz-prompt"><span class="q-number">02</span><span><code>type({})</code> 的結果是甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>&lt;class 'dict'&gt;</code></button>
+              <button type="button" class="quiz-option"><code>&lt;class 'set'&gt;</code></button>
+              <button type="button" class="quiz-option"><code>&lt;class 'list'&gt;</code></button>
+              <button type="button" class="quiz-option"><code>&lt;class 'tuple'&gt;</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>{}</code> 是空字典；空集合要寫成 <code>set()</code>。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="3">
+            <p class="quiz-prompt"><span class="q-number">03</span><span><code>student = {"name": "Alice"}</code>。要用安全的方式取得不存在的 <code>"email"</code>，哪個寫法最好？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>student.get("email", "N/A")</code></button>
+              <button type="button" class="quiz-option"><code>student["email"]</code></button>
+              <button type="button" class="quiz-option"><code>student.email</code></button>
+              <button type="button" class="quiz-option"><code>student("email")</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>student["email"]</code> 會拋出 KeyError；<code>get("email", "N/A")</code> 在找不到 key 時回傳預設值 "N/A"。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="4">
+            <p class="quiz-prompt"><span class="q-number">04</span><span>下面的字典會是甚麼？</span></p>
+            <div class="code-card">
+              <div class="code-head"><span class="code-lang">Python</span></div>
+              <pre class="code-body"><code class="language-python">{"a": 1, "b": 2, "a": 3}</code></pre>
+            </div>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>{'a': 3, 'b': 2}</code></button>
+              <button type="button" class="quiz-option"><code>{'a': 1, 'b': 2, 'a': 3}</code></button>
+              <button type="button" class="quiz-option"><code>{'a': 1, 'b': 2}</code></button>
+              <button type="button" class="quiz-option">會出現 SyntaxError</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>字典的 key 不能重複；後面的 <code>"a": 3</code> 會覆蓋前面的 <code>"a": 1</code>，但 a 的位置仍保留。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="5">
+            <p class="quiz-prompt"><span class="q-number">05</span><span>關於 <code>d.popitem()</code>，哪一句是正確的？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">移除並回傳最後加入的 (key, value) tuple</button>
+              <button type="button" class="quiz-option">移除並回傳第一個加入的 key，不包含 value</button>
+              <button type="button" class="quiz-option">清空整個字典，回傳 None</button>
+              <button type="button" class="quiz-option">只回傳字典的最後一組資料，不會移除它</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>Python 3.7+ 的 <code>popitem()</code> 會移除並回傳最後加入的鍵值對，格式是 tuple。要清空字典請用 <code>clear()</code>。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="6">
+            <p class="quiz-prompt"><span class="q-number">06</span><span>下面的 <code>list(student)</code> 會得到甚麼？</span></p>
+            <div class="code-card">
+              <div class="code-head"><span class="code-lang">Python</span></div>
+              <pre class="code-body"><code class="language-python">student = {"name": "Alice", "age": 20, "city": "Taipei"}
+student["age"] = 21
+student["email"] = "alice@example.com"
+list(student)</code></pre>
+            </div>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>['name', 'age', 'city', 'email']</code></button>
+              <button type="button" class="quiz-option"><code>['age', 'name', 'city', 'email']</code></button>
+              <button type="button" class="quiz-option"><code>['name', 'age', 'email', 'city']</code></button>
+              <button type="button" class="quiz-option"><code>['email', 'name', 'age', 'city']</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>更新既有的 key（age）不會改變它的位置；新增的 key（email）會加在最後。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="7">
+            <p class="quiz-prompt"><span class="q-number">07</span><span><code>d = {"a": 1, "b": 2}</code>，執行 <code>for x in d: print(x)</code> 會印出甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">a、b（分成兩行）</button>
+              <button type="button" class="quiz-option">1、2（分成兩行）</button>
+              <button type="button" class="quiz-option">('a', 1)、('b', 2)（分成兩行）</button>
+              <button type="button" class="quiz-option">會報錯，因為字典不能直接走訪</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>直接走訪字典時，每次拿到的是 key。要拿 value 請用 <code>d.values()</code>，要拿 key 和 value 的 tuple 請用 <code>d.items()</code>。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="8">
+            <p class="quiz-prompt"><span class="q-number">08</span><span>下面程式的輸出是甚麼？</span></p>
+            <div class="code-card">
+              <div class="code-head"><span class="code-lang">Python</span></div>
+              <pre class="code-body"><code class="language-python">student = {
+    "name": "Alice",
+    "contact": {"email": "alice@example.com"},
+}
+print(student.get("contact", {}).get("address"))</code></pre>
+            </div>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>None</code></button>
+              <button type="button" class="quiz-option"><code>"N/A"</code></button>
+              <button type="button" class="quiz-option"><code>KeyError: 'address'</code></button>
+              <button type="button" class="quiz-option">空字串</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>contact 存在，但內層沒有 address；<code>get("address")</code> 沒有指定預設值，所以回傳 None，不會拋出 KeyError。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="9">
+            <p class="quiz-prompt"><span class="q-number">09</span><span>下面的字典推導式會得到甚麼？</span></p>
+            <div class="code-card">
+              <div class="code-head"><span class="code-lang">Python</span></div>
+              <pre class="code-body"><code class="language-python">scores = {"Anna": 88, "Ben": 92, "Coco": 79, "Dan": 95}
+{name: score for name, score in scores.items() if score >= 90}</code></pre>
+            </div>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>{'Ben': 92, 'Dan': 95}</code></button>
+              <button type="button" class="quiz-option"><code>{'Anna': 88, 'Coco': 79}</code></button>
+              <button type="button" class="quiz-option"><code>{'Ben': 97, 'Dan': 100}</code></button>
+              <button type="button" class="quiz-option"><code>{'Anna': 88, 'Ben': 92, 'Coco': 79, 'Dan': 95}</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>if score &gt;= 90</code> 只保留 Ben 和 Dan。推導式產生新字典，原本的 scores 不變。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-question" data-q="10">
+            <p class="quiz-prompt"><span class="q-number">10</span><span>下面的輸出是甚麼？</span></p>
+            <div class="code-card">
+              <div class="code-head"><span class="code-lang">Python</span></div>
+              <pre class="code-body"><code class="language-python">a = {"contact": {"phone": "1234"}}
+b = a.copy()
+b["contact"]["phone"] = "9999"
+print(a["contact"]["phone"])</code></pre>
+            </div>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>9999</code></button>
+              <button type="button" class="quiz-option"><code>1234</code></button>
+              <button type="button" class="quiz-option"><code>None</code></button>
+              <button type="button" class="quiz-option"><code>KeyError: 'phone'</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>copy()</code> 是淺層複製：外層字典是新的，但內層的 contact 字典仍是同一個物件。因此修改 b 的 contact 也會影響 a。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">答完之後</div>
+          <p>如果分數不理想，先別急著重做。回到那個單元，把互動實驗室再玩一次，特別是答錯的那個觀念。再回來重做時，試著先說出理由，再選答案。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="challenges">
+        <p class="section-kicker">第二部分</p>
+        <h2>實作挑戰：把觀念寫成程式碼</h2>
+        <p>在下面的文字框裡寫下你的解法，草稿會自動存在這台裝置。寫完後再按「查看參考答案」對照；答案不唯一，重點是 key、value 與查找邏輯是否正確。</p>
+
+        <div class="challenge-list">
+          <article class="challenge" data-challenge="c1">
+            <div class="challenge-head">
+              <h3>挑戰 1 · 建立與安全取值</h3>
+              <span class="challenge-level">暖身</span>
+            </div>
+            <p class="challenge-task">建立一個字典 <code>student = {"name": "Alice", "age": 20, "city": "Taipei"}</code>。印出 <code>name</code> 的值，再用 <code>get()</code> 取得不存在的 <code>email</code>，找不到時顯示 <code>"N/A"</code>。</p>
+            <label class="visually-hidden" for="challenge-c1">挑戰 1 的程式碼</label>
+            <textarea id="challenge-c1" class="challenge-input" spellcheck="false" placeholder="在這裡寫 Python..."></textarea>
+            <div class="challenge-actions">
+              <button type="button" class="btn btn-ghost btn-small challenge-toggle" aria-expanded="false">查看參考答案</button>
+              <span class="challenge-saved"></span>
+            </div>
+            <div class="challenge-solution" hidden>
+              <div class="code-card">
+                <div class="code-head">
+                  <span class="code-lang">參考答案</span>
+                  <button type="button" class="copy-btn" data-copy="solution-c1">複製</button>
+                </div>
+                <pre class="code-body"><code id="solution-c1" class="language-python">student = {"name": "Alice", "age": 20, "city": "Taipei"}
+
+print(student["name"])
+print(student.get("email", "N/A"))</code></pre>
+              </div>
+              <ul class="challenge-checks">
+                <li>第一行印出 <code>Alice</code>。</li>
+                <li>第二行印出 <code>N/A</code>。</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="challenge" data-challenge="c2">
+            <div class="challenge-head">
+              <h3>挑戰 2 · 更新與走訪</h3>
+              <span class="challenge-level">更新</span>
+            </div>
+            <p class="challenge-task">從 <code>student = {"name": "Alice", "age": 20}</code> 開始：把 age 更新為 21、新增 <code>"email": "alice@example.com"</code>，然後用 <code>for key, value in student.items()</code> 印出每一組 key 和 value。</p>
+            <label class="visually-hidden" for="challenge-c2">挑戰 2 的程式碼</label>
+            <textarea id="challenge-c2" class="challenge-input" spellcheck="false" placeholder="在這裡寫 Python..."></textarea>
+            <div class="challenge-actions">
+              <button type="button" class="btn btn-ghost btn-small challenge-toggle" aria-expanded="false">查看參考答案</button>
+              <span class="challenge-saved"></span>
+            </div>
+            <div class="challenge-solution" hidden>
+              <div class="code-card">
+                <div class="code-head">
+                  <span class="code-lang">參考答案</span>
+                  <button type="button" class="copy-btn" data-copy="solution-c2">複製</button>
+                </div>
+                <pre class="code-body"><code id="solution-c2" class="language-python">student = {"name": "Alice", "age": 20}
+student["age"] = 21
+student["email"] = "alice@example.com"
+
+for key, value in student.items():
+    print(key, value)</code></pre>
+              </div>
+              <ul class="challenge-checks">
+                <li>最後的字典應該是 <code>{'name': 'Alice', 'age': 21, 'email': 'alice@example.com'}</code>。</li>
+                <li>迴圈會印出三行，每行先是 key，再是 value。</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="challenge" data-challenge="c3">
+            <div class="challenge-head">
+              <h3>挑戰 3 · 用字典數出現次數</h3>
+              <span class="challenge-level">應用</span>
+            </div>
+            <p class="challenge-task">建立一個空字典 <code>counts</code>，走訪字串 <code>"banana"</code> 的每一個字元，用 <code>counts.get(ch, 0) + 1</code> 統計每個字母出現幾次。最後印出 <code>counts</code>。</p>
+            <label class="visually-hidden" for="challenge-c3">挑戰 3 的程式碼</label>
+            <textarea id="challenge-c3" class="challenge-input" spellcheck="false" placeholder="在這裡寫 Python..."></textarea>
+            <div class="challenge-actions">
+              <button type="button" class="btn btn-ghost btn-small challenge-toggle" aria-expanded="false">查看參考答案</button>
+              <span class="challenge-saved"></span>
+            </div>
+            <div class="challenge-solution" hidden>
+              <div class="code-card">
+                <div class="code-head">
+                  <span class="code-lang">參考答案</span>
+                  <button type="button" class="copy-btn" data-copy="solution-c3">複製</button>
+                </div>
+                <pre class="code-body"><code id="solution-c3" class="language-python">counts = {}
+for ch in "banana":
+    counts[ch] = counts.get(ch, 0) + 1
+
+print(counts)</code></pre>
+              </div>
+              <ul class="challenge-checks">
+                <li>輸出的字典應為 <code>{'b': 1, 'a': 3, 'n': 2}</code>。</li>
+                <li>想一想：如果改用 <code>counts[ch] += 1</code>，第一次遇到新字元時會發生什麼事？</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <div class="next-step">
+        <div>
+          <h3>想看更多用法？</h3>
+          <p>把速查表加到書籤；之後寫 Python 時，可以用搜尋快速找回方法。</p>
+        </div>
+        <a class="btn btn-primary" href="08-cheatsheet.html">打開速查表 <span aria-hidden="true">→</span></a>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="06-nested-comprehension.html">
+          <span>← 上一單元</span>
+          <strong>巢狀字典與推導式</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="08-cheatsheet.html">
+          <span>下一單元 →</span>
+          <strong>速查表與延伸</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Dict Lab</strong> · 單元 07「測驗與挑戰」<br>範例以 Python 3.10 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 03｜索引與選取｜Pandas Series 互動學習手冊</title>
+  <meta name="description" content="學會用 .loc、.iloc、切片與布林索引選取 pandas Series，並了解鏈式賦值的陷阱。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/indexing.js" defer></script>
+</head>
+<body data-page="03">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Series Lab 首頁">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy">
+          <strong>Series Lab</strong>
+          <span>Pandas 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 03 · 選取資料</p>
+        <h1>索引與選取：用 .loc 和 .iloc 拿對資料</h1>
+        <p class="page-lead">Series 有兩套座標：index 標籤與 0 開始的位置。這一單元把 <code>s[...]</code>、<code>.loc</code>、<code>.iloc</code> 和布林索引放在一起比較，讓你每次選取都知道自己在用哪一套座標。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 15 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>分辨 <code>.loc</code>（看標籤）和 <code>.iloc</code>（看位置）。</li>
+          <li>用切片與標籤清單一次取得多筆資料。</li>
+          <li>用布林條件篩選 Series。</li>
+          <li>避開鏈式賦值，寫出可靠的更新方式。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="two-keys">
+        <p class="section-kicker">先分清楚</p>
+        <h2>兩種座標：標籤與位置</h2>
+        <p>接下來我們都用這一個 Series。它有三個容易混淆的東西：<strong>位置</strong>（0 到 4）、<strong>index 標籤</strong>（Anna 到 Eva）和<strong>值</strong>（分數）。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-data">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-data" class="language-python">import pandas as pd
+
+scores = pd.Series(
+    [88, 92, 79, 95, 84],
+    index=["Anna", "Ben", "Coco", "Dan", "Eva"],
+    name="小測分數",
+)
+scores</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna    88
+Ben     92
+Coco    79
+Dan     95
+Eva     84
+Name: 小測分數, dtype: int64</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p><code>.loc</code> = <strong>label</strong>，用 index 標籤找資料；<code>.iloc</code> = <strong>integer location</strong>，用 0 開始的位置找資料。兩個方法都使用方括號，但它們的規則不同。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="loc-iloc">
+        <p class="section-kicker">基本用法</p>
+        <h2>三種基本選取：[]、.loc、.iloc</h2>
+
+        <h3>1. 直接用 <code>s[...]</code></h3>
+        <p>如果 index 是文字標籤，<code>scores["Coco"]</code> 會直接取出 79；<code>scores[["Anna", "Eva"]]</code> 可以一次取出兩個標籤。這很直覺，但當 index 是整數時，<code>[]</code> 的規則會變得容易混淆，因此初學時建議優先用 <code>.loc</code> 或 <code>.iloc</code>。</p>
+
+        <h3>2. <code>.loc</code>：用標籤</h3>
+        <p><code>.loc</code> 接受單一標籤、標籤清單、標籤切片與布林條件。最重要的是：<strong>標籤切片包含終點</strong>。</p>
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-loc">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-loc" class="language-python">scores.loc["Ben":"Dan"]</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Ben     92
+Coco    79
+Dan     95
+Name: 小測分數, dtype: int64</pre>
+            <p class="output-caption">終點 Dan 也被包含在結果中。</p>
+          </div>
+        </div>
+
+        <h3>3. <code>.iloc</code>：用位置</h3>
+        <p><code>.iloc</code> 只接受整數位置，或由整數位置組成的切片與清單。位置從 0 開始，而且<strong>切片不包含終點</strong>，這和 Python list 的切片一樣。</p>
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-iloc">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-iloc" class="language-python">scores.iloc[1:4]</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Ben     92
+Coco    79
+Dan     95
+Name: 小測分數, dtype: int64</pre>
+            <p class="output-caption">只取位置 1、2、3；位置 4 不在範圍內。</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>寫法</th>
+                <th>看的是</th>
+                <th>終點</th>
+                <th>結果類型</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>scores.loc["Ben":"Dan"]</code></td>
+                <td>標籤</td>
+                <td>包含 Dan</td>
+                <td>Series</td>
+              </tr>
+              <tr>
+                <td><code>scores.iloc[1:4]</code></td>
+                <td>位置</td>
+                <td>不包含 4</td>
+                <td>Series</td>
+              </tr>
+              <tr>
+                <td><code>scores.loc["Coco"]</code></td>
+                <td>標籤</td>
+                <td>不適用</td>
+                <td>純量</td>
+              </tr>
+              <tr>
+                <td><code>scores.iloc[-1]</code></td>
+                <td>位置（從尾端數）</td>
+                <td>不適用</td>
+                <td>純量</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心：[] 的整數陷阱</div>
+          <p>如果 index 本身是整數，<code>n[10]</code> 會以標籤解讀，但 <code>n[10:20]</code> 卻會以位置切片解讀，結果可能和你想的完全不同。這種不一致正是我們推薦 <code>.loc</code> / <code>.iloc</code> 的原因。</p>
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-int-index">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-int-index" class="language-python">n = pd.Series([10, 20, 30], index=[10, 20, 30])
+
+n[10]          # 以標籤 10 取值 → 10
+n[10:20]       # 以位置切片 → 空 Series（位置 10 起已超出長度）
+n.loc[10:20]   # 以標籤切片 → index 10 與 20 的兩筆資料</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：選取實驗室</h2>
+        <p>切換不同的運算式，觀察哪些資料被選中、結果是純量還是 Series，以及背後的理由。</p>
+
+        <div class="lab-card" data-indexing>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>選取實驗室</h3>
+            </div>
+            <span class="lab-badge">scores · index 是文字標籤</span>
+          </div>
+
+          <div class="indexing-grid">
+            <div class="indexing-data">
+              <p class="panel-label">原始資料</p>
+              <div class="table-wrap">
+                <table class="series-table">
+                  <thead>
+                    <tr>
+                      <th>位置</th>
+                      <th>index</th>
+                      <th>value</th>
+                    </tr>
+                  </thead>
+                  <tbody data-indexing-rows></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="indexing-work">
+              <div class="operation-list" data-indexing-ops role="group" aria-label="選擇一個選取運算式"></div>
+              <div class="result-box" aria-live="polite">
+                <p class="result-label">運算式</p>
+                <code class="result-code" data-indexing-code></code>
+                <p class="result-label">結果</p>
+                <pre class="output-body" data-indexing-output></pre>
+                <p class="result-note" data-indexing-note></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">觀察重點</div>
+          <p>留意 <code>.loc["Ben":"Dan"]</code> 和 <code>.iloc[1:4]</code> 的結果一模一樣，但一個包含終點標籤、另一個不包含終點位置。理解「為甚麼」比背結果更重要。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="boolean">
+        <p class="section-kicker">條件篩選</p>
+        <h2>布林索引：把 True 的列留下來</h2>
+        <p>對 Series 做比較，會得到一個布林 Series；把它放進方括號，就可以只保留條件成立的位置。這個做法稱為<strong>布林索引（Boolean indexing）</strong>。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-bool">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-bool" class="language-python">scores[scores > 85]</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna    88
+Ben     92
+Dan     95
+Name: 小測分數, dtype: int64</pre>
+            <p class="output-caption">Coco（79）和 Eva（84）不符合條件，所以被排除。</p>
+          </div>
+        </div>
+
+        <p>你也可以先建立遮罩，再放進 <code>.loc</code>：</p>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-lang">Python</span>
+            <button type="button" class="copy-btn" data-copy="code-unit3-mask">複製</button>
+          </div>
+          <pre class="code-body"><code id="code-unit3-mask" class="language-python">mask = scores > 85
+scores.loc[mask]</code></pre>
+        </div>
+
+        <p>多個條件可以用 <code>&amp;</code>（而且）和 <code>|</code>（或者）組合。每個條件都要用括號包起來，這是 Python 運算子優先順序的要求：</p>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-lang">Python</span>
+            <button type="button" class="copy-btn" data-copy="code-unit3-and">複製</button>
+          </div>
+          <pre class="code-body"><code id="code-unit3-and" class="language-python">scores[(scores >= 80) &amp; (scores < 95)]</code></pre>
+        </div>
+
+        <div class="callout callout--note">
+          <div class="callout-label">補充</div>
+          <p>布林條件的結果和原本的 Series 共用同一組 index，所以 pandas 可以逐列對齊。這和單元 05 的「索引對齊」是同一個核心概念。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="chained">
+        <p class="section-kicker">重要習慣</p>
+        <h2>不要鏈式賦值</h2>
+        <p>一層一層選取再賦值（例如 <code>s[s &gt; 85]["Anna"] = 100</code>）稱為<strong>鏈式賦值</strong>。你以為在改原本的 Series，實際上可能只是改到一個暫存的物件。</p>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-lang">Python</span>
+            <button type="button" class="copy-btn" data-copy="code-unit3-chain">複製</button>
+          </div>
+          <pre class="code-body"><code id="code-unit3-chain" class="language-python">scores[scores &gt; 85]["Anna"] = 100   # 不要這樣寫：原始 Series 未必會更新
+
+scores.loc[scores &gt; 85] = 100      # 好：單一步驟，明確地更新符合條件的列</code></pre>
+        </div>
+
+        <p>正確做法是用單一步驟，直接對原始 Series 的 <code>.loc</code> 指派；或者先準備好布林遮罩，再一次寫回。這樣意圖清楚，也避免「看起來成功、其實沒改到」的情況。</p>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心</div>
+          <p>如果你把選取結果存進另一個變數，也要留意它可能是副本或視圖。需要修改時，最安全的原則仍然是：<strong>回到原始 Series，用一次 <code>.loc</code> 完成更新</strong>。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-03-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span>想更新原始 <code>scores</code> 中符合條件的值，哪個寫法最清楚？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>scores.loc[scores &gt; 85] = 100</code></button>
+              <button type="button" class="quiz-option"><code>scores[scores &gt; 85]["Anna"] = 100</code></button>
+              <button type="button" class="quiz-option"><code>scores[scores &gt; 85].iloc[0] = 100</code></button>
+              <button type="button" class="quiz-option"><code>scores.loc["Anna"] = scores[scores &gt; 85]</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>單一 <code>.loc</code> 搭配布林遮罩，直接對原始 Series 更新。先選取再選取（鏈式賦值）可能只改到暫存物件，原始資料未必更新。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li><code>.loc</code> 用標籤、切片包含終點；<code>.iloc</code> 用位置、切片不包含終點。</li>
+          <li><code>Series[布林條件]</code> 只留下條件為 True 的列。</li>
+          <li>要更新資料，用單一步驟的 <code>.loc</code> 指派，不要鏈式賦值。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>選取是 Series 最常用的操作之一；標記完成後，下一單元會帶你檢視資料與處理缺失值。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="03">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="02-create-series.html">
+          <span>← 上一單元</span>
+          <strong>建立 Series</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="04-explore-series.html">
+          <span>下一單元 →</span>
+          <strong>檢視與整理</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Series Lab</strong> · 單元 03「索引與選取」<br>範例以 pandas 2.x 為準。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

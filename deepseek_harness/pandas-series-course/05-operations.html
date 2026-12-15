@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 05｜運算與對齊｜Pandas Series 互動學習手冊</title>
+  <meta name="description" content="學會 Series 的向量化運算、布林比較、索引對齊、fill_value，以及 map 與 apply。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/align.js" defer></script>
+</head>
+<body data-page="05">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Series Lab 首頁">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy">
+          <strong>Series Lab</strong>
+          <span>Pandas 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 05 · 運算與對齊</p>
+        <h1>運算與對齊：讓 pandas 幫你配對</h1>
+        <p class="page-lead">Series 可以直接加減乘除、比較和篩選，不需要寫 for 迴圈。更重要的是：兩個 Series 運算時，pandas 會依照 index 標籤配對，而不是依照位置。這就是「索引對齊」。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 15 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用向量化運算取代逐筆的 for 迴圈。</li>
+          <li>用比較運算產生布林 Series，再篩選資料。</li>
+          <li>說出兩個 Series 運算時，索引如何聯集並按標籤配對。</li>
+          <li>使用 <code>.add(..., fill_value=0)</code>，並知道它如何在運算前補上缺少的一邊。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="vectorized">
+        <p class="section-kicker">向量化</p>
+        <h2>不用 for 迴圈：整個 Series 一起算</h2>
+        <p>當你把 Series 和一個純量（例如 2）相乘，pandas 會把這個運算套用到每個值，index 與 name 保持不變。這稱為<strong>向量化（vectorization）</strong>。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-scalar">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-scalar" class="language-python">import pandas as pd
+
+math = pd.Series(
+    [88, 92, 79],
+    index=["Anna", "Ben", "Coco"],
+    name="數學",
+)
+math * 2</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna    176
+Ben     184
+Coco    158
+Name: 數學, dtype: int64</pre>
+          </div>
+        </div>
+
+        <p>同樣的道理也適用於加法、減法、除法等運算。例如 <code>math + 5</code> 會替每個人加 5 分；原本的 <code>math</code> 不會被改變，結果是新的 Series。</p>
+
+        <h3>比較運算與篩選</h3>
+        <p>對 Series 做比較，會得到一個 dtype 為 bool 的 Series。這個布林 Series 可以直接放進方括號，留下 True 的列。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-filter">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-filter" class="language-python">math[math &gt;= 90]</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Ben    92
+Name: 數學, dtype: int64</pre>
+            <p class="output-caption"><code>math &gt;= 90</code> 的結果是 False、True、False；只留下 True 的那一列。</p>
+          </div>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">小技巧</div>
+          <p><code>math.between(80, 90)</code> 可以檢查值是否落在某個範圍（預設包含頭尾）；它會回傳布林 Series，也很適合搭配篩選使用。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="alignment">
+        <p class="section-kicker">核心概念</p>
+        <h2>索引對齊：按標籤配對，不是按位置</h2>
+        <p>現在把數學和英文成績放在一起看。兩個 Series 的索引不完全相同：數學有 Ben 但沒有 Dan，英文有 Dan 但沒有 Ben。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-align">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-align" class="language-python">math = pd.Series(
+    [88, 92, 79],
+    index=["Anna", "Ben", "Coco"],
+    name="數學",
+)
+english = pd.Series(
+    [85, 90, 95],
+    index=["Anna", "Coco", "Dan"],
+    name="英文",
+)
+math + english</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna    173.0
+Ben       NaN
+Coco    169.0
+Dan       NaN
+dtype: float64</pre>
+            <p class="output-caption">結果的索引是兩個索引的聯集：Anna、Ben、Coco、Dan。</p>
+          </div>
+        </div>
+
+        <p>即使兩個 Series 的排列順序不同，pandas 仍然會用<strong>標籤</strong>來配對。配不到的標籤，會在該位置補上 <code>NaN</code>。這就是索引對齊。</p>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p><code>math + english</code> 的步驟是：先取 index 的聯集，再按標籤把兩邊的值放在同一列，最後逐列運算。聯集後缺少的值以 <code>NaN</code> 表示，所以 Ben 和 Dan 的結果也是 <code>NaN</code>。</p>
+        </div>
+
+        <h3>用 fill_value 補上缺少的一邊</h3>
+        <p>如果「缺少」在邏輯上可以視為 0，可以使用 <code>.add()</code>、<code>.sub()</code>、<code>.mul()</code> 等方法，搭配 <code>fill_value</code>。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-fill">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-fill" class="language-python">math.add(english, fill_value=0)</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna    173.0
+Ben      92.0
+Coco    169.0
+Dan      95.0
+dtype: float64</pre>
+            <p class="output-caption">Ben 的英文缺少 → 以 0 代入；Dan 的數學缺少 → 以 0 代入。</p>
+          </div>
+        </div>
+
+        <p><strong>如果共同標籤上有 NaN 呢？</strong> <code>fill_value</code> 不只處理缺少的標籤；在計算前，它也會把其中一邊的 <code>NaN</code> 用指定值代入。下面的 <code>a</code> 和 <code>b</code> 都有 B，但 <code>a</code> 的 B 是 <code>None</code>（變成 NaN）；加了 <code>fill_value=0</code> 後，B 的結果是 20.0。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-fill-nan">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-fill-nan" class="language-python">a = pd.Series([1.0, None, 3.0], index=["A", "B", "C"])
+b = pd.Series([10.0, 20.0, 30.0], index=["A", "B", "C"])
+a.add(b, fill_value=0)</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">A    11.0
+B    20.0
+C    33.0
+dtype: float64</pre>
+            <p class="output-caption">B 的 a 值是 NaN；fill_value 在運算前把它當成 0，所以 0 + 20 = 20.0。</p>
+          </div>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">重要細節</div>
+          <p><code>fill_value</code> 會在運算前，把缺少的標籤<strong>或其中一邊的 NaN</strong> 用指定值代入；它不會修改原本的 Series。若同一個標籤在兩邊都是 <code>NaN</code>，兩邊都沒有可用的值，結果仍然是 <code>NaN</code>。</p>
+        </div>
+
+        <h3>排列順序不影響配對</h3>
+        <p>下面把英文成績用不同順序建立，再和數學相加。你會看到結果和上面完全相同，因為 pandas 看的是標籤，不是位置。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-reorder">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-reorder" class="language-python">english_reordered = pd.Series(
+    [95, 90, 85],
+    index=["Dan", "Coco", "Anna"],
+    name="英文",
+)
+math + english_reordered</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna    173.0
+Ben       NaN
+Coco    169.0
+Dan       NaN
+dtype: float64</pre>
+            <p class="output-caption">索引的聯集仍是 Anna、Ben、Coco、Dan；配對結果不變。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：對齊實驗室</h2>
+        <p>切換加、減、乘，並試試看開啟 <code>fill_value=0</code>。留意每一列是不是「兩邊都有標籤」、只有左邊、還是只有右邊。</p>
+
+        <div class="lab-card" data-align-lab>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>對齊實驗室</h3>
+            </div>
+            <span class="lab-badge">先聯集索引，再按標籤配對</span>
+          </div>
+
+          <div class="lab-toolbar">
+            <div class="chip-group" role="group" aria-label="選擇運算">
+              <button type="button" class="chip-btn is-active" data-align-op="add" aria-pressed="true">＋ 加法</button>
+              <button type="button" class="chip-btn" data-align-op="sub" aria-pressed="false">－ 減法</button>
+              <button type="button" class="chip-btn" data-align-op="mul" aria-pressed="false">× 乘法</button>
+            </div>
+            <label class="switch">
+              <input type="checkbox" data-align-fill>
+              <span>fill_value = 0</span>
+            </label>
+          </div>
+
+          <div class="align-inputs">
+            <div class="mini-series">
+              <div class="mini-series-head"><code>math</code><span>index: Anna, Ben, Coco</span></div>
+              <table class="series-table">
+                <thead>
+                  <tr><th>index</th><th>value</th></tr>
+                </thead>
+                <tbody data-align-left-rows></tbody>
+              </table>
+            </div>
+            <div class="mini-series">
+              <div class="mini-series-head"><code>english</code><span>index: Anna, Coco, Dan</span></div>
+              <table class="series-table">
+                <thead>
+                  <tr><th>index</th><th>value</th></tr>
+                </thead>
+                <tbody data-align-right-rows></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="result-card" data-align-result>
+            <div class="result-head">
+              <span>對齊後的資料</span>
+              <span class="spacer"></span>
+              <span class="legend">
+                <span class="legend-item"><span class="legend-dot"></span>共同</span>
+                <span class="legend-item"><span class="legend-dot legend-dot--left"></span>只有 math</span>
+                <span class="legend-item"><span class="legend-dot legend-dot--right"></span>只有 english</span>
+              </span>
+            </div>
+            <div class="table-scroll">
+              <table class="series-table align-table">
+                <thead>
+                  <tr>
+                    <th>index</th>
+                    <th>math</th>
+                    <th>english</th>
+                    <th>結果</th>
+                  </tr>
+                </thead>
+                <tbody data-align-rows></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="lab-hint">＊ 表示由 <code>fill_value=0</code> 補上的值。沒開啟 fill_value 時，缺少的標籤會得到 NaN；若標籤兩邊都有、但其中一邊是 NaN，fill_value 也會在運算前補上它（兩邊都是 NaN 則結果仍是 NaN）。</p>
+
+          <div class="align-code-row">
+            <div class="code-card">
+              <div class="code-head">
+                <span class="code-lang">Python</span>
+                <button type="button" class="copy-btn" data-copy="align-code">複製</button>
+              </div>
+              <pre class="code-body"><code id="align-code" class="language-python"></code></pre>
+            </div>
+            <div class="output-card">
+              <div class="output-head"><span>Python 輸出</span></div>
+              <pre class="output-body" data-align-output></pre>
+            </div>
+          </div>
+
+          <p class="explore-note" data-align-note></p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="map-apply">
+        <p class="section-kicker">進階工具箱</p>
+        <h2>map 與 apply：把規則套到每個值</h2>
+        <p><code>map()</code> 很適合用字典把每個值轉成另一個標籤；<code>apply()</code> 則可以放入自訂函式。兩者都會回傳新的 Series。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-map">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-map" class="language-python">grade = pd.Series(
+    ["A", "B", "A", "C"],
+    index=["Anna", "Ben", "Coco", "Dan"],
+    name="等級",
+)
+grade.map({"A": "優秀", "B": "良好", "C": "加油"})</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna    優秀
+Ben     良好
+Coco    優秀
+Dan     加油
+Name: 等級, dtype: object</pre>
+          </div>
+        </div>
+
+        <p>如果沒有對應的鍵，<code>map()</code> 會給該位置 <code>NaN</code>。而 <code>apply()</code> 可以接受函式，例如 <code>math.apply(lambda x: x + 5)</code>。不過，能用向量化或 <code>map()</code> 清楚表達時，通常會比 <code>apply()</code> 更直觀。</p>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">效能小提醒</div>
+          <p>先問「這個運算能不能直接套用在整個 Series 上？」可以的話，用 <code>math * 2</code> 或 <code>math + 5</code>；需要查表就用 <code>map()</code>；真的需要自訂邏輯時才使用 <code>apply()</code>。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-05-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>math.add(english, fill_value=0)</code> 中的 <code>fill_value=0</code> 有甚麼作用？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">在計算前，把缺少的一邊（缺少標籤或其中一邊的 NaN）以 0 代入</button>
+              <button type="button" class="quiz-option">直接修改原本的 math 與 english，把 NaN 換成 0</button>
+              <button type="button" class="quiz-option">把結果中的 NaN 一律換成 0</button>
+              <button type="button" class="quiz-option">只影響索引排序，不會改變數值</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>fill_value</code> 是運算時的參數，不會修改原本的 Series。它會在計算前，把缺少的標籤或其中一邊的 NaN 用指定值代入；若同一個標籤兩邊都是 NaN，結果仍然是 NaN。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li>Series 的算術與比較都是向量化運算；與純量運算時會保留 index 和 name，兩個 Series 運算時 index 會取聯集。</li>
+          <li>兩個 Series 運算時，先聯集索引、再按標籤配對；配不到的位置是 NaN。</li>
+          <li><code>fill_value</code> 在運算前補上缺少的標籤或其中一邊的 NaN；若兩邊都是 NaN，結果仍是 NaN。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>對齊是 pandas 的核心能力；標記完成後，下一單元會帶你排序、重索引與更新資料。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="05">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="04-explore-series.html">
+          <span>← 上一單元</span>
+          <strong>檢視與整理</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="06-modify-series.html">
+          <span>下一單元 →</span>
+          <strong>修改與重排</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Series Lab</strong> · 單元 05「運算與對齊」<br>範例以 pandas 2.x 為準。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

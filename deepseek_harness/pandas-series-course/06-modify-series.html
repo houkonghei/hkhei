@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 06｜修改與重排｜Pandas Series 互動學習手冊</title>
+  <meta name="description" content="學會用 reindex、sort_values、sort_index、drop、rename 與 .loc 更新 pandas Series。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/modify.js" defer></script>
+</head>
+<body data-page="06">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Series Lab 首頁">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy">
+          <strong>Series Lab</strong>
+          <span>Pandas 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 06 · 重排與更新</p>
+        <h1>修改與重排：排序、重索引與安全更新</h1>
+        <p class="page-lead">資料會隨時間變動：新增一位學生、改掉分數、依成績排序。這一單元學會建立新的排列與更新原始資料，並分清楚哪些方法只回傳新 Series、哪些操作會直接改動。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用 <code>reindex</code> 指定索引順序，並理解新標籤會補上 NaN。</li>
+          <li>用 <code>sort_values</code> 與 <code>sort_index</code> 排序。</li>
+          <li>用 <code>drop</code> 與 <code>rename</code> 刪除或改名。</li>
+          <li>用 <code>.loc</code> 安全地更新與新增資料，避開鏈式賦值。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="original">
+        <p class="section-kicker">起點</p>
+        <h2>先看原始資料</h2>
+        <p>這個 Series 的索引故意不是字母順序。Series 會保留你建立的順序，除非你明確排序或重新索引。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-data">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-data" class="language-python">import pandas as pd
+
+scores = pd.Series(
+    [79, 88, 95, 92],
+    index=["Coco", "Anna", "Dan", "Ben"],
+    name="分數",
+)
+scores</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Coco    79
+Anna    88
+Dan     95
+Ben     92
+Name: 分數, dtype: int64</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--note">
+          <div class="callout-label">補充</div>
+          <p>索引順序是 Coco、Anna、Dan、Ben；值 79 對應 Coco、88 對應 Anna、95 對應 Dan、92 對應 Ben。之後排序時，標籤和值必須一起移動，這一點 pandas 會替你處理。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="reindex">
+        <p class="section-kicker">重新指定</p>
+        <h2>reindex：指定你想要的索引順序</h2>
+        <p><code>reindex()</code> 會依照你給的標籤清單，建立一個新的 Series。原本不存在的標籤會補上 <code>NaN</code>；沒有列在清單中的舊標籤則不會出現在結果裡。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-reindex">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-reindex" class="language-python">scores.reindex(["Dan", "Ben", "Eva"])</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Dan    95.0
+Ben    92.0
+Eva     NaN
+Name: 分數, dtype: float64</pre>
+            <p class="output-caption">只保留指定的三個標籤；Eva 不存在，所以補 NaN。</p>
+          </div>
+        </div>
+
+        <p>如果不想讓新標籤變成 <code>NaN</code>，可以傳入 <code>fill_value</code>：</p>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-lang">Python</span>
+            <button type="button" class="copy-btn" data-copy="code-unit6-reindex-fill">複製</button>
+          </div>
+          <pre class="code-body"><code id="code-unit6-reindex-fill" class="language-python">scores.reindex(["Dan", "Ben", "Eva"], fill_value=0)</code></pre>
+        </div>
+
+        <p>要留意，<code>reindex</code> 不是「只把 Eva 加進來」。如果你給的清單漏掉 Coco 和 Anna，它們就不會出現在結果中。想要保留全部舊標籤再加新標籤，可以列出完整的索引 <code>scores.index.tolist() + ["Eva"]</code>，之後再重排。</p>
+      </section>
+
+      <section class="lesson-section" id="sort">
+        <p class="section-kicker">排序</p>
+        <h2>sort_values 與 sort_index</h2>
+        <p><code>sort_values()</code> 依「值」排序，<code>sort_index()</code> 依「索引標籤」排序。兩者預設都回傳新的 Series，原本的資料不會被改變。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-sort-values">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-sort-values" class="language-python">scores.sort_values()</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Coco    79
+Anna    88
+Ben     92
+Dan     95
+Name: 分數, dtype: int64</pre>
+            <p class="output-caption">由小到大排序；索引標籤跟著值一起移動。</p>
+          </div>
+        </div>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-sort-index">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-sort-index" class="language-python">scores.sort_index()</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna    88
+Ben     92
+Coco    79
+Dan     95
+Name: 分數, dtype: int64</pre>
+            <p class="output-caption">依索引由 A 到 Z 排序，值跟著標籤移動。</p>
+          </div>
+        </div>
+
+        <ul>
+          <li>由大到小：<code>scores.sort_values(ascending=False)</code>。</li>
+          <li>想保留排序結果，要重新指派：<code>scores = scores.sort_values()</code>。</li>
+          <li>排序不會改變索引標籤本身，只會改變排列順序。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="drop-rename">
+        <p class="section-kicker">刪除與改名</p>
+        <h2>drop 與 rename</h2>
+        <p><code>drop()</code> 會刪除指定標籤的那一列；<code>rename()</code> 可以把索引標籤換成新的名字。這兩個方法都回傳新的 Series，不會直接改動原本的 <code>scores</code>。</p>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-lang">Python</span>
+            <button type="button" class="copy-btn" data-copy="code-unit6-drop-rename">複製</button>
+          </div>
+          <pre class="code-body"><code id="code-unit6-drop-rename" class="language-python">scores.drop("Ben")                         # 移除 Ben 那一列
+scores.rename({"Coco": "Chloe"})           # 把索引標籤 Coco 改成 Chloe
+scores.rename("小測分數")                   # 改的是整個 Series 的 name</code></pre>
+        </div>
+
+        <p>你可以把 <code>rename()</code> 想成一本字典：左邊是舊標籤，右邊是新標籤。沒有列在字典中的標籤會保持不變；如果用字串呼叫 <code>rename()</code>，改的則是 Series 的 <code>name</code>。</p>
+      </section>
+
+      <section class="lesson-section" id="update">
+        <p class="section-kicker">更新資料</p>
+        <h2>用 .loc 更新與新增</h2>
+        <p>前面介紹的方法都回傳新的 Series。若你要<strong>直接修改</strong>原本的 Series，請使用 <code>.loc</code> 指派。更新既有標籤會替換值；指派一個不存在的標籤則會在尾端新增一列。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit6-update">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit6-update" class="language-python">scores.loc["Ben"] = 96    # 更新既有標籤
+scores.loc["Eva"] = 84    # 新增標籤
+scores</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Coco    79
+Anna    88
+Dan     95
+Ben     96
+Eva     84
+Name: 分數, dtype: int64</pre>
+            <p class="output-caption">Ben 更新為 96；Eva 被加在最後面。</p>
+          </div>
+        </div>
+
+        <p>如果你想保留原始資料，可以先複製一份：<code>backup = scores.copy()</code>，再對 <code>scores</code> 進行更新。</p>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心：鏈式賦值</div>
+          <p>不要先選取再賦值，例如 <code>scores[scores &gt; 90]["Dan"] = 100</code>。這可能只改到暫存物件，原始 Series 不會可靠地更新。請用單一步驟的 <code>scores.loc[scores &gt; 90] = 100</code>。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：轉換工作台</h2>
+        <p>切換 <code>reindex</code>、排序、刪除與改名，觀察結果的索引順序、Name 與 dtype。每一種方法都只回傳新的 Series，原始資料不會被改動。</p>
+
+        <div class="lab-card" data-modify>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>轉換工作台</h3>
+            </div>
+            <span class="lab-badge">原始 scores 保持不變</span>
+          </div>
+
+          <div class="modify-grid">
+            <div class="modify-original">
+              <p class="panel-label">原始 scores</p>
+              <div class="table-wrap">
+                <table class="series-table">
+                  <thead>
+                    <tr>
+                      <th>index</th>
+                      <th>value</th>
+                    </tr>
+                  </thead>
+                  <tbody data-modify-rows></tbody>
+                </table>
+              </div>
+              <p class="modify-note">索引順序是 Coco、Anna、Dan、Ben，不是字母順序。這就是為甚麼 sort_index() 的結果會和原本不同。</p>
+            </div>
+
+            <div class="modify-main">
+              <div class="method-tabs" data-modify-methods role="group" aria-label="選擇轉換方法"></div>
+              <div class="code-output-grid">
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="modify-code">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="modify-code" class="language-python"></code></pre>
+                </div>
+                <div class="output-card">
+                  <div class="output-head"><span>輸出</span></div>
+                  <pre class="output-body" data-modify-output></pre>
+                </div>
+              </div>
+              <p class="explore-note" data-modify-note></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="new-or-old">
+        <p class="section-kicker">整理</p>
+        <h2>哪些方法會回傳新 Series？</h2>
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>操作</th>
+                <th>做甚麼</th>
+                <th>對原始 Series 的影響</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>reindex</code></td>
+                <td>指定索引順序，補上或排除標籤。</td>
+                <td>回傳新 Series。</td>
+              </tr>
+              <tr>
+                <td><code>sort_values</code></td>
+                <td>依值排序。</td>
+                <td>回傳新 Series。</td>
+              </tr>
+              <tr>
+                <td><code>sort_index</code></td>
+                <td>依索引標籤排序。</td>
+                <td>回傳新 Series。</td>
+              </tr>
+              <tr>
+                <td><code>drop</code></td>
+                <td>刪除指定標籤。</td>
+                <td>回傳新 Series。</td>
+              </tr>
+              <tr>
+                <td><code>rename</code></td>
+                <td>更改索引標籤或 Series 名稱。</td>
+                <td>回傳新 Series。</td>
+              </tr>
+              <tr>
+                <td><code>scores.loc["Ben"] = 96</code></td>
+                <td>更新或新增指定標籤。</td>
+                <td><strong>直接修改</strong>原始 Series。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p>想保留原本的資料，就使用會回傳新 Series 的方法；想更新原始資料，就用 <code>.loc</code> 直接指派。避免使用鏈式賦值。pandas 有些方法提供 <code>inplace=True</code>，但初學階段用「重新指派」或「<code>.loc</code> 指派」會更清楚。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-06-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>s = pd.Series([3, 1, 2])</code>，執行 <code>s.sort_values()</code> 之後，原本的 <code>s</code> 會變成怎樣？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">仍然保持 <code>[3, 1, 2]</code>，因為方法回傳的是新 Series</button>
+              <button type="button" class="quiz-option">變成 <code>[1, 2, 3]</code>，因為 sort_values 會就地修改</button>
+              <button type="button" class="quiz-option">變成 <code>[3, 2, 1]</code>，因為預設是由大到小</button>
+              <button type="button" class="quiz-option">會報錯，因為原本的 Series 沒有被重新指派</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>sort_values()</code> 預設回傳新的 Series；若沒有把結果指派回去，原本的 <code>s</code> 不會改變。想保留排序結果，要寫 <code>s = s.sort_values()</code>。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li><code>reindex</code> 指定索引順序；新標籤補 NaN，舊標籤沒列出就會被排除。</li>
+          <li><code>sort_values</code> 依值排序、<code>sort_index</code> 依索引排序；兩者都回傳新 Series。</li>
+          <li>要直接更新原始 Series 時，用單一步驟的 <code>.loc</code> 指派。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會用測驗與實作挑戰幫你把六個核心單元串起來。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="06">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="05-operations.html">
+          <span>← 上一單元</span>
+          <strong>運算與對齊</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="07-quiz.html">
+          <span>下一單元 →</span>
+          <strong>測驗與挑戰</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Series Lab</strong> · 單元 06「修改與重排」<br>範例以 pandas 2.x 為準。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

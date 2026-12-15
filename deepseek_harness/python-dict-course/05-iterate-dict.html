@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 05｜走訪與排序｜Python 字典互動學習手冊</title>
+  <meta name="description" content="學會走訪 Python 字典：for 迴圈、keys()、values()、items()、拆包，以及 sorted() 排序。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/dict-iterate.js" defer></script>
+</head>
+<body data-page="05">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Dict Lab 首頁">
+        <span class="brand-mark brand-mark--braces" aria-hidden="true">{ }</span>
+        <span class="brand-copy">
+          <strong>Dict Lab</strong>
+          <span>Python 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 05 · 走訪與排序</p>
+        <h1>走訪與排序：keys、values、items</h1>
+        <p class="page-lead">走訪字典時，直接 <code>for</code> 迴圈拿到的是 key；要拿 value 就用 <code>values()</code>，要同時拿 key 和 value 就用 <code>items()</code>。記住：字典保留插入順序，但不會自動排序。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>直接走訪字典時，知道拿到的是 key。</li>
+          <li>用 <code>keys()</code>、<code>values()</code>、<code>items()</code> 取得不同檢視。</li>
+          <li>用 <code>for k, v in d.items()</code> 同時處理 key 和 value。</li>
+          <li>用 <code>sorted()</code> 排序 key 或 value，並知道它回傳 list。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="data">
+        <p class="section-kicker">先看資料</p>
+        <h2>插入順序不是排序</h2>
+        <p>下面的成績字典刻意不是按名字排序。Python 會保留插入順序，所以直接走訪時會照 Coco、Anna、Dan、Ben 的順序。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-data">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-data" class="language-python">scores = {"Coco": 79, "Anna": 88, "Dan": 95, "Ben": 92}
+scores</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'Coco': 79, 'Anna': 88, 'Dan': 95, 'Ben': 92}</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="loop">
+        <p class="section-kicker">直接走訪</p>
+        <h2>for 迴圈拿到的是 key</h2>
+        <p>如果直接對字典寫 <code>for name in scores</code>，每一次拿到的會是 key。這是最容易誤會的地方之一。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-loop">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-loop" class="language-python">for name in scores:
+    print(name)</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Coco
+Anna
+Dan
+Ben</pre>
+          </div>
+        </div>
+
+        <p>要在迴圈裡拿到分數，可以再用 key 查一次：<code>scores[name]</code>。不過，如果兩者都需要，使用 <code>items()</code> 會更直接。</p>
+      </section>
+
+      <section class="lesson-section" id="views">
+        <p class="section-kicker">三種檢視</p>
+        <h2>keys()、values()、items()</h2>
+        <p>這三個方法分別回傳 key、value，以及 <code>(key, value)</code> 的檢視（view）。檢視會反映字典後來的變更，不是一次性的 list。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-views">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-views" class="language-python">print(list(scores.keys()))
+print(list(scores.values()))
+print(list(scores.items()))</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">['Coco', 'Anna', 'Dan', 'Ben']
+[79, 88, 95, 92]
+[('Coco', 79), ('Anna', 88), ('Dan', 95), ('Ben', 92)]</pre>
+          </div>
+        </div>
+
+        <ul>
+          <li><code>scores.keys()</code> 得到所有 key。</li>
+          <li><code>scores.values()</code> 得到所有 value，順序和 key 的插入順序一致。</li>
+          <li><code>scores.items()</code> 得到每一組 <code>(key, value)</code> tuple。</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">小技巧</div>
+          <p>如果只是想計算所有分數的總和，可以寫 <code>sum(scores.values())</code>，答案是 354；不需要自己寫迴圈把值加起來。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="items">
+        <p class="section-kicker">拆包</p>
+        <h2>for k, v in d.items()</h2>
+        <p><code>items()</code> 的每一項是 <code>(key, value)</code> tuple。在 <code>for</code> 迴圈裡可以直接拆包成兩個變數，這是最常用的走訪方式。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-items">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-items" class="language-python">for name, score in scores.items():
+    print(name, score)</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Coco 79
+Anna 88
+Dan 95
+Ben 92</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p>需要 key 就寫 <code>for k in d</code>；只需要 value 就寫 <code>for v in d.values()</code>；兩者都要就寫 <code>for k, v in d.items()</code>。這樣意圖最清楚，也避免多一次 <code>d[k]</code> 查詢。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="sort">
+        <p class="section-kicker">排序</p>
+        <h2>sorted()：回傳排序後的 list</h2>
+        <p><code>sorted(scores)</code> 只會排序 key，回傳一個 list，不會改變原本的字典。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-sorted">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-sorted" class="language-python">print(sorted(scores))
+print(sorted(
+    scores.items(),
+    key=lambda kv: kv[1],
+    reverse=True,
+))</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">['Anna', 'Ben', 'Coco', 'Dan']
+[('Dan', 95), ('Ben', 92), ('Anna', 88), ('Coco', 79)]</pre>
+          </div>
+        </div>
+
+        <p>第二行用 <code>key=lambda kv: kv[1]</code> 指定用 tuple 的第二個元素（分數）排序，並用 <code>reverse=True</code> 由大到小。結果仍然是 list，不是字典。</p>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心：走訪時不要修改字典</div>
+          <p>在 <code>for</code> 迴圈走訪字典的過程中新增或刪除 key，會造成 <code>RuntimeError: dictionary changed size during iteration</code>。如果需要邊走訪邊刪除，先走訪 <code>list(scores)</code> 或先收集要刪除的 key，事後再處理。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：走訪實驗室</h2>
+        <p>切換不同的走訪方式，觀察每次拿到的是 key、value，還是兩者一起；表格會用底色標示目前的重點。</p>
+
+        <div class="lab-card dict-iterate-card" data-dict-iterate data-focus="key">
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>走訪實驗室</h3>
+            </div>
+            <span class="lab-badge">保留插入順序</span>
+          </div>
+
+          <div class="explore-grid">
+            <div class="explore-data">
+              <p class="panel-label">scores</p>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>位置</th>
+                      <th>key</th>
+                      <th>value</th>
+                    </tr>
+                  </thead>
+                  <tbody data-dict-iterate-rows></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="explore-work">
+              <div class="method-tabs" data-dict-iterate-methods role="group" aria-label="選擇走訪方式"></div>
+              <div class="explore-output" aria-live="polite">
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="dict-iterate-code">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="dict-iterate-code" class="language-python"></code></pre>
+                </div>
+                <div class="output-card">
+                  <div class="output-head"><span>輸出</span></div>
+                  <pre class="output-body" data-dict-iterate-output></pre>
+                </div>
+              </div>
+              <p class="explore-note" data-dict-iterate-note></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-05-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>d = {"a": 1, "b": 2}</code>，執行 <code>for x in d: print(x)</code> 會印出甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>a</code>、<code>b</code>（分成兩行）</button>
+              <button type="button" class="quiz-option"><code>1</code>、<code>2</code>（分成兩行）</button>
+              <button type="button" class="quiz-option"><code>('a', 1)</code>、<code>('b', 2)</code></button>
+              <button type="button" class="quiz-option">會報錯，因為字典不能直接走訪</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>直接走訪字典時，每次拿到的是 key。要拿 value 用 <code>d.values()</code>，要拿 key 和 value 的 tuple 則用 <code>d.items()</code>。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li>直接 <code>for x in d</code> 拿到的是 key；<code>values()</code> 拿值，<code>items()</code> 同時拿兩者。</li>
+          <li>字典保留插入順序，但不會自動排序；<code>sorted()</code> 回傳的是 list。</li>
+          <li>不要在走訪字典的同時新增或刪除 key；可以先走訪 <code>list(d)</code>。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會進入巢狀字典與字典推導式。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="05">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="04-update-dict.html">
+          <span>← 上一單元</span>
+          <strong>新增、修改與刪除</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="06-nested-comprehension.html">
+          <span>下一單元 →</span>
+          <strong>巢狀字典與推導式</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Dict Lab</strong> · 單元 05「走訪與排序」<br>範例以 Python 3.10 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 05｜演算法｜C++14 STL 互動學習手冊</title>
+  <meta name="description" content="認識 C++ STL 常用演算法：sort、find、count、accumulate、min_element、max_element 與 lambda 比較器。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/stl-algorithms.js" defer></script>
+</head>
+<body data-page="05">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="STL Lab 首頁">
+        <span class="brand-mark brand-mark--angles" aria-hidden="true">&lt; &gt;</span>
+        <span class="brand-copy">
+          <strong>STL Lab</strong>
+          <span>C++14 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 05 · 演算法</p>
+        <h1>演算法：sort、find、count 與 accumulate</h1>
+        <p class="page-lead">STL 演算法是已經寫好的函式，通常接收一對迭代器 <code>[first, last)</code>，對容器中的元素做事。學會幾個最常用的，就能少寫很多迴圈。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>理解演算法常見的範圍參數 <code>[first, last)</code>。</li>
+          <li>用 <code>sort</code> 排序，並用 lambda 指定由大到小。</li>
+          <li>用 <code>find</code>、<code>count</code> 查找與計數。</li>
+          <li>用 <code>accumulate</code> 加總，以及 <code>min_element</code> / <code>max_element</code> 找極值。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="range">
+        <p class="section-kicker">共同介面</p>
+        <h2>一對迭代器，代表一個範圍</h2>
+        <p>多數 STL 演算法的第一個和第二個參數是迭代器，表示範圍的起點和終點。這個範圍是<strong>半開區間</strong> <code>[first, last)</code>：包含 <code>first</code>，不包含 <code>last</code>。</p>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p><code>sort(v.begin(), v.end())</code> 的意思是：排序從 <code>v.begin()</code> 開始，到 <code>v.end()</code> 之前的所有元素。因為 <code>end()</code> 是最後一個元素的下一格，所以整個 vector 都會被排序。</p>
+        </div>
+
+        <p>最常用的標頭檔是 <code>&lt;algorithm&gt;</code>；<code>accumulate</code> 則在 <code>&lt;numeric&gt;</code>。</p>
+      </section>
+
+      <section class="lesson-section" id="sort-find">
+        <p class="section-kicker">最常用的四個</p>
+        <h2>sort、find、count、accumulate</h2>
+        <p>下面的程式把同一個 vector 拿來排序、計數、加總與尋找：</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-main">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-main" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;numeric&gt;
+using namespace std;
+
+int main() {
+    vector&lt;int&gt; v = {30, 10, 40, 20};
+
+    sort(v.begin(), v.end());
+    for (int x : v) {
+        cout &lt;&lt; x &lt;&lt; '\n';
+    }
+
+    cout &lt;&lt; count(v.begin(), v.end(), 20) &lt;&lt; '\n';
+    cout &lt;&lt; accumulate(v.begin(), v.end(), 0) &lt;&lt; '\n';
+
+    auto it = find(v.begin(), v.end(), 30);
+    if (it != v.end()) {
+        cout &lt;&lt; "found " &lt;&lt; *it &lt;&lt; '\n';
+    }
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">10
+20
+30
+40
+1
+100
+found 30</pre>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>演算法</th>
+                <th>作用</th>
+                <th>回傳值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>sort(first, last)</code></td>
+                <td>將範圍內元素排序（預設由小到大）。</td>
+                <td>void；直接修改範圍。</td>
+              </tr>
+              <tr>
+                <td><code>find(first, last, value)</code></td>
+                <td>尋找 value。</td>
+                <td>找到時回傳指向它的迭代器，找不到時回傳 last。</td>
+              </tr>
+              <tr>
+                <td><code>count(first, last, value)</code></td>
+                <td>計算 value 出現的次數。</td>
+                <td>整數。</td>
+              </tr>
+              <tr>
+                <td><code>accumulate(first, last, init)</code></td>
+                <td>把範圍內元素加總，起始值為 init。</td>
+                <td>加總結果。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心</div>
+          <p><code>find</code> 回傳的是迭代器。使用 <code>*it</code> 之前，一定要先確認 <code>it != v.end()</code>；不然對 <code>end()</code> 解參考會是未定義行為。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="minmax">
+        <p class="section-kicker">找極值與反轉</p>
+        <h2>min_element、max_element、reverse</h2>
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-extremes">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-extremes" class="language-cpp">vector&lt;int&gt; v = {30, 10, 40, 20};
+auto mn = min_element(v.begin(), v.end());
+auto mx = max_element(v.begin(), v.end());
+cout &lt;&lt; *mn &lt;&lt; ' ' &lt;&lt; *mx &lt;&lt; '\n';
+
+reverse(v.begin(), v.end());
+for (int x : v) {
+    cout &lt;&lt; x &lt;&lt; '\n';
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">10 40
+20
+40
+10
+30</pre>
+          </div>
+        </div>
+
+        <p><code>min_element</code> 與 <code>max_element</code> 回傳迭代器，所以要用 <code>*mn</code>、<code>*mx</code> 取值。它們不會排序容器，只是找出位置。</p>
+      </section>
+
+      <section class="lesson-section" id="lambda">
+        <p class="section-kicker">自訂比較</p>
+        <h2>lambda：告訴 sort 要怎麼排</h2>
+        <p><code>sort</code> 的第三個參數可以接受比較函式。C++11 的 lambda 讓我們直接在呼叫的地方寫出規則：</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit5-lambda">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit5-lambda" class="language-cpp">vector&lt;int&gt; v = {30, 10, 40, 20};
+sort(v.begin(), v.end(), [](int a, int b) {
+    return a &gt; b;
+});
+for (int x : v) {
+    cout &lt;&lt; x &lt;&lt; '\n';
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">40
+30
+20
+10</pre>
+            <p class="output-caption">a &gt; b 表示較大的元素排在前面，因此變成由大到小。</p>
+          </div>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">小技巧</div>
+          <p>不確定 lambda 的比較方向時，先用小資料測試。<code>return a &lt; b</code> 是由小到大，<code>return a &gt; b</code> 是由大到小。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：演算法實驗室</h2>
+        <p>同一組 <code>vector&lt;int&gt; v = {30, 10, 40, 20}</code>，切換不同的演算法，觀察程式碼與輸出。</p>
+
+        <div class="lab-card" data-stl-algorithms>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>演算法實驗室</h3>
+            </div>
+            <span class="lab-badge">同一組資料，不同工具</span>
+          </div>
+
+          <div class="method-tabs" data-stl-algorithms-methods role="group" aria-label="選擇演算法"></div>
+
+          <div class="explore-output" aria-live="polite">
+            <div class="code-card">
+              <div class="code-head">
+                <span class="code-lang">C++</span>
+                <button type="button" class="copy-btn" data-copy="stl-algorithm-code">複製</button>
+              </div>
+              <pre class="code-body"><code id="stl-algorithm-code" class="language-cpp"></code></pre>
+            </div>
+            <div class="output-card">
+              <div class="output-head"><span>輸出</span></div>
+              <pre class="output-body" data-stl-algorithm-output></pre>
+            </div>
+          </div>
+
+          <p class="explore-note" data-stl-algorithm-note></p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-05-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>find(v.begin(), v.end(), 99)</code> 找不到 99 時，會回傳甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>v.end()</code></button>
+              <button type="button" class="quiz-option"><code>nullptr</code></button>
+              <button type="button" class="quiz-option"><code>0</code></button>
+              <button type="button" class="quiz-option">它會拋出例外</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>find</code> 找不到時回傳範圍的結尾 <code>last</code>，也就是這裡的 <code>v.end()</code>。所以使用回傳的迭代器前，要先檢查它是否等於 <code>v.end()</code>。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li>STL 演算法通常接收迭代器範圍 <code>[first, last)</code>；<code>last</code> 不包含在範圍內。</li>
+          <li><code>sort</code> 修改容器；<code>find</code> 回傳迭代器；<code>count</code> 與 <code>accumulate</code> 回傳數值。</li>
+          <li>第三個參數可以傳 lambda 自訂排序規則；<code>accumulate</code> 定義在 <code>&lt;numeric&gt;</code>。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會介紹 stack、queue 等容器配接器。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="05">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="04-iterators.html">
+          <span>← 上一單元</span>
+          <strong>迭代器與範圍 for</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="06-adaptors-utilities.html">
+          <span>下一單元 →</span>
+          <strong>配接器與工具</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>STL Lab</strong> · 單元 05「演算法」<br>範例以 g++ -std=c++14 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

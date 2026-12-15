@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 01｜認識 STL｜C++14 STL 互動學習手冊</title>
+  <meta name="description" content="認識 C++ STL 的概況：容器、迭代器、演算法、配接器與標頭檔，以及本課程的 C++14 範圍。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/stl-overview.js" defer></script>
+</head>
+<body data-page="01">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="STL Lab 首頁">
+        <span class="brand-mark brand-mark--angles" aria-hidden="true">&lt; &gt;</span>
+        <span class="brand-copy">
+          <strong>STL Lab</strong>
+          <span>C++14 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 01 · 核心概念</p>
+        <h1>認識 STL：容器、迭代器與演算法的工具箱</h1>
+        <p class="page-lead">STL（Standard Template Library）是 C++ 標準程式庫的一部分，提供已經寫好的容器、迭代器、演算法與配接器。你不需要自己從零實作 linked list 或 sort，只要選對工具、用對介面。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 10 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>說出 STL 的幾個主要元件：容器、迭代器、演算法、配接器。</li>
+          <li>知道 STL 的標頭檔與 <code>std</code> 命名空間。</li>
+          <li>看懂一個使用 <code>vector</code> 與 <code>sort</code> 的基本程式。</li>
+          <li>知道本課程只使用 C++14 或以前就有的功能。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="components">
+        <p class="section-kicker">先看全貌</p>
+        <h2>STL 不是單一容器，而是一套工具</h2>
+        <p class="lead-in">STL 的核心想法是「把資料存放」和「對資料做事」分開：容器負責存放元素，迭代器負責指出元素的位置，演算法則透過迭代器來處理元素。</p>
+
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>元件</th>
+                <th>是甚麼</th>
+                <th>例子</th>
+                <th>常用標頭檔</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>容器 Containers</td>
+                <td>存放一群元素的物件。</td>
+                <td><code>vector</code>、<code>set</code>、<code>map</code></td>
+                <td><code>&lt;vector&gt;</code>、<code>&lt;set&gt;</code>、<code>&lt;map&gt;</code></td>
+              </tr>
+              <tr>
+                <td>迭代器 Iterators</td>
+                <td>像可以移動的指標，用來走訪容器。</td>
+                <td><code>begin()</code>、<code>end()</code>、<code>++it</code></td>
+                <td><code>&lt;iterator&gt;</code></td>
+              </tr>
+              <tr>
+                <td>演算法 Algorithms</td>
+                <td>現成的函式，對迭代器範圍做事。</td>
+                <td><code>sort</code>、<code>find</code>、<code>count</code></td>
+                <td><code>&lt;algorithm&gt;</code>、<code>&lt;numeric&gt;</code></td>
+              </tr>
+              <tr>
+                <td>配接器 Adaptors</td>
+                <td>包裝其他容器，提供特定介面。</td>
+                <td><code>stack</code>、<code>queue</code>、<code>priority_queue</code></td>
+                <td><code>&lt;stack&gt;</code>、<code>&lt;queue&gt;</code></td>
+              </tr>
+              <tr>
+                <td>函式物件 / Lambda</td>
+                <td>自訂比較或操作，傳給演算法使用。</td>
+                <td><code>[](int a, int b) { return a &gt; b; }</code></td>
+                <td><code>&lt;functional&gt;</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p><strong>STL ≈ 容器 + 迭代器 + 演算法。</strong>容器存資料，迭代器指出範圍，演算法對範圍做事。很多 STL 程式就是這三者的組合。</p>
+        </div>
+
+        <h3>標頭檔與命名空間</h3>
+        <p>STL 的元件放在 <code>std</code> 命名空間裡，而且要包含對應的標頭檔。例如要用 <code>vector</code>，就要寫 <code>#include &lt;vector&gt;</code>。本教材為了讓程式碼短一些，會用 <code>using namespace std;</code>；正式專案也可以直接寫 <code>std::vector</code>，避免命名衝突。</p>
+      </section>
+
+      <section class="lesson-section" id="first-program">
+        <p class="section-kicker">第一個 STL 程式</p>
+        <h2>把成績放進 vector，再用 sort 排序</h2>
+        <p>下面的程式用了三個 STL 元件：<code>vector</code> 存成績、<code>sort</code> 排序，以及範圍 for 迴圈走訪結果。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit1-first">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit1-first" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int main() {
+    vector&lt;int&gt; scores = {88, 95, 79, 92};
+    sort(scores.begin(), scores.end());
+    for (int x : scores) {
+        cout &lt;&lt; x &lt;&lt; '\n';
+    }
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">79
+88
+92
+95</pre>
+            <p class="output-caption">sort 把成績由小到大排列；程式一行一行印出排序後的結果。</p>
+          </div>
+        </div>
+
+        <ul>
+          <li><code>#include &lt;vector&gt;</code>：提供 <code>vector</code> 的定義。</li>
+          <li><code>vector&lt;int&gt; scores</code>：建立一個存放整數的 vector；<code>int</code> 是元素型別。</li>
+          <li><code>scores.begin()</code> 與 <code>scores.end()</code>：指向要排序的範圍。</li>
+          <li><code>for (int x : scores)</code>：範圍 for 迴圈，C++11 起支援。</li>
+        </ul>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">小技巧</div>
+          <p><code>vector&lt;int&gt;</code> 中的 <code>&lt;int&gt;</code> 不是「小於 int」。這是模板（template）語法，意思是「這個 vector 要存放 int」。同樣的容器可以存放 <code>double</code>、<code>string</code>，甚至其他容器。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="version">
+        <p class="section-kicker">版本邊界</p>
+        <h2>本課程只使用 C++14 以內的 STL</h2>
+        <p>C++ 的標準一直在更新。這個教材的目標是「C++14 以內的 STL 概況」，所以會使用 C++11 與 C++14 已經支援的寫法，但不會使用 C++17 或之後才加入的功能。</p>
+
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>本課會用到</th>
+                <th>C++17 或之後才加入（本課不使用）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>auto</code>、範圍 for、lambda（C++11）</td>
+                <td>結構化綁定 <code>auto [x, y] = ...</code></td>
+              </tr>
+              <tr>
+                <td><code>array</code>、<code>unordered_map</code>（C++11）</td>
+                <td><code>std::string_view</code>、<code>std::optional</code></td>
+              </tr>
+              <tr>
+                <td><code>begin()</code> / <code>end()</code>、<code>cbegin()</code> / <code>cend()</code></td>
+                <td><code>std::filesystem</code>、<code>std::map::try_emplace</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">編譯時的重要設定</div>
+          <p>請用 <code>g++ -std=c++14</code>（或你使用的 IDE 中對應的 C++14 設定）編譯本課範例。如果使用 C++17 的寫法，雖然新版編譯器可能接受，但那就超出本課程的範圍了。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：STL 零件箱</h2>
+        <p>點選不同元件，看看它在 STL 裡的角色、一個小例子，以及需要包含的標頭檔。</p>
+
+        <div class="lab-card stl-overview-card" data-stl-overview>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>STL 零件箱</h3>
+            </div>
+            <span class="lab-badge">點選元件，看它的角色</span>
+          </div>
+
+          <div class="method-tabs" data-stl-overview-tabs role="group" aria-label="選擇 STL 元件"></div>
+
+          <div class="result-box">
+            <h4 class="stl-component-title" data-stl-overview-title>容器 Containers</h4>
+            <p class="result-label">它是甚麼</p>
+            <p class="result-note" data-stl-overview-desc></p>
+            <p class="result-label">小例子</p>
+            <div class="code-card">
+              <div class="code-head">
+                <span class="code-lang">C++</span>
+                <button type="button" class="copy-btn" data-copy="stl-overview-code">複製</button>
+              </div>
+              <pre class="code-body"><code id="stl-overview-code" class="language-cpp"></code></pre>
+            </div>
+            <p class="result-label">標頭檔</p>
+            <p class="result-note"><code data-stl-overview-header></code></p>
+            <p class="result-note" data-stl-overview-note></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-01-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>sort(v.begin(), v.end())</code> 裡的 <code>sort</code> 屬於 STL 的哪一類元件？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">演算法（Algorithm）</button>
+              <button type="button" class="quiz-option">容器（Container）</button>
+              <button type="button" class="quiz-option">迭代器（Iterator）</button>
+              <button type="button" class="quiz-option">配接器（Adaptor）</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>sort</code> 是 <code>&lt;algorithm&gt;</code> 提供的演算法；它透過迭代器對容器中的元素排序。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li>STL 是 C++ 標準程式庫的一部分，常用元件包括容器、迭代器、演算法與配接器。</li>
+          <li>使用 STL 前要包含對應標頭檔，元件放在 <code>std</code> 命名空間。</li>
+          <li>本課程以 C++14 為界線：使用 C++11/14 的功能，不使用 C++17 之後的新語法。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會帶你認識最常用的序列容器。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="01">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="index.html">
+          <span>← 上一頁</span>
+          <strong>學習地圖</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="02-sequence-containers.html">
+          <span>下一單元 →</span>
+          <strong>序列容器</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>STL Lab</strong> · 單元 01「認識 STL」<br>範例以 g++ -std=c++14 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

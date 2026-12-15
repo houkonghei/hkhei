@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 02｜序列容器｜C++14 STL 互動學習手冊</title>
+  <meta name="description" content="認識 C++ STL 的序列容器：vector、array、deque、list 的基本操作與取捨。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/stl-sequence.js" defer></script>
+</head>
+<body data-page="02">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="STL Lab 首頁">
+        <span class="brand-mark brand-mark--angles" aria-hidden="true">&lt; &gt;</span>
+        <span class="brand-copy">
+          <strong>STL Lab</strong>
+          <span>C++14 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 02 · 序列容器</p>
+        <h1>序列容器：vector、array、deque、list</h1>
+        <p class="page-lead">序列容器按照順序存放元素。<code>vector</code> 是最常用的「可變長度陣列」；<code>array</code> 長度固定；<code>deque</code> 可以從兩端進出；<code>list</code> 則是雙向連結串列。先學會最常用的 vector，再認識其他三種的取捨。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>建立 <code>vector</code>，使用 <code>push_back</code>、<code>size</code>、<code>front</code>、<code>back</code> 與索引。</li>
+          <li>用範圍 for 迴圈走訪 vector。</li>
+          <li>說出 <code>array</code>、<code>deque</code>、<code>list</code> 各自的特點。</li>
+          <li>根據需求選擇合適的序列容器。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="vector">
+        <p class="section-kicker">最常用的容器</p>
+        <h2>vector：會自動長大的陣列</h2>
+        <p><code>vector</code> 把元素放在連續的記憶體中，可以用索引快速存取，也可以在尾端用 <code>push_back</code> 新增元素。下面是一個完整的小程式：</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-vector">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-vector" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+int main() {
+    vector&lt;int&gt; v = {10, 20, 30};
+    v.push_back(40);
+
+    cout &lt;&lt; v.size() &lt;&lt; '\n';
+    cout &lt;&lt; v[1] &lt;&lt; '\n';
+    cout &lt;&lt; v.front() &lt;&lt; ' ' &lt;&lt; v.back() &lt;&lt; '\n';
+
+    for (int x : v) {
+        cout &lt;&lt; x &lt;&lt; '\n';
+    }
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">4
+20
+10 40
+10
+20
+30
+40</pre>
+          </div>
+        </div>
+
+        <p><code>v.size()</code> 是目前元素個數，<code>v[1]</code> 是索引 1 的元素，<code>front()</code> 與 <code>back()</code> 分別是第一和最後一個元素。</p>
+
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>寫法</th>
+                <th>作用</th>
+                <th>備註</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>v.push_back(x)</code></td>
+                <td>在尾端加入 x。</td>
+                <td>通常很快；vector 空間不足時會重新配置。</td>
+              </tr>
+              <tr>
+                <td><code>v.pop_back()</code></td>
+                <td>移除最後一個元素。</td>
+                <td>沒有回傳值；要先確認 <code>!v.empty()</code>。</td>
+              </tr>
+              <tr>
+                <td><code>v.size()</code>、<code>v.empty()</code></td>
+                <td>元素個數、是否為空。</td>
+                <td><code>empty()</code> 是判斷空的好習慣。</td>
+              </tr>
+              <tr>
+                <td><code>v[i]</code>、<code>v.at(i)</code></td>
+                <td>用索引取得元素。</td>
+                <td><code>[]</code> 不檢查範圍；<code>at()</code> 越界時會拋出例外。</td>
+              </tr>
+              <tr>
+                <td><code>v.insert(...)</code>、<code>v.erase(...)</code></td>
+                <td>在中間插入或刪除。</td>
+                <td>需要搬移後面的元素，通常比尾端操作慢。</td>
+              </tr>
+              <tr>
+                <td><code>v.clear()</code></td>
+                <td>移除所有元素。</td>
+                <td>size 變成 0。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--note">
+          <div class="callout-label">size 與 capacity</div>
+          <p><code>size()</code> 是目前有幾個元素；<code>capacity()</code> 是目前已配置的空間可以放幾個元素。用 <code>push_back</code> 加入元素時，若空間不足，vector 會重新配置一塊更大的空間。實際的 capacity 數值由實作決定，本課不要求背。</p>
+        </div>
+
+        <h3>從空 vector 開始</h3>
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-empty">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-empty" class="language-cpp">vector&lt;int&gt; v;
+cout &lt;&lt; v.size() &lt;&lt; '\n';
+v.push_back(10);
+cout &lt;&lt; v.size() &lt;&lt; '\n';</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">0
+1</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="array">
+        <p class="section-kicker">固定長度</p>
+        <h2>array：大小在編譯時就決定</h2>
+        <p><code>std::array</code> 的大小是型別的一部分，建立後不能改變。它像 C 風格陣列，但更容易使用，也支援迭代器與 STL 演算法。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-array">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-array" class="language-cpp">#include &lt;array&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    array&lt;int, 3&gt; a = {5, 10, 15};
+    cout &lt;&lt; a.size() &lt;&lt; '\n';
+    cout &lt;&lt; a[1] &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">3
+10</pre>
+          </div>
+        </div>
+
+        <p><code>array&lt;int, 3&gt;</code> 表示「最多就是 3 個 int」。它沒有 <code>push_back</code>；如果數量會變，就應該用 vector。</p>
+      </section>
+
+      <section class="lesson-section" id="deque">
+        <p class="section-kicker">兩端進出</p>
+        <h2>deque：頭尾都能快速新增</h2>
+        <p><code>deque</code>（double-ended queue）支援 <code>push_front</code> 與 <code>push_back</code>，也支援用索引存取。當你需要頻繁在頭尾兩端加入或移除資料時，可以考慮它。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-deque">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-deque" class="language-cpp">#include &lt;deque&gt;
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    deque&lt;int&gt; d = {20, 30};
+    d.push_front(10);
+    d.push_back(40);
+    cout &lt;&lt; d.front() &lt;&lt; ' ' &lt;&lt; d.back() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">10 40</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="list">
+        <p class="section-kicker">節點式結構</p>
+        <h2>list：走訪慢一點，插入刪除方便</h2>
+        <p><code>list</code> 是雙向連結串列，可以想成一串節點，每個節點記住前後鄰居的位置。它不支援用 <code>v[i]</code> 隨機存取，通常要用迭代器或範圍 for 走訪；但如果你已經有元素的位置，插入與刪除通常比 vector 快。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-list">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-list" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;list&gt;
+using namespace std;
+
+int main() {
+    list&lt;int&gt; lst = {2, 3};
+    lst.push_front(1);
+    lst.push_back(4);
+
+    for (int x : lst) {
+        cout &lt;&lt; x &lt;&lt; '\n';
+    }
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">1
+2
+3
+4</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心</div>
+          <p><code>list</code> 沒有隨機存取的迭代器，所以不能直接把 <code>lst.begin()</code>、<code>lst.end()</code> 交給 <code>std::sort</code>。需要排序時，可以使用 <code>lst.sort()</code> 成員函式。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="choose">
+        <p class="section-kicker">怎麼選</p>
+        <h2>四種序列容器的取捨</h2>
+        <div class="callout callout--note">
+          <div class="callout-label">小名詞</div>
+          <p>「隨機存取」是指可以用索引直接跳到某個位置，例如 <code>v[2]</code>，不必從頭一個一個走過去。<code>vector</code>、<code>array</code>、<code>deque</code> 支援隨機存取；<code>list</code> 不支援。</p>
+        </div>
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>容器</th>
+                <th>大小</th>
+                <th>隨機存取</th>
+                <th>兩端新增</th>
+                <th>常見用途</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>vector</code></td>
+                <td>可變</td>
+                <td>可以</td>
+                <td>尾端快</td>
+                <td>一般序列、需要索引與連續記憶體。</td>
+              </tr>
+              <tr>
+                <td><code>array</code></td>
+                <td>固定</td>
+                <td>可以</td>
+                <td>不可新增</td>
+                <td>數量固定的小型資料。</td>
+              </tr>
+              <tr>
+                <td><code>deque</code></td>
+                <td>可變</td>
+                <td>可以</td>
+                <td>頭尾都快</td>
+                <td>兩端都需要進出的佇列式資料。</td>
+              </tr>
+              <tr>
+                <td><code>list</code></td>
+                <td>可變</td>
+                <td>不可以</td>
+                <td>頭尾都快</td>
+                <td>經常在中間插入或刪除、不常索引。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">給初學者的建議</div>
+          <p>不知道要選哪個時，先選 <code>vector</code>。它同時支援索引、範圍 for 和大部分 STL 演算法，對初學者最方便。之後再依實際需求改用其他容器。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：vector 操作台</h2>
+        <p>按按鈕在 vector 上新增、插入、移除元素，觀察索引、size、front 與 back 如何變化。無法執行按鈕會被停用，避免在空 vector 上做不合法的操作。</p>
+
+        <div class="lab-card stl-vector-card" data-stl-vector>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>vector 操作台</h3>
+            </div>
+            <span class="lab-badge">尾端快、中間慢</span>
+          </div>
+
+          <div class="modify-grid">
+            <div class="modify-original">
+              <p class="panel-label">目前的 vector&lt;int&gt;</p>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>索引</th>
+                      <th>值</th>
+                    </tr>
+                  </thead>
+                  <tbody data-stl-vector-rows></tbody>
+                </table>
+              </div>
+              <p class="modify-note" data-stl-vector-meta></p>
+              <button type="button" class="btn btn-ghost btn-small" data-stl-vector-reset>重設 vector</button>
+            </div>
+
+            <div class="modify-main">
+              <div class="method-tabs" data-stl-vector-actions role="group" aria-label="選擇 vector 操作"></div>
+              <div class="code-output-grid">
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">C++</span>
+                    <button type="button" class="copy-btn" data-copy="stl-vector-code">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="stl-vector-code" class="language-cpp"></code></pre>
+                </div>
+                <div class="output-card">
+                  <div class="output-head"><span>輸出</span></div>
+                  <pre class="output-body" data-stl-vector-output></pre>
+                </div>
+              </div>
+              <p class="explore-note" data-stl-vector-note aria-live="polite"></p>
+            </div>
+          </div>
+
+          <p class="lab-hint">實驗室只顯示重點程式碼；完整程式需要在 <code>main</code> 前加入 <code>#include &lt;vector&gt;</code> 與 <code>using namespace std;</code>。vector 的 <code>capacity()</code> 數字依實作而定，這裡只顯示 size。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-02-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span>哪一個序列容器的大小是固定的，不能使用 <code>push_back</code>？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>std::array</code></button>
+              <button type="button" class="quiz-option"><code>std::vector</code></button>
+              <button type="button" class="quiz-option"><code>std::deque</code></button>
+              <button type="button" class="quiz-option"><code>std::list</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>std::array</code> 的大小是型別的一部分，例如 <code>array&lt;int, 3&gt;</code>；它沒有 <code>push_back</code>。vector、deque、list 都可以動態新增元素。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li><code>vector</code> 是可變長度陣列，支援索引與尾端新增，是初學者最常用的序列容器。</li>
+          <li><code>array</code> 固定大小；<code>deque</code> 兩端都能新增；<code>list</code> 不支援隨機存取，但插入刪除方便。</li>
+          <li>用 <code>[]</code> 不會檢查範圍；需要檢查時用 <code>at()</code>。空容器上不要呼叫 <code>pop_back()</code>。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會帶你認識用 key 查找的關聯容器。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="02">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="01-what-is-stl.html">
+          <span>← 上一單元</span>
+          <strong>認識 STL</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="03-associative-containers.html">
+          <span>下一單元 →</span>
+          <strong>關聯容器</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>STL Lab</strong> · 單元 02「序列容器」<br>範例以 g++ -std=c++14 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

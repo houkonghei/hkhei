@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 02｜建立 Series｜Pandas Series 互動學習手冊</title>
+  <meta name="description" content="學會用 list、dict、純量與自訂索引建立 pandas Series，並設定 name 與 dtype。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/builder.js" defer></script>
+</head>
+<body data-page="02">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Series Lab 首頁">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy">
+          <strong>Series Lab</strong>
+          <span>Pandas 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 02 · 建立資料</p>
+        <h1>建立 Series：從 list、dict 到自訂索引</h1>
+        <p class="page-lead">Series 可以從 Python 的 list、dict 或單一純量建立。選對資料來源，再決定 index、name 與 dtype，就能把資料整理成好用的形狀。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用 list 建立 Series，並了解預設的 RangeIndex。</li>
+          <li>用 dict 建立 Series，知道鍵如何成為 index。</li>
+          <li>用純量與 index 建立重複值的 Series。</li>
+          <li>設定 name、dtype，並辨認 index 與 values 長度不符的錯誤。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="from-list">
+        <p class="section-kicker">方法一</p>
+        <h2>從 list 開始：預設 index 是 0、1、2…</h2>
+        <p>最直接的建立方式，是把 Python list 交給 <code>pd.Series()</code>。如果沒有指定 index，pandas 會自動建立從 0 開始的 <strong>RangeIndex</strong>。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-list">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-list" class="language-python">import pandas as pd
+
+scores = pd.Series([88, 92, 79])
+scores</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">0    88
+1    92
+2    79
+dtype: int64</pre>
+          </div>
+        </div>
+
+        <p>這時候，索引標籤剛好和位置相同：0、1、2。這很方便，但也代表我們只能靠位置找資料。若想用名字找分數，就要在建立時提供 index。</p>
+
+        <div class="callout callout--note">
+          <div class="callout-label">補充</div>
+          <p>你可以用 <code>scores.index</code> 查看索引，它會告訴你這是 <code>RangeIndex(start=0, stop=3, step=1)</code>。單元 04 會更完整地介紹這些檢視方法。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="from-dict">
+        <p class="section-kicker">方法二</p>
+        <h2>從 dict：鍵變成 index</h2>
+        <p>Python dict 由「鍵 → 值」組成。pandas 會把<strong>鍵當成 index 標籤</strong>，把 dict 的值放進 Series。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-dict">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-dict" class="language-python">scores = pd.Series(
+    {"Anna": 88, "Ben": 92, "Coco": 79},
+    name="分數",
+)
+scores</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna    88
+Ben     92
+Coco    79
+Name: 分數, dtype: int64</pre>
+          </div>
+        </div>
+
+        <p>dict 的鍵<code>Anna</code>、<code>Ben</code>、<code>Coco</code> 成了 index，值 <code>88</code>、<code>92</code>、<code>79</code> 則按順序排列。Python 3.7 之後的 dict 會保留插入順序，所以 Series 的順序通常和原本的 dict 相同。</p>
+
+        <h3>用 index 參數挑選與排序</h3>
+        <p>即使資料來自 dict，仍然可以在建立時傳入 <code>index</code>，指定要保留哪些鍵，以及它們的排列順序。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-dict-index">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-dict-index" class="language-python">student = {"Anna": 88, "Ben": 92, "Coco": 79}
+pd.Series(student, index=["Coco", "Anna"])</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Coco    79
+Anna    88
+dtype: int64</pre>
+          </div>
+        </div>
+
+        <ul>
+          <li><code>Ben</code> 不在新的 index 裡，所以不會出現在結果中。</li>
+          <li>指定了字典中沒有的標籤時，該位置會補上 <code>NaN</code>（缺失值）。</li>
+          <li>這裡的 <code>index</code> 同時決定了「選哪些鍵」和「排列順序」。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="from-scalar">
+        <p class="section-kicker">方法三</p>
+        <h2>從純量：用 index 決定長度</h2>
+        <p>如果每個位置的值都一樣，可以給 pandas 一個純量（例如 <code>1</code>）和一組 index。那個值會重複填入每一個標籤。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-scalar">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-scalar" class="language-python">attendance = pd.Series(
+    1,
+    index=["Mon", "Tue", "Wed", "Thu", "Fri"],
+    name="出席",
+)
+attendance</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Mon    1
+Tue    1
+Wed    1
+Thu    1
+Fri    1
+Name: 出席, dtype: int64</pre>
+          </div>
+        </div>
+
+        <p>純量模式的重點是：<strong>值的數量由 index 的長度決定</strong>。如果 index 有 5 個標籤，就會產生 5 筆資料。</p>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心</div>
+          <p>純量模式一定要提供 index；否則 pandas 只會建立一個只有一筆資料的 Series。例如 <code>pd.Series(1)</code> 只有 index <code>0</code> 這一列。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="name-dtype">
+        <p class="section-kicker">細節</p>
+        <h2>設定 name 與 dtype</h2>
+        <p><strong>name</strong> 是整個 Series 的名稱，不會改變資料本身；它會在變成 DataFrame 時成為欄名。你可以在建立時用 <code>name=</code> 指定。</p>
+        <p><strong>dtype</strong> 則決定資料的型別。通常交給 pandas 自動推斷就好；若你需要小數，或想明確控制型別，可以傳入 <code>dtype=</code>。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-dtype">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-dtype" class="language-python">scores = pd.Series(
+    [88, 92, 79],
+    index=["Anna", "Ben", "Coco"],
+    name="分數",
+    dtype="float64",
+)
+scores</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna    88.0
+Ben     92.0
+Coco    79.0
+Name: 分數, dtype: float64</pre>
+          </div>
+        </div>
+
+        <p>四個參數放在一起看：<code>data</code> 是值、<code>index</code> 是標籤、<code>name</code> 是名稱、<code>dtype</code> 是型別。這四個部分就是你在單元 01 看到的 Series 結構。</p>
+      </section>
+
+      <section class="lesson-section" id="builder">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：Series 工廠</h2>
+        <p>選一種資料來源，修改數值、索引或名稱，看看程式碼和 Series 預覽如何改變。這是為了幫助理解而設計的數值示範；文字資料也可以用完全相同的概念建立。</p>
+
+        <div class="lab-card" data-builder>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>Series 工廠</h3>
+            </div>
+            <span class="lab-badge">改一改，看資料怎麼變</span>
+          </div>
+
+          <div class="builder-mode-row">
+            <div class="segmented" role="group" aria-label="選擇資料來源">
+              <button type="button" class="seg-btn is-active" data-builder-mode="list" aria-pressed="true">list</button>
+              <button type="button" class="seg-btn" data-builder-mode="dict" aria-pressed="false">dict</button>
+              <button type="button" class="seg-btn" data-builder-mode="scalar" aria-pressed="false">純量</button>
+            </div>
+            <div class="preset-row" role="group" aria-label="快速範例">
+              <span class="preset-label">快速範例</span>
+              <button type="button" class="preset-btn" data-builder-preset="grades">成績</button>
+              <button type="button" class="preset-btn" data-builder-preset="stock">存貨</button>
+              <button type="button" class="preset-btn" data-builder-preset="attendance">出席</button>
+            </div>
+          </div>
+
+          <div class="builder-controls">
+            <div class="field">
+              <label for="builder-values"><span data-builder-values-label>值（以逗號分隔）</span></label>
+              <input id="builder-values" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-builder-values value="88, 92, 79, 95">
+            </div>
+            <div class="field">
+              <label for="builder-index"><span data-builder-index-label>索引標籤（可留空）</span></label>
+              <input id="builder-index" type="text" autocomplete="off" spellcheck="false" data-builder-index value="Anna, Ben, Coco, Dan" placeholder="例如 Anna, Ben, Coco">
+            </div>
+            <div class="field field--full">
+              <label for="builder-name">name（可留空）</label>
+              <input id="builder-name" type="text" autocomplete="off" spellcheck="false" data-builder-name value="期中成績">
+            </div>
+          </div>
+
+          <div class="builder-output">
+            <div class="code-card">
+              <div class="code-head">
+                <span class="code-lang">Python</span>
+                <button type="button" class="copy-btn" data-copy="builder-code">複製</button>
+              </div>
+              <pre class="code-body"><code id="builder-code" class="language-python"></code></pre>
+            </div>
+            <div class="result-card">
+              <div class="result-head">
+                <span>Series 預覽</span>
+                <span class="spacer"></span>
+                <span class="result-badge" data-builder-dtype>—</span>
+                <span class="result-badge" data-builder-len>—</span>
+              </div>
+              <div class="table-scroll">
+                <table class="series-table">
+                  <thead>
+                    <tr>
+                      <th>index</th>
+                      <th data-builder-value-head>values</th>
+                    </tr>
+                  </thead>
+                  <tbody data-builder-rows></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <p class="lab-error" data-builder-error hidden role="alert"></p>
+          <p class="lab-hint" data-builder-hint></p>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">試試看</div>
+          <p>把 list 模式的「索引標籤」清空，觀察 index 如何變成 0、1、2…；再切到 dict 模式，看看鍵是不是自動成為了 index。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="pitfalls">
+        <p class="section-kicker">除錯</p>
+        <h2>常見錯誤與提醒</h2>
+        <h3>index 和 values 的長度必須相同</h3>
+        <p>當 list 有 3 個值，卻只給了 2 個索引標籤，pandas 不知道該怎麼對應，因此會直接報錯。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-error">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-error" class="language-python">pd.Series([88, 92, 79], index=["Anna", "Ben"])</code></pre>
+          </div>
+          <div class="output-card output-card--error">
+            <div class="output-head"><span>錯誤</span></div>
+            <pre class="output-body">ValueError: Length of values (3)
+does not match length of index (2)</pre>
+          </div>
+        </div>
+
+        <p>看到這個錯誤時，先數一數兩邊的數量。如果是從 dict 建立，則要確認傳入的 <code>index</code> 是你要的鍵；不在 index 中的鍵會被忽略，找不到的標籤則會補 <code>NaN</code>。</p>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">提醒</div>
+          <p>Series 的索引標籤<strong>可以重複</strong>，但重複的標籤會讓選取結果變成多筆。初學階段建議先使用唯一的標籤，之後再探索重複索引的進階情境。</p>
+        </div>
+
+        <p>還有，<code>pd.Series(1)</code> 只會建立一筆資料。若你想要多筆相同的值，記得提供 index。</p>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-02-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>pd.Series({"a": 10, "b": 20})</code> 的 index 是甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>a</code>、<code>b</code></button>
+              <button type="button" class="quiz-option"><code>0</code>、<code>1</code></button>
+              <button type="button" class="quiz-option"><code>10</code>、<code>20</code></button>
+              <button type="button" class="quiz-option">空的 index</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>用 dict 建立 Series 時，dict 的<strong>鍵</strong>會成為 index，所以 index 是 <code>a</code>、<code>b</code>，對應的值是 10、20。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li>list 沒給 index 時會自動得到 0、1、2… 的 RangeIndex；dict 的鍵會成為 index。</li>
+          <li>純量搭配 index 可以重複值，長度由 index 決定。</li>
+          <li>index 與 values 的長度必須一致；name 與 dtype 可在建立時指定。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>按一下標記完成，下一單元我們會開始用標籤與位置選資料。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="02">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="01-what-is-series.html">
+          <span>← 上一單元</span>
+          <strong>認識 Series</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="03-indexing.html">
+          <span>下一單元 →</span>
+          <strong>索引與選取</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Series Lab</strong> · 單元 02「建立 Series」<br>範例以 pandas 2.x 為準。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pandas Series 互動學習手冊｜Series Lab</title>
+  <meta name="description" content="用互動實驗室、範例與測驗，從零學會 pandas Series：建立、索引、對齊、運算、排序與缺失值。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/home.js" defer></script>
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Series Lab 首頁">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy">
+          <strong>Series Lab</strong>
+          <span>Pandas 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+        </div>
+        <a class="topbar-link" href="#units">課程單元</a>
+        <a class="topbar-link" href="07-quiz.html">挑戰測驗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="home">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Pandas 入門 · 互動電子教材</p>
+        <h1 id="hero-title">把 pandas <em>Series</em><br>學到會用</h1>
+        <p class="hero-lead">從「這是什麼」到「怎麼選、怎麼算、怎麼對齊」，用可以親手操作的實驗室，一步步看懂 pandas 最基礎、也最常被低估的資料結構。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="continue-link" href="01-what-is-series.html">
+            <span data-continue-label>開始第一課</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-secondary" href="#units">先看學習路線</a>
+        </div>
+        <ul class="hero-meta">
+          <li>6 個核心單元</li>
+          <li>互動實驗室</li>
+          <li>免安裝・離線可用</li>
+        </ul>
+      </div>
+
+      <div class="hero-lab" data-hero-lab data-view="label" role="region" aria-label="Series 互動小實驗">
+        <div class="hero-lab-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="hero-lab-title">Series 小實驗</span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="觀察 Series 的角度">
+          <button type="button" class="seg-btn is-active" data-view="label" aria-pressed="true">索引標籤</button>
+          <button type="button" class="seg-btn" data-view="value" aria-pressed="false">值</button>
+          <button type="button" class="seg-btn" data-view="position" aria-pressed="false">位置</button>
+        </div>
+
+        <div class="hero-table" id="hero-table">
+          <div class="hero-head" aria-hidden="true">
+            <span class="hero-pos">位置</span>
+            <span class="hero-index">索引</span>
+            <span class="hero-value">值</span>
+          </div>
+          <button type="button" class="hero-row is-selected" data-label="Anna" data-value="88" data-position="0" aria-label="位置 0，索引 Anna，值 88">
+            <span class="hero-pos">0</span>
+            <span class="hero-index">Anna</span>
+            <span class="hero-value">88</span>
+          </button>
+          <button type="button" class="hero-row" data-label="Ben" data-value="92" data-position="1" aria-label="位置 1，索引 Ben，值 92">
+            <span class="hero-pos">1</span>
+            <span class="hero-index">Ben</span>
+            <span class="hero-value">92</span>
+          </button>
+          <button type="button" class="hero-row" data-label="Coco" data-value="79" data-position="2" aria-label="位置 2，索引 Coco，值 79">
+            <span class="hero-pos">2</span>
+            <span class="hero-index">Coco</span>
+            <span class="hero-value">79</span>
+          </button>
+          <button type="button" class="hero-row" data-label="Dan" data-value="95" data-position="3" aria-label="位置 3，索引 Dan，值 95">
+            <span class="hero-pos">3</span>
+            <span class="hero-index">Dan</span>
+            <span class="hero-value">95</span>
+          </button>
+        </div>
+
+        <p class="hero-readout" data-hero-readout aria-live="polite">你選了 Anna：她是索引標籤，值為 88，位置是 0。</p>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-lang">Python</span>
+            <button type="button" class="copy-btn" data-copy="hero-code">複製</button>
+          </div>
+          <pre class="code-body"><code id="hero-code" class="language-python">import pandas as pd
+
+scores = pd.Series(
+    [88, 92, 79, 95],
+    index=["Anna", "Ben", "Coco", "Dan"],
+    name="期中成績",
+)</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" id="units" aria-labelledby="units-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">學習路線</p>
+          <h2 id="units-title">八個單元，從看懂到會用</h2>
+          <p class="section-sub">先建立正確的心智模型，再練選取與運算；最後用測驗和可搜尋的速查表把概念串起來。</p>
+        </div>
+        <span class="section-count">6 個核心單元 + 測驗 + 速查表</span>
+      </div>
+
+      <div class="home-progress">
+        <div class="home-progress-copy">
+          <p class="home-progress-title">你的學習進度</p>
+          <p class="home-progress-message" data-progress-message>從第一課開始；完成單元後，進度會自動保存在這台裝置。</p>
+        </div>
+        <div class="home-progress-bar">
+          <div class="progress-track" data-progress-track role="progressbar" aria-label="學習進度" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+            <span class="progress-fill" data-progress-bar></span>
+          </div>
+        </div>
+        <div class="home-progress-actions">
+          <button type="button" class="reset-progress" data-progress-reset>重設進度</button>
+        </div>
+      </div>
+
+      <div class="unit-grid">
+        <a class="unit-card" href="01-what-is-series.html" data-unit-id="01">
+          <div class="unit-top">
+            <span class="unit-num">01</span>
+            <span class="unit-time">約 10 分鐘</span>
+          </div>
+          <h3>認識 Series</h3>
+          <p class="unit-desc">看懂 index、values、name、dtype：為什麼它是一條「有標籤的一行資料」。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="02-create-series.html" data-unit-id="02">
+          <div class="unit-top">
+            <span class="unit-num">02</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>建立 Series</h3>
+          <p class="unit-desc">用 list、dict、純量與自訂 index 建立資料，再用互動工廠親手試試看。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="03-indexing.html" data-unit-id="03">
+          <div class="unit-top">
+            <span class="unit-num">03</span>
+            <span class="unit-time">約 15 分鐘</span>
+          </div>
+          <h3>索引與選取</h3>
+          <p class="unit-desc">分清標籤與位置，學會 .loc、.iloc、切片與布林索引，拿對你要的那幾筆。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="04-explore-series.html" data-unit-id="04">
+          <div class="unit-top">
+            <span class="unit-num">04</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>檢視與整理</h3>
+          <p class="unit-desc">用 isna、sum、mean、value_counts 等方法，讀懂資料也處理缺失值。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="05-operations.html" data-unit-id="05">
+          <div class="unit-top">
+            <span class="unit-num">05</span>
+            <span class="unit-time">約 15 分鐘</span>
+          </div>
+          <h3>運算與對齊</h3>
+          <p class="unit-desc">用向量化取代 for 迴圈，看懂 Series 依照「標籤」對齊與 fill_value 的作用。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="06-modify-series.html" data-unit-id="06">
+          <div class="unit-top">
+            <span class="unit-num">06</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>修改與重排</h3>
+          <p class="unit-desc">用 reindex、sort_values、drop、rename 與 .loc 更新資料，避開鏈式賦值的陷阱。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card unit-card--practice" href="07-quiz.html" data-unit-id="07">
+          <div class="unit-top">
+            <span class="unit-num">07</span>
+            <span class="unit-time">約 20 分鐘</span>
+          </div>
+          <h3>測驗與挑戰</h3>
+          <p class="unit-desc">用 10 題選擇題檢查觀念，再用 3 個實作挑戰把所學寫出來。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始測驗">開始測驗</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card unit-card--practice" href="08-cheatsheet.html" data-unit-id="08">
+          <div class="unit-top">
+            <span class="unit-num">08</span>
+            <span class="unit-time">約 5 分鐘</span>
+          </div>
+          <h3>速查表與延伸</h3>
+          <p class="unit-desc">可搜尋的方法卡、除錯急救站，以及 .str、.dt、.to_frame 等延伸用法。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="打開速查表">打開速查表</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="how-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">使用方法</p>
+          <h2 id="how-title">先預測，再操作，最後說出來</h2>
+          <p class="section-sub">這份教材不是用來快速掃過的。每一頁都安排了一個可以停下來想一想的問題。</p>
+        </div>
+      </div>
+
+      <div class="how-grid">
+        <div class="how-card">
+          <span class="how-num">01</span>
+          <h3>先讀概念與範例</h3>
+          <p>每一段程式碼都附有實際輸出。先看程式碼，猜猜輸出是什麼，再往下核對。</p>
+        </div>
+        <div class="how-card">
+          <span class="how-num">02</span>
+          <h3>動手玩實驗室</h3>
+          <p>切換索引視角、建立 Series、比較 .loc 與 .iloc，或觀察兩個 Series 怎麼對齊。</p>
+        </div>
+        <div class="how-card">
+          <span class="how-num">03</span>
+          <h3>用小測驗檢查自己</h3>
+          <p>答題後會立即看到解釋。完成單元時按一下「標記本單元已完成」，學習路線會替你記錄。</p>
+        </div>
+      </div>
+
+      <div class="home-note">
+        <span class="home-note-mark" aria-hidden="true">i</span>
+        <p><strong>關於互動實驗室：</strong>網站中的實驗室以 JavaScript 即時計算結果，幫你觀察與理解概念；教材本身免安裝、免連網即可使用。所有 Python 範例皆以 pandas 2.x 測試，想親手執行時，把程式碼複製到 Jupyter Notebook 或 Google Colab 就可以了。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Series Lab</strong> · Pandas Series 互動學習手冊<br>把每個索引、每個對齊，都弄明白。</p>
+      <div class="footer-links">
+        <a href="01-what-is-series.html">第一課</a>
+        <a href="07-quiz.html">測驗</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

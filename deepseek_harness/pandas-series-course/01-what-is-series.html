@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 01｜認識 Series｜Pandas Series 互動學習手冊</title>
+  <meta name="description" content="認識 pandas Series 的基本結構：index、values、name、dtype，以及標籤與位置的差別。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/anatomy.js" defer></script>
+</head>
+<body data-page="01">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Series Lab 首頁">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy">
+          <strong>Series Lab</strong>
+          <span>Pandas 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 01 · 核心概念</p>
+        <h1>認識 Series：有標籤的一行資料</h1>
+        <p class="page-lead">Series 是 pandas 的基礎積木。它看起來像一條有索引的資料，實際上是一個「有標籤的一維陣列」。先把 index、values、name、dtype 看清楚，後面學 .loc、運算與對齊都會輕鬆很多。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 10 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用自己的話說出 Series 由 index 與 values 組成。</li>
+          <li>看懂 Series 的顯示格式：索引、值、Name 和 dtype。</li>
+          <li>分辨「標籤」和「位置」，並知道位置由 0 開始。</li>
+          <li>說明 Series 和 Python list、DataFrame 的關係。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="idea">
+        <p class="section-kicker">概念</p>
+        <h2>一條有名字的資料</h2>
+        <p class="lead-in">把 Series 想成 Excel 的一欄：左邊是每一列的標籤，右邊是分數。Series 就是這樣的一維資料；把很多這樣的一欄並排，才會變成 DataFrame。</p>
+        <p>例如，我們想記錄四位學生的期中成績。除了分數本身，我們還希望日後可以用名字找到分數，而不是記住「第三個是誰」。這時就給每個分數一個 <strong>索引標籤（index）</strong>。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit1-create">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit1-create" class="language-python">import pandas as pd
+
+scores = pd.Series(
+    [88, 92, 79, 95],
+    index=["Anna", "Ben", "Coco", "Dan"],
+    name="期中成績",
+)
+scores</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna    88
+Ben     92
+Coco    79
+Dan     95
+Name: 期中成績, dtype: int64</pre>
+            <p class="output-caption">左邊是索引標籤，右邊是值；最後兩行告訴我們名稱與型別。</p>
+          </div>
+        </div>
+
+        <p>輸出的第一欄 <code>Anna</code>、<code>Ben</code>、<code>Coco</code>、<code>Dan</code> 是 index；第二欄 <code>88</code>、<code>92</code>、<code>79</code>、<code>95</code> 是 values。<code>Name</code> 是整個 Series 的名稱，<code>dtype</code> 則是資料型別。</p>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p><strong>Series = index（標籤）+ values（值）</strong>，再加上 <code>name</code>（名稱）與 <code>dtype</code>（型別）。其中 index 和 values 長度一定相同，一一對應。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="anatomy">
+        <p class="section-kicker">拆解</p>
+        <h2>互動：Series 解剖台</h2>
+        <p>下面的表格把同一個 Series 拆成「位置、索引、值」三欄。點選上方按鈕，觀察每個部分分別代表什麼。</p>
+
+        <div class="lab-card anatomy-card" data-anatomy data-active="index">
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>Series 解剖台</h3>
+            </div>
+            <span class="lab-badge">點選部位，看它是什麼</span>
+          </div>
+
+          <div class="anatomy-chips" role="group" aria-label="選擇要觀察的部分">
+            <button type="button" class="part-chip is-active" data-part="index" aria-pressed="true">index <small>索引標籤</small></button>
+            <button type="button" class="part-chip" data-part="values" aria-pressed="false">values <small>值</small></button>
+            <button type="button" class="part-chip" data-part="position" aria-pressed="false">position <small>位置</small></button>
+            <button type="button" class="part-chip" data-part="name" aria-pressed="false">name <small>名稱</small></button>
+            <button type="button" class="part-chip" data-part="dtype" aria-pressed="false">dtype <small>型別</small></button>
+          </div>
+
+          <div class="anatomy-meta">
+            <span class="anatomy-pill" data-anatomy-pill="name"><span>name</span><code>期中成績</code></span>
+            <span class="anatomy-pill" data-anatomy-pill="dtype"><span>dtype</span><code>int64</code></span>
+          </div>
+
+          <div class="anatomy-table-wrap">
+            <table class="anatomy-table">
+              <thead>
+                <tr>
+                  <th class="col-pos">位置</th>
+                  <th class="col-index">index（索引標籤）</th>
+                  <th class="col-values">values（值）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="col-pos">0</td><td class="col-index">Anna</td><td class="col-values">88</td></tr>
+                <tr><td class="col-pos">1</td><td class="col-index">Ben</td><td class="col-values">92</td></tr>
+                <tr><td class="col-pos">2</td><td class="col-index">Coco</td><td class="col-values">79</td></tr>
+                <tr><td class="col-pos">3</td><td class="col-index">Dan</td><td class="col-values">95</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="anatomy-readout" data-anatomy-readout aria-live="polite">index（索引）是每一列的標籤。這裡是 Anna、Ben、Coco、Dan；我們可以用名字找到對應的值，而不是只能靠位置。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>部分</th>
+                <th>在這個例子中</th>
+                <th>作用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>index（索引）</td>
+                <td><code>Anna, Ben, Coco, Dan</code></td>
+                <td>每一列的標籤，用來辨認與對齊資料。</td>
+              </tr>
+              <tr>
+                <td>values（值）</td>
+                <td><code>88, 92, 79, 95</code></td>
+                <td>真正要儲存與計算的內容。</td>
+              </tr>
+              <tr>
+                <td>position（位置）</td>
+                <td><code>0, 1, 2, 3</code></td>
+                <td>排列順序，從 0 開始；<code>.iloc</code> 使用位置。</td>
+              </tr>
+              <tr>
+                <td>name（名稱）</td>
+                <td><code>期中成績</code></td>
+                <td>Series 的名稱；變成 DataFrame 時會成為欄位名稱。</td>
+              </tr>
+              <tr>
+                <td>dtype（型別）</td>
+                <td><code>int64</code></td>
+                <td>資料的型別，這個例子全部是整數。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">小技巧</div>
+          <p>Series 顯示時，左邊一定是 index，右邊是值。它<strong>不會</strong>把位置 0、1、2 印出來；位置是我們在心裡數的，之後用 <code>.iloc</code> 時才會用到。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="position">
+        <p class="section-kicker">重要區分</p>
+        <h2>標籤不是位置</h2>
+        <p>同一個資料可以從三個角度看：<strong>值</strong>是什麼、<strong>標籤</strong>是什麼、<strong>位置</strong>在哪裡。這三個角度在 Series 中不一定相同。</p>
+        <ul>
+          <li><strong>值</strong>：<code>88</code>，是我們真正關心的資料。</li>
+          <li><strong>標籤</strong>：<code>Anna</code>，是 index 的內容，可以自己指定，也可以重複。</li>
+          <li><strong>位置</strong>：<code>0</code>，從 0 開始數，由排列順序決定。</li>
+        </ul>
+        <p>之後選取資料時，<code>.loc</code> 看的是標籤，<code>.iloc</code> 看的是位置。現在先把這兩個概念分開，單元 03 會用互動實驗室把它們放在一起比較。</p>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心</div>
+          <p><code>Anna</code> 的<strong>位置</strong>是 0，但她的<strong>值</strong>是 88。這三個數字各有名字，不要混在一起說「Anna 是 0」或「88 是位置」。</p>
+        </div>
+
+        <h3>Series 和 list、DataFrame 有甚麼不同？</h3>
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>結構</th>
+                <th>維度</th>
+                <th>如何找資料</th>
+                <th>例子</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Python list</td>
+                <td>一維</td>
+                <td>只有位置</td>
+                <td><code>[88, 92, 79]</code></td>
+              </tr>
+              <tr>
+                <td>Series</td>
+                <td>一維</td>
+                <td>index 標籤或位置</td>
+                <td><code>pd.Series([88, 92, 79], index=["Anna", "Ben", "Coco"])</code></td>
+              </tr>
+              <tr>
+                <td>DataFrame</td>
+                <td>二維</td>
+                <td>列 index 與欄名稱</td>
+                <td>很多個 Series 並排成一張表</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>DataFrame 的每一欄，可以想成一個共用列索引的 Series。Series 的 <code>name</code> 在變成 DataFrame 時，會直接成為欄位的標題。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit1-frame">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit1-frame" class="language-python">scores.to_frame()</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">      期中成績
+Anna    88
+Ben     92
+Coco    79
+Dan     95</pre>
+            <p class="output-caption">Series 的 name 變成 DataFrame 的欄位名稱。</p>
+          </div>
+        </div>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">先記住</div>
+          <p>Series 不是「只有值的 list」。它有 index、有 name、有 dtype；當你開始用標籤選資料、做運算與對齊時，這些部分都會派上用場。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-01-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span>在 <code>scores = pd.Series([88, 92], index=["Anna", "Ben"])</code> 中，<code>"Ben"</code> 是甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">索引標籤（index）</button>
+              <button type="button" class="quiz-option">值（value）</button>
+              <button type="button" class="quiz-option">位置（position）</button>
+              <button type="button" class="quiz-option">型別（dtype）</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>"Ben"</code> 位於 index，對應的值是 92；它的位置是 1。Series 顯示時左邊是 index，右邊才是 values。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li>Series 是一維、有標籤的資料：index 與 values 一一對應。</li>
+          <li>index 是標籤，position 是位置；位置從 0 開始。</li>
+          <li>Series 的 name 會變成 DataFrame 的欄名，dtype 說明資料型別。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，學習路線會記住你的進度，下次可以直接接下去。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="01">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="index.html">
+          <span>← 上一頁</span>
+          <strong>學習地圖</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="02-create-series.html">
+          <span>下一單元 →</span>
+          <strong>建立 Series</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Series Lab</strong> · 單元 01「認識 Series」<br>範例以 pandas 2.x 為準。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

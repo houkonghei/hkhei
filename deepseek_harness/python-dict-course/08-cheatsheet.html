@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 08｜速查表與延伸｜Python 字典互動學習手冊</title>
+  <meta name="description" content="可搜尋的 Python 字典速查表：建立、存取、更新、刪除、走訪、巢狀字典、推導式、Counter 與 JSON。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/cheatsheet.js" defer></script>
+</head>
+<body data-page="08">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Dict Lab 首頁">
+        <span class="brand-mark brand-mark--braces" aria-hidden="true">{ }</span>
+        <span class="brand-copy">
+          <strong>Dict Lab</strong>
+          <span>Python 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 08 · 工具箱</p>
+        <h1>速查表與延伸：明天還會用到的字典工具箱</h1>
+        <p class="page-lead">這頁把前面六個單元的重點整理成可以搜尋的卡片。忘了某個方法時，不用重頭讀；輸入關鍵字，或按 <code>/</code> 直接把游標放進搜尋框。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 5 分鐘</span>
+          <span class="meta-chip">可搜尋卡片</span>
+          <span class="meta-chip">除錯急救站</span>
+        </div>
+      </header>
+
+      <section class="lesson-section" id="cards">
+        <p class="section-kicker">速查卡</p>
+        <h2>找方法，不用背語法</h2>
+        <div data-cheat>
+          <div class="cheat-search" role="search">
+            <label class="visually-hidden" for="cheat-search">搜尋速查卡</label>
+            <div class="search-wrap">
+              <input id="cheat-search" class="search-input" type="search" placeholder="搜尋方法，例如：get、update、items、popitem、JSON" autocomplete="off" data-cheat-search>
+            </div>
+            <span class="search-count" data-cheat-count aria-live="polite"></span>
+            <button type="button" class="search-clear" data-cheat-clear hidden>清除</button>
+            <button type="button" class="btn btn-ghost btn-small" data-print>列印這頁</button>
+          </div>
+          <p class="empty-state" data-cheat-empty hidden>找不到符合的卡片。試試更短的關鍵字，例如 get、items、pop 或 JSON。</p>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">建立</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="create literal empty dict braces 建立 空字典">
+                <h3>字面值與空字典</h3>
+                <p class="cheat-desc"><code>{}</code> 是空字典；每一組資料用 <code>key: value</code> 表示。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-01">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-01" class="language-python">empty = {}
+student = {"name": "Alice", "age": 20}</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#建立</span><span class="cheat-tag">#literal</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="dict constructor keyword pairs create 建構子">
+                <h3>dict() 建構子</h3>
+                <p class="cheat-desc">可以用關鍵字參數，或 <code>(key, value)</code> 的序列建立字典。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-02">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-02" class="language-python">dict(name="Alice", age=20)
+dict([("name", "Alice"), ("age", 20)])</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#建立</span><span class="cheat-tag">#dict()</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="zip pairs keys values create 配對">
+                <h3>zip() 配對兩串資料</h3>
+                <p class="cheat-desc">把 key 串列與 value 串列配對；<code>zip</code> 會在較短的一串用完時停止。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-03">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-03" class="language-python">keys = ["name", "age"]
+values = ["Alice", 20]
+dict(zip(keys, values))</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#建立</span><span class="cheat-tag">#zip</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="fromkeys default same value mutable shared 建立">
+                <h3>fromkeys() 建立預設值</h3>
+                <p class="cheat-desc">所有 key 共用同一個第二參數；若它是 list 之類的可變物件，會一起被修改。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-04">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-04" class="language-python">dict.fromkeys(["a", "b", "c"], 0)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#建立</span><span class="cheat-tag">#fromkeys</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">存取</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="access bracket key keyerror 取值 索引">
+                <h3>d[key] 直接取值</h3>
+                <p class="cheat-desc">用 key 取值；key 不存在時會拋出 <code>KeyError</code>。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-05">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-05" class="language-python">student["name"]</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#存取</span><span class="cheat-tag">#KeyError</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="get default safe access none 安全取值">
+                <h3>get() 安全取值</h3>
+                <p class="cheat-desc">找不到時回傳 <code>None</code>，或你提供的預設值。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-06">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-06" class="language-python">student.get("email")
+student.get("email", "N/A")</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#存取</span><span class="cheat-tag">#get</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="in membership key not value 檢查">
+                <h3>in 檢查 key</h3>
+                <p class="cheat-desc"><code>in</code> 只檢查 key；要檢查 value 請用 <code>.values()</code>。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-07">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-07" class="language-python">"name" in student
+"Alice" in student          # False
+"Alice" in student.values() # True</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#存取</span><span class="cheat-tag">#in</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="setdefault insert default if missing 設定">
+                <h3>setdefault() 不存在才新增</h3>
+                <p class="cheat-desc">key 不存在時新增並回傳預設值；已存在時回傳原值，不覆蓋。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-08">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-08" class="language-python">student.setdefault("city", "Taipei")
+student.setdefault("age", 99)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#存取</span><span class="cheat-tag">#setdefault</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">更新與刪除</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="assignment add update key value 指派 新增">
+                <h3>指派：更新或新增</h3>
+                <p class="cheat-desc">指派既有 key 會更新值；指派新 key 會新增在最後。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-09">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-09" class="language-python">student["age"] = 21
+student["email"] = "alice@example.com"</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#更新</span><span class="cheat-tag">#assignment</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="update merge many keys batch 批次">
+                <h3>update() 批次更新</h3>
+                <p class="cheat-desc">一次更新多組；直接修改字典、回傳 None。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-10">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-10" class="language-python">student.update({"city": "Hong Kong", "grade": "A"})</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#更新</span><span class="cheat-tag">#update</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="merge pipe union new dict in place 合併">
+                <h3>| 與 |= 合併字典</h3>
+                <p class="cheat-desc"><code>|</code> 回傳新字典；<code>|=</code> 更新左邊的字典（Python 3.9+）。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-11">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-11" class="language-python">merged = defaults | settings
+defaults |= settings</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#合併</span><span class="cheat-tag">#|</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="delete del pop popitem clear remove 刪除">
+                <h3>刪除鍵值對</h3>
+                <p class="cheat-desc"><code>del</code> 直接刪除；<code>pop</code> 刪除並回傳值；<code>popitem</code> 移除最後一組；<code>clear</code> 清空。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-12">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-12" class="language-python">del student["city"]
+student.pop("email", "N/A")
+student.popitem()
+student.clear()</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#刪除</span><span class="cheat-tag">#del</span><span class="cheat-tag">#pop</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">走訪</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="for loop keys iteration 走訪 迴圈">
+                <h3>直接走訪與 keys()</h3>
+                <p class="cheat-desc">直接 <code>for</code> 與 <code>keys()</code> 拿到的都是 key；<code>keys()</code> 回傳的是動態 view。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-13">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-13" class="language-python">for name in scores:
+    print(name)
+
+scores.keys()</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#走訪</span><span class="cheat-tag">#keys</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="values items unpack tuple loop 走訪">
+                <h3>values() 與 items()</h3>
+                <p class="cheat-desc"><code>values()</code> 拿值；<code>items()</code> 拿 <code>(key, value)</code> tuple，可以直接拆包。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-14">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-14" class="language-python">scores.values()
+for name, score in scores.items():
+    print(name, score)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#走訪</span><span class="cheat-tag">#items</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="sort sorted key value list 排序">
+                <h3>sorted()：排序後回傳 list</h3>
+                <p class="cheat-desc"><code>sorted()</code> 回傳排序後的 list，不會修改原字典。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-15">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-15" class="language-python">sorted(scores)
+sorted(scores.items(), key=lambda kv: kv[1], reverse=True)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#排序</span><span class="cheat-tag">#sorted</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">巢狀與複製</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="nested chain get safe navigation 巢狀 多層">
+                <h3>巢狀取值與安全導航</h3>
+                <p class="cheat-desc">連續 <code>[]</code> 遇到缺失會拋出 KeyError；用 <code>get()</code> 串接可以提供預設值。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-16">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-16" class="language-python">student["contact"]["email"]
+student.get("contact", {}).get("address")
+student.get("contact", {}).get("address", "N/A")</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#巢狀</span><span class="cheat-tag">#get</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="copy deepcopy shallow shared nested 複製">
+                <h3>copy() 與 deepcopy()</h3>
+                <p class="cheat-desc"><code>copy()</code> 只複製外層，內層物件仍共用；需要完全獨立時用 <code>deepcopy()</code>。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-17">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-17" class="language-python">import copy
+shallow = data.copy()
+deep = copy.deepcopy(data)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#複製</span><span class="cheat-tag">#copy</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="cheat-group" data-cheat-group>
+            <h2 class="cheat-group-title">推導與延伸</h2>
+            <div class="cheat-grid">
+              <article class="cheat-card" data-cheat-card data-keywords="comprehension dict comprehension filter invert 推導式">
+                <h3>字典推導式</h3>
+                <p class="cheat-desc"><code>{key: value for ...}</code> 會產生新字典，可加 <code>if</code> 條件。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-18">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-18" class="language-python">{name: score + 5 for name, score in scores.items()}
+{name: score for name, score in scores.items() if score >= 90}
+{score: name for name, score in scores.items()}</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#推導式</span><span class="cheat-tag">#comprehension</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="count frequency get histogram 計數 次數">
+                <h3>頻率計數</h3>
+                <p class="cheat-desc">用 <code>get(ch, 0) + 1</code> 為第一次出現的字元建立預設值 0。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-19">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-19" class="language-python">counts = {}
+for ch in "banana":
+    counts[ch] = counts.get(ch, 0) + 1</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#應用</span><span class="cheat-tag">#count</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="convert list len length copy 轉換 長度">
+                <h3>轉換與長度</h3>
+                <p class="cheat-desc"><code>list(d)</code> 取得 key 的 list；<code>len(d)</code> 是鍵值對數量；<code>copy()</code> 是淺層複本。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-20">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-20" class="language-python">list(data)
+len(data)
+data.copy()</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#轉換</span><span class="cheat-tag">#len</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="collections Counter defaultdict 分組 計數">
+                <h3>collections：Counter 與 defaultdict</h3>
+                <p class="cheat-desc">標準庫 <code>collections</code> 提供更省事的計數與分組工具；先熟悉基本字典，再用它們簡化程式。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-21">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-21" class="language-python">from collections import Counter, defaultdict
+
+counts = Counter("banana")
+groups = defaultdict(list)
+groups["fruit"].append("apple")</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#延伸</span><span class="cheat-tag">#collections</span></div>
+              </article>
+
+              <article class="cheat-card" data-cheat-card data-keywords="json dumps loads serialization 序列化">
+                <h3>JSON 與 dict</h3>
+                <p class="cheat-desc">JSON 物件轉成 Python 後是 dict；JSON 的 key 一定是字串，<code>true</code>/<code>false</code>/<code>null</code> 會對應到 <code>True</code>/<code>False</code>/<code>None</code>。</p>
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="cheat-22">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="cheat-22" class="language-python">import json
+text = json.dumps({"name": "Alice", "age": 20})
+data = json.loads(text)</code></pre>
+                </div>
+                <div class="cheat-tags"><span class="cheat-tag">#延伸</span><span class="cheat-tag">#JSON</span></div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">搜尋小技巧</div>
+          <p>可以搜尋中文或英文：例如輸入「取值」找 get，輸入「走訪」找 items，或直接輸入方法名稱 <code>update</code>、<code>popitem</code>。按 <code>/</code> 會把游標放進搜尋框，按 <code>Esc</code> 清空。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="errors">
+        <p class="section-kicker">除錯</p>
+        <h2>除錯急救站</h2>
+        <p>看到錯誤時，先讀錯誤類型，再對照這裡的常見原因。</p>
+
+        <div class="table-wrap">
+          <table class="content-table error-table">
+            <thead>
+              <tr>
+                <th>你可能看到</th>
+                <th>常見原因</th>
+                <th>怎麼修</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>KeyError</code></td>
+                <td>用 <code>d[key]</code>、<code>del</code> 或 <code>pop()</code> 處理不存在的 key。</td>
+                <td>先用 <code>key in d</code> 檢查，或改用 <code>get()</code> <code>pop(key, default)</code>。</td>
+              </tr>
+              <tr>
+                <td><code>TypeError: unhashable type: 'list'</code></td>
+                <td>把 list、dict 或 set 當成 key。</td>
+                <td>key 必須可雜湊；用字串、數字或 tuple。若 key 是多個值，可改用可雜湊的 tuple。</td>
+              </tr>
+              <tr>
+                <td><code>RuntimeError: dictionary changed size during iteration</code></td>
+                <td>在走訪字典的同時新增或刪除 key。</td>
+                <td>先走訪 <code>list(d)</code>，或先收集要刪除的 key，事後再刪。</td>
+              </tr>
+              <tr>
+                <td><code>AttributeError: 'dict' object has no attribute 'append'</code></td>
+                <td>把字典當成 list，嘗試用 <code>append()</code>。</td>
+                <td>新增鍵值對請用 <code>d[key] = value</code> 或 <code>update()</code>。</td>
+              </tr>
+              <tr>
+                <td><code>ValueError: dictionary update sequence element #0 has length 3; 2 is required</code></td>
+                <td><code>dict()</code> 收到不是 <code>(key, value)</code> 兩項的序列。</td>
+                <td>檢查每一項是否剛好兩個元素，例如 <code>("name", "Alice")</code>。</td>
+              </tr>
+              <tr>
+                <td><code>TypeError: unsupported operand type(s) for +: 'dict' and 'dict'</code></td>
+                <td>嘗試用 <code>+</code> 合併兩個字典。</td>
+                <td>用 <code>a | b</code>（Python 3.9+）、<code>a.update(b)</code>，或 <code>{**a, **b}</code>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="json">
+        <p class="section-kicker">往外延伸</p>
+        <h2>從 dict 到 JSON</h2>
+        <p>JSON 是網路交換資料的常用格式。Python 的 <code>json</code> 模組可以把 dict 轉成 JSON 字串，或把 JSON 字串轉回 dict。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit8-json">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit8-json" class="language-python">import json
+
+record = {"name": "Alice", "age": 20}
+text = json.dumps(record)
+print(text)
+print(json.loads(text))</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{"name": "Alice", "age": 20}
+{'name': 'Alice', 'age': 20}</pre>
+            <p class="output-caption">JSON 字串用雙引號；轉回 Python 後，dict 的顯示使用單引號。</p>
+          </div>
+        </div>
+
+        <p>下一步可以認識 <code>collections</code> 的 <code>Counter</code>、<code>defaultdict</code>，以及檔案與 API 中的 JSON 資料；你會發現，這些工具都建立在這一頁的 key → value 觀念上。</p>
+      </section>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>把速查表也完成吧</strong>
+          <span>標記完成後，學習地圖上的八個單元就全部亮起來了。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="08">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="07-quiz.html">
+          <span>← 上一單元</span>
+          <strong>測驗與挑戰</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="index.html">
+          <span>回到起點 →</span>
+          <strong>學習地圖</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Dict Lab</strong> · 單元 08「速查表與延伸」<br>範例以 Python 3.10 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="07-quiz.html">測驗</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

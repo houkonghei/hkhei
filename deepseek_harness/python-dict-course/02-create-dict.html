@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 02｜建立字典｜Python 字典互動學習手冊</title>
+  <meta name="description" content="學會用字面值、dict()、zip() 與 fromkeys() 建立 Python 字典，並避開共用可變預設值的陷阱。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/dict-builder.js" defer></script>
+</head>
+<body data-page="02">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Dict Lab 首頁">
+        <span class="brand-mark brand-mark--braces" aria-hidden="true">{ }</span>
+        <span class="brand-copy">
+          <strong>Dict Lab</strong>
+          <span>Python 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 02 · 建立資料</p>
+        <h1>建立字典：從 { }、dict() 到 zip()</h1>
+        <p class="page-lead">字典可以用字面值直接寫出來，也可以用 <code>dict()</code>、<code>zip()</code> 或 <code>fromkeys()</code> 建立。不同方法只是把鍵值對放進字典的方式不同；選一個最清楚表達資料來源的寫法就好。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用 <code>{key: value}</code> 字面值建立字典。</li>
+          <li>用 <code>dict()</code> 接收關鍵字參數或鍵值對串列。</li>
+          <li>用 <code>zip()</code> 把兩串資料配成字典。</li>
+          <li>知道 <code>fromkeys()</code> 的可變預設值陷阱，以及重複 key 的處理方式。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="literal">
+        <p class="section-kicker">方法一</p>
+        <h2>字面值：直接寫出 key: value</h2>
+        <p>最直接的方式就是用大括號。空的字典寫成 <code>{}</code>；每一組資料用逗號分開，key 和 value 之間用冒號。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-literal">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-literal" class="language-python">empty = {}
+profile = {"name": "Alice", "age": 20}
+profile</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'name': 'Alice', 'age': 20}</pre>
+            <p class="output-caption"><code>empty</code> 是一個空字典；<code>profile</code> 有兩組鍵值對。</p>
+          </div>
+        </div>
+
+        <p>字面值最適合「你已經知道每一組 key 和 value」的情況。它的結構一眼可見，也方便直接看出哪些 key 存在。</p>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">小技巧</div>
+          <p>空的 <code>{}</code> 是空字典，不是空集合。空集合要寫成 <code>set()</code>。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="dict-constructor">
+        <p class="section-kicker">方法二</p>
+        <h2>dict()：關鍵字參數或鍵值對串列</h2>
+        <p><code>dict()</code> 是字典的建構子。最常見的兩種用法，是用關鍵字參數，或傳入由 <code>(key, value)</code> tuple 組成的串列。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-dict">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-dict" class="language-python">print(dict(name="Alice", age=20))
+print(dict([("name", "Alice"), ("age", 20)]))</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'name': 'Alice', 'age': 20}
+{'name': 'Alice', 'age': 20}</pre>
+          </div>
+        </div>
+
+        <ul>
+          <li>用關鍵字參數時，key 會是字串：<code>dict(name="Alice")</code> 的 key 是 <code>"name"</code>。</li>
+          <li>用鍵值對串列時，每一項都必須是長度為 2 的序列：<code>("name", "Alice")</code>。</li>
+          <li><code>dict(existing_dict)</code> 會建立一個淺層複本；這在單元 06 談巢狀字典時會再看到。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="zip">
+        <p class="section-kicker">方法三</p>
+        <h2>zip()：把兩串資料配對</h2>
+        <p>如果你有兩串等長的資料，一串是 key、一串是 value，可以用 <code>zip()</code> 把它們配成一組一組，再交給 <code>dict()</code>。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-zip">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-zip" class="language-python">keys = ["name", "age", "city"]
+values = ["Alice", 20, "Taipei"]
+dict(zip(keys, values))</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'name': 'Alice', 'age': 20, 'city': 'Taipei'}</pre>
+          </div>
+        </div>
+
+        <p><code>zip()</code> 會停在最短的那一串；多出來的資料不會被使用：</p>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-lang">Python</span>
+            <button type="button" class="copy-btn" data-copy="code-unit2-zip-short">複製</button>
+          </div>
+          <pre class="code-body"><code id="code-unit2-zip-short" class="language-python">result = dict(zip(["a", "b", "c"], [1, 2]))
+print(result)   # {'a': 1, 'b': 2}</code></pre>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="fromkeys">
+        <p class="section-kicker">方法四</p>
+        <h2>fromkeys()：一次建立相同的預設值</h2>
+        <p><code>dict.fromkeys()</code> 可以讓一組 key 共用同一個初始值，常用來建立計數器或預設設定。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-fromkeys">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-fromkeys" class="language-python">dict.fromkeys(["a", "b", "c"], 0)</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'a': 0, 'b': 0, 'c': 0}</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心：可變的預設值</div>
+          <p>如果第二個參數是可變物件（例如 list），<code>fromkeys()</code> 會讓所有 key <strong>共用同一個</strong> list。修改其中一個，其他 key 也會跟著變。</p>
+        </div>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-fromkeys-bug">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-fromkeys-bug" class="language-python">bad = dict.fromkeys(["a", "b"], [])
+bad["a"].append(1)
+bad</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'a': [1], 'b': [1]}</pre>
+            <p class="output-caption">a 和 b 指向同一個 list，所以兩邊都變成 [1]。</p>
+          </div>
+        </div>
+
+        <p>如果每個 key 都需要獨立的 list，請用字典推導式（單元 06）或逐一指派。例如：<code>{key: [] for key in keys}</code>。</p>
+      </section>
+
+      <section class="lesson-section" id="builder">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：字典工廠</h2>
+        <p>在文字框裡每行輸入一組 <code>key: value</code>，再切換字面值、<code>dict()</code>、<code>zip()</code> 三種寫法。觀察同一組資料如何用不同方式建立。</p>
+
+        <div class="lab-card" data-dict-builder>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>字典工廠</h3>
+            </div>
+            <span class="lab-badge">改一改，看三種寫法</span>
+          </div>
+
+          <div class="builder-mode-row">
+            <div class="segmented" role="group" aria-label="選擇建立方式">
+              <button type="button" class="seg-btn is-active" data-builder-format="literal" aria-pressed="true">字面值 { }</button>
+              <button type="button" class="seg-btn" data-builder-format="dict" aria-pressed="false">dict()</button>
+              <button type="button" class="seg-btn" data-builder-format="zip" aria-pressed="false">zip()</button>
+            </div>
+            <div class="preset-row" role="group" aria-label="快速範例">
+              <span class="preset-label">快速範例</span>
+              <button type="button" class="preset-btn" data-builder-preset="student">學生</button>
+              <button type="button" class="preset-btn" data-builder-preset="prices">價目</button>
+              <button type="button" class="preset-btn" data-builder-preset="duplicates">重複鍵</button>
+            </div>
+          </div>
+
+          <div class="dict-builder-controls">
+            <div class="field">
+              <label for="dict-builder-pairs">鍵值對（每行 <code>key: value</code>）</label>
+              <textarea id="dict-builder-pairs" class="dict-pairs" rows="4" spellcheck="false" autocomplete="off" data-dict-pairs>name: Alice
+age: 20
+city: Taipei</textarea>
+              <span class="field-hint">值可以是字串、數字、True / False / None；重複的 key 以最後一次為準。此工廠把 key 當作字串。</span>
+            </div>
+          </div>
+
+          <div class="builder-output">
+            <div class="code-card">
+              <div class="code-head">
+                <span class="code-lang">Python</span>
+                <button type="button" class="copy-btn" data-copy="dict-builder-code">複製</button>
+              </div>
+              <pre class="code-body"><code id="dict-builder-code" class="language-python"></code></pre>
+            </div>
+            <div class="result-card">
+              <div class="result-head">
+                <span>字典預覽</span>
+                <span class="spacer"></span>
+                <span class="result-badge" data-dict-builder-count>—</span>
+                <span class="result-badge">dict</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>位置</th>
+                      <th>key</th>
+                      <th>value</th>
+                    </tr>
+                  </thead>
+                  <tbody data-dict-builder-rows></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <p class="lab-error" data-dict-builder-error hidden role="alert"></p>
+          <p class="lab-hint dict-builder-note" data-dict-builder-note hidden></p>
+          <p class="lab-hint">把上面的鍵值對換成你自己的資料，或按「重複鍵」看看 key 重複時會發生什麼。切換到 <code>dict()</code> 或 <code>zip()</code> 時，預覽字典的內容不會改變。</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">試試看</div>
+          <p>在文字框加入一行 <code>role: student</code>，再切換到 <code>dict()</code> 和 <code>zip()</code>。同一組 key: value 會用不同語法出現在程式碼中，但建立的字典完全一樣。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="duplicate">
+        <p class="section-kicker">重複與錯誤</p>
+        <h2>重複的 key 會怎樣？</h2>
+        <p>在字面值中重複同一個 key，最後一次出現的值會覆蓋前面的值；key 的位置則留在第一次出現的地方。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit2-duplicate">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit2-duplicate" class="language-python">{"a": 1, "b": 2, "a": 3}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'a': 3, 'b': 2}</pre>
+            <p class="output-caption">a 仍在 b 的前面，但值已被後面的 3 覆蓋。</p>
+          </div>
+        </div>
+
+        <div class="callout callout--note">
+          <div class="callout-label">補充</div>
+          <p>用 <code>dict([("a", 1), ("a", 2)])</code> 或 <code>dict(zip(["a", "a"], [1, 2]))</code> 也有一樣的效果：後面的值會覆蓋前面的值。這是 Python 的字典語意，而不是錯誤。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-02-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>dict(zip(["a", "b", "c"], [1, 2]))</code> 的結果是甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>{'a': 1, 'b': 2}</code></button>
+              <button type="button" class="quiz-option"><code>{'a': 1, 'b': 2, 'c': None}</code></button>
+              <button type="button" class="quiz-option">會報錯，因為兩串長度不同</button>
+              <button type="button" class="quiz-option"><code>{'a': 1, 'c': 2}</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>zip()</code> 會在最短的那一串用完時停止，所以只配對 <code>a</code> 和 <code>b</code>。多出來的 <code>"c"</code> 不會出現。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li>字面值 <code>{key: value}</code> 最直接用；<code>dict()</code> 可用關鍵字或鍵值對串列。</li>
+          <li><code>zip()</code> 適合把兩串資料配對，並在較短的一串用完時停止。</li>
+          <li><code>fromkeys()</code> 的可變預設值會被所有 key 共用；需要獨立物件時用字典推導式。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>按一下標記完成，下一單元我們會學會安全地取值。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="02">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="01-what-is-dict.html">
+          <span>← 上一單元</span>
+          <strong>認識字典</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="03-access-dict.html">
+          <span>下一單元 →</span>
+          <strong>取值與安全存取</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Dict Lab</strong> · 單元 02「建立字典」<br>範例以 Python 3.10 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

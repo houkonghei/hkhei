@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C++14 STL 互動學習手冊｜STL Lab</title>
+  <meta name="description" content="用互動實驗室、範例與測驗，從零認識 C++14 以內的 STL：容器、迭代器、演算法與配接器。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/home.js" defer></script>
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="STL Lab 首頁">
+        <span class="brand-mark brand-mark--angles" aria-hidden="true">&lt; &gt;</span>
+        <span class="brand-copy">
+          <strong>STL Lab</strong>
+          <span>C++14 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+        </div>
+        <a class="topbar-link" href="#units">課程單元</a>
+        <a class="topbar-link" href="07-quiz.html">挑戰測驗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="home">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">C++ 入門 · 互動電子教材</p>
+        <h1 id="hero-title">把 C++ <em>STL</em><br>學到會用</h1>
+        <p class="hero-lead">從 vector、set、map 到迭代器與演算法，用可以親手操作的實驗室，一步步看懂 C++14 以內的 STL 概況。先認識工具，再學會選擇。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="continue-link" href="01-what-is-stl.html">
+            <span data-continue-label>開始第一課</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-secondary" href="#units">先看學習路線</a>
+        </div>
+        <ul class="hero-meta">
+          <li>6 個核心單元</li>
+          <li>互動實驗室</li>
+          <li>免安裝・離線可用</li>
+        </ul>
+      </div>
+
+      <div class="hero-lab stl-hero-lab" data-stl-hero role="region" aria-label="C++ STL 容器小實驗">
+        <div class="hero-lab-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="hero-lab-title">STL 小實驗</span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="選擇容器">
+          <button type="button" class="seg-btn is-active" data-stl-container="vector" aria-pressed="true">vector</button>
+          <button type="button" class="seg-btn" data-stl-container="set" aria-pressed="false">set</button>
+          <button type="button" class="seg-btn" data-stl-container="map" aria-pressed="false">map</button>
+        </div>
+
+        <div class="stl-demo">
+          <div class="stl-demo-head">
+            <span class="stl-demo-type" data-stl-type>vector&lt;int&gt;</span>
+            <span class="stl-demo-badge" data-stl-badge>保留順序與重複</span>
+          </div>
+          <div class="stl-demo-rows" data-stl-rows aria-live="polite"></div>
+        </div>
+
+        <p class="hero-readout" data-stl-readout aria-live="polite">vector 用索引存取，會保留插入順序，也可以有重複元素。這份資料有 3 個元素，v[1] 是 20。</p>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-lang">C++</span>
+            <button type="button" class="copy-btn" data-copy="hero-code">複製</button>
+          </div>
+          <pre class="code-body"><code id="hero-code" class="language-cpp">vector&lt;int&gt; v = {10, 20, 30};
+cout &lt;&lt; v[1] &lt;&lt; '\n';   // 20</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" id="units" aria-labelledby="units-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">學習路線</p>
+          <h2 id="units-title">八個單元，從看懂到會用</h2>
+          <p class="section-sub">先認識 STL 的全貌，再學會容器、迭代器與演算法；最後用配接器、測驗和速查表把觀念串起來。</p>
+        </div>
+        <span class="section-count">6 個核心單元 + 測驗 + 速查表</span>
+      </div>
+
+      <div class="home-progress">
+        <div class="home-progress-copy">
+          <p class="home-progress-title">你的學習進度</p>
+          <p class="home-progress-message" data-progress-message>從第一課開始；完成單元後，進度會自動保存在這台裝置。</p>
+        </div>
+        <div class="home-progress-bar">
+          <div class="progress-track" data-progress-track role="progressbar" aria-label="學習進度" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+            <span class="progress-fill" data-progress-bar></span>
+          </div>
+        </div>
+        <div class="home-progress-actions">
+          <button type="button" class="reset-progress" data-progress-reset>重設進度</button>
+        </div>
+      </div>
+
+      <div class="unit-grid">
+        <a class="unit-card" href="01-what-is-stl.html" data-unit-id="01">
+          <div class="unit-top">
+            <span class="unit-num">01</span>
+            <span class="unit-time">約 10 分鐘</span>
+          </div>
+          <h3>認識 STL</h3>
+          <p class="unit-desc">用一張地圖看懂容器、迭代器、演算法與配接器，以及 C++14 的版本邊界。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="02-sequence-containers.html" data-unit-id="02">
+          <div class="unit-top">
+            <span class="unit-num">02</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>序列容器</h3>
+          <p class="unit-desc">用 vector、array、deque、list 比較順序、存取與新增的效率。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="03-associative-containers.html" data-unit-id="03">
+          <div class="unit-top">
+            <span class="unit-num">03</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>關聯容器</h3>
+          <p class="unit-desc">用 set 去重、用 map 對照 key 與 value，再認識 unordered_map 的取捨。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="04-iterators.html" data-unit-id="04">
+          <div class="unit-top">
+            <span class="unit-num">04</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>迭代器與範圍 for</h3>
+          <p class="unit-desc">從 begin 走到 end，學會走訪容器，也看懂迭代器與演算法的關係。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="05-algorithms.html" data-unit-id="05">
+          <div class="unit-top">
+            <span class="unit-num">05</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>演算法</h3>
+          <p class="unit-desc">用 sort、find、count、accumulate 與 lambda，讓現成工具替你處理資料。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="06-adaptors-utilities.html" data-unit-id="06">
+          <div class="unit-top">
+            <span class="unit-num">06</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>配接器與工具</h3>
+          <p class="unit-desc">用 stack 和 queue 觀察 LIFO 與 FIFO，再認識 priority_queue、pair 與 string。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card unit-card--practice" href="07-quiz.html" data-unit-id="07">
+          <div class="unit-top">
+            <span class="unit-num">07</span>
+            <span class="unit-time">約 20 分鐘</span>
+          </div>
+          <h3>測驗與挑戰</h3>
+          <p class="unit-desc">用 10 題選擇題檢查觀念，再用 3 個實作挑戰把所學寫成 C++。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始測驗">開始測驗</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card unit-card--practice" href="08-cheatsheet.html" data-unit-id="08">
+          <div class="unit-top">
+            <span class="unit-num">08</span>
+            <span class="unit-time">約 5 分鐘</span>
+          </div>
+          <h3>速查表與延伸</h3>
+          <p class="unit-desc">可搜尋的容器與演算法卡片、除錯急救站，以及 C++14 之後的學習方向。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="打開速查表">打開速查表</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="how-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">使用方法</p>
+          <h2 id="how-title">先猜結果，再操作，最後說出來</h2>
+          <p class="section-sub">這份教材不是用來快速掃過的。每一頁都安排了一個可以停下來想一想的問題。</p>
+        </div>
+      </div>
+
+      <div class="how-grid">
+        <div class="how-card">
+          <span class="how-num">01</span>
+          <h3>先讀概念與範例</h3>
+          <p>每一段程式碼都附有實際輸出。先看程式碼，猜猜輸出是什麼，再往下核對。</p>
+        </div>
+        <div class="how-card">
+          <span class="how-num">02</span>
+          <h3>動手玩實驗室</h3>
+          <p>操作 vector、走訪迭代器、觀察 stack 與 queue，親眼看到 STL 的行為。</p>
+        </div>
+        <div class="how-card">
+          <span class="how-num">03</span>
+          <h3>用小測驗檢查自己</h3>
+          <p>答題後會立即看到解釋。完成單元時按一下「標記本單元已完成」，學習路線會替你記錄。</p>
+        </div>
+      </div>
+
+      <div class="home-note">
+        <span class="home-note-mark" aria-hidden="true">i</span>
+        <p><strong>關於互動實驗室：</strong>網站中的實驗室以 JavaScript 即時計算結果，幫你觀察與理解概念；教材本身免安裝、免連網即可使用。所有 C++ 範例皆以 <code>g++ -std=c++14</code> 測試，想親手編譯時，把程式碼複製到 IDE、命令列或 Compiler Explorer 就可以了。本課程不使用 C++17 之後才加入的 STL 功能。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>STL Lab</strong> · C++14 STL 互動學習手冊<br>先選對容器，再讓演算法替你工作。</p>
+      <div class="footer-links">
+        <a href="01-what-is-stl.html">第一課</a>
+        <a href="07-quiz.html">測驗</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 03｜取值與安全存取｜Python 字典互動學習手冊</title>
+  <meta name="description" content="學會用 d[key]、get() 與 in 存取 Python 字典，理解 KeyError 並避免常見陷阱。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/dict-lookup.js" defer></script>
+</head>
+<body data-page="03">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Dict Lab 首頁">
+        <span class="brand-mark brand-mark--braces" aria-hidden="true">{ }</span>
+        <span class="brand-copy">
+          <strong>Dict Lab</strong>
+          <span>Python 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 03 · 取值</p>
+        <h1>取值與安全存取：d[key] 與 get()</h1>
+        <p class="page-lead">取值是字典最常用的操作。用 <code>d[key]</code> 很快，但 key 不存在時會拋出 <code>KeyError</code>；<code>get()</code> 和 <code>in</code> 可以讓程式更安全、也更能表達「這個 key 可能不存在」。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用 <code>student["age"]</code> 直接取值，並知道何時會出現 <code>KeyError</code>。</li>
+          <li>用 <code>get(key)</code> 與 <code>get(key, default)</code> 安全地取值。</li>
+          <li>用 <code>in</code> 檢查 key 是否存在，並分清它不檢查 value。</li>
+          <li>了解 <code>get(...) or default</code> 對 0、空字串等 falsy 值的陷阱。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="square-brackets">
+        <p class="section-kicker">直接取值</p>
+        <h2>用 key 直接取值</h2>
+        <p>方括號裡放 key，就會回傳對應的值。這是最直接的取值方式；key 必須存在，否則會拋出錯誤。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-data">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-data" class="language-python">student = {"name": "Alice", "age": 20, "city": "Taipei"}
+student["age"]</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">20</pre>
+          </div>
+        </div>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-missing">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-missing" class="language-python">student["email"]</code></pre>
+          </div>
+          <div class="output-card output-card--error">
+            <div class="output-head"><span>錯誤</span></div>
+            <pre class="output-body">KeyError: 'email'</pre>
+            <p class="output-caption"><code>email</code> 不在這個字典的 key 裡。</p>
+          </div>
+        </div>
+
+        <p>KeyError 的意思是「我要找這個 key，但字典裡沒有」。如果你確定 key 一定存在，直接用 <code>[]</code> 很好；如果 key 可能不存在，應該考慮 <code>get()</code> 或先檢查。</p>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p><code>d[key]</code> 的回傳值就是對應的 value；如果這個 key 不存在，直譯器會停下來並顯示 <code>KeyError</code>，不會默默回傳 None。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="get">
+        <p class="section-kicker">安全取值</p>
+        <h2>get()：找不到時給一個預設值</h2>
+        <p><code>get(key)</code> 在找不到 key 時回傳 <code>None</code>；<code>get(key, default)</code> 則回傳你指定的預設值。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-get">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-get" class="language-python">print(student.get("email"))        # None
+print(student.get("email", "N/A")) # N/A
+print(student.get("age", 0))       # 20</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">None
+N/A
+20</pre>
+          </div>
+        </div>
+
+        <p>最後一行值得注意：<code>"age"</code> 存在，所以回傳原來的 20，預設值 0 不會被使用。<code>get()</code> 的第二個參數只在「找不到 key」時才派上用場。</p>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心：get(...) or default</div>
+          <p>不要用 <code>d.get("score") or 100</code> 來處理「找不到就用 100」。如果 score 的值是 <code>0</code>、<code>""</code> 或 <code>False</code>，<code>or</code> 會把它們誤判為缺少，結果變成 100。正確做法是直接把預設值交給 <code>get</code>：<code>d.get("score", 100)</code>。</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">小技巧</div>
+          <p>如果「找不到」和「值真的是 None」需要分開處理，可以先用 <code>"email" in student</code> 檢查，再用 <code>[]</code> 取值；或使用不同的預設值（例如 <code>object()</code> 之類的 sentinel）來代表「找不到」。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="membership">
+        <p class="section-kicker">檢查 key</p>
+        <h2>in：檢查的是 key，不是 value</h2>
+        <p><code>key in dict</code> 會回傳布林值，表示這個 key 是否存在。它<strong>不會</strong>檢查 value。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-in">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-in" class="language-python">print("email" in student)  # False
+print("name" in student)   # True
+print("Alice" in student)  # False：Alice 是 value，不是 key</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">False
+True
+False</pre>
+          </div>
+        </div>
+
+        <p>所以當你想確認「這個值有沒有出現在字典裡」，不能只寫 <code>"Alice" in student</code>；那是在問「Alice 是不是一個 key」。要檢查 value，可以寫 <code>"Alice" in student.values()</code>。</p>
+
+        <div class="callout callout--note">
+          <div class="callout-label">補充</div>
+          <p><code>in</code> 對字典來說只檢查 key，而且平均來說很有效率；如果要檢查某個 value 是否存在，使用 <code>value in d.values()</code> 會逐一檢查，通常較慢。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：安全取值實驗室</h2>
+        <p>先選一個 key，再切換 <code>d[key]</code>、<code>get()</code>、<code>get(default)</code> 和 <code>in</code>。留意哪些 key 不存在，以及不同方法如何處理它們。</p>
+
+        <div class="lab-card dict-lookup-card" data-dict-lookup>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>安全取值實驗室</h3>
+            </div>
+            <span class="lab-badge">找不到 key 會怎樣？</span>
+          </div>
+
+          <div class="explore-grid">
+            <div class="explore-data">
+              <p class="panel-label">student</p>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>位置</th>
+                      <th>key</th>
+                      <th>value</th>
+                    </tr>
+                  </thead>
+                  <tbody data-dict-lookup-rows></tbody>
+                </table>
+              </div>
+              <div class="dict-key-block">
+                <p class="panel-label">選擇 key</p>
+                <div class="dict-key-chips chip-group" data-dict-lookup-keys role="group" aria-label="選擇要查找的 key"></div>
+              </div>
+            </div>
+
+            <div class="explore-work">
+              <div class="method-tabs" data-dict-lookup-methods role="group" aria-label="選擇取值方法"></div>
+              <div class="result-box" data-dict-lookup-result aria-live="polite">
+                <p class="result-label">運算式</p>
+                <code class="result-code" data-dict-lookup-code></code>
+                <p class="result-label">結果</p>
+                <pre class="output-body" data-dict-lookup-output></pre>
+                <p class="result-note" data-dict-lookup-note></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">觀察重點</div>
+          <p>選 <code>email</code> 時，<code>d["email"]</code> 會得到 KeyError，但 <code>d.get("email")</code> 會得到 None；選 <code>Alice</code> 時，<code>"Alice" in student</code> 是 False。這些都是同一個原則：字典的查找入口是 key。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-03-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>student = {"name": "Alice", "age": 20}</code>，那麼 <code>"Alice" in student</code> 的結果是甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>False</code></button>
+              <button type="button" class="quiz-option"><code>True</code></button>
+              <button type="button" class="quiz-option"><code>20</code></button>
+              <button type="button" class="quiz-option"><code>KeyError</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>in</code> 對字典只檢查 key。<code>"Alice"</code> 是 value，不是 key；字典的 key 只有 <code>"name"</code> 和 <code>"age"</code>。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li><code>d[key]</code> 直接取值，key 不存在時會拋出 KeyError。</li>
+          <li><code>d.get(key)</code> 回傳 None；<code>d.get(key, default)</code> 在找不到時回傳預設值。</li>
+          <li><code>key in d</code> 只檢查 key；要檢查 value 請用 <code>d.values()</code>。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會帶你新增、修改與刪除字典中的資料。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="03">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="02-create-dict.html">
+          <span>← 上一單元</span>
+          <strong>建立字典</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="04-update-dict.html">
+          <span>下一單元 →</span>
+          <strong>新增、修改與刪除</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Dict Lab</strong> · 單元 03「取值與安全存取」<br>範例以 Python 3.10 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

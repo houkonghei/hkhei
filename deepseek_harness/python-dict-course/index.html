@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python 字典互動學習手冊｜Dict Lab</title>
+  <meta name="description" content="用互動實驗室、範例與測驗，從零學會 Python 字典：建立、取值、更新、走訪、巢狀字典與字典推導式。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/home.js" defer></script>
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Dict Lab 首頁">
+        <span class="brand-mark brand-mark--braces" aria-hidden="true">{ }</span>
+        <span class="brand-copy">
+          <strong>Dict Lab</strong>
+          <span>Python 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+        </div>
+        <a class="topbar-link" href="#units">課程單元</a>
+        <a class="topbar-link" href="07-quiz.html">挑戰測驗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="home">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Python 入門 · 互動電子教材</p>
+        <h1 id="hero-title">把 Python <em>字典</em><br>學到會用</h1>
+        <p class="hero-lead">從「鍵值對是甚麼」到「怎麼查、怎麼改、怎麼走訪」，用可以親手操作的實驗室，一步步看懂 Python 最常用的資料結構之一。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="continue-link" href="01-what-is-dict.html">
+            <span data-continue-label>開始第一課</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-secondary" href="#units">先看學習路線</a>
+        </div>
+        <ul class="hero-meta">
+          <li>6 個核心單元</li>
+          <li>互動實驗室</li>
+          <li>免安裝・離線可用</li>
+        </ul>
+      </div>
+
+      <div class="hero-lab" data-hero-lab data-view="key" role="region" aria-label="Python 字典互動小實驗">
+        <div class="hero-lab-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="hero-lab-title">字典小實驗</span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="觀察字典的角度">
+          <button type="button" class="seg-btn is-active" data-view="key" aria-pressed="true">鍵 key</button>
+          <button type="button" class="seg-btn" data-view="value" aria-pressed="false">值 value</button>
+          <button type="button" class="seg-btn" data-view="lookup" aria-pressed="false">查表 lookup</button>
+        </div>
+
+        <div class="hero-table" id="hero-table">
+          <div class="hero-head" aria-hidden="true">
+            <span class="hero-pos">位置</span>
+            <span class="hero-index">key</span>
+            <span class="hero-value">value</span>
+          </div>
+          <button type="button" class="hero-row is-selected" data-key="name" data-display-value="Alice" data-python-value="'Alice'" data-position="0" aria-label="位置 0，key name，value Alice">
+            <span class="hero-pos">0</span>
+            <span class="hero-index">name</span>
+            <span class="hero-value">Alice</span>
+          </button>
+          <button type="button" class="hero-row" data-key="age" data-display-value="20" data-python-value="20" data-position="1" aria-label="位置 1，key age，value 20">
+            <span class="hero-pos">1</span>
+            <span class="hero-index">age</span>
+            <span class="hero-value">20</span>
+          </button>
+          <button type="button" class="hero-row" data-key="city" data-display-value="Taipei" data-python-value="'Taipei'" data-position="2" aria-label="位置 2，key city，value Taipei">
+            <span class="hero-pos">2</span>
+            <span class="hero-index">city</span>
+            <span class="hero-value">Taipei</span>
+          </button>
+          <button type="button" class="hero-row" data-key="role" data-display-value="student" data-python-value="'student'" data-position="3" aria-label="位置 3，key role，value student">
+            <span class="hero-pos">3</span>
+            <span class="hero-index">role</span>
+            <span class="hero-value">student</span>
+          </button>
+        </div>
+
+        <p class="hero-readout" data-hero-readout aria-live="polite">name 是這個字典的鍵（key）。字典用鍵來查找，而不是用位置；同一個字典中的鍵不會重複。</p>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-lang">Python</span>
+            <button type="button" class="copy-btn" data-copy="hero-code">複製</button>
+          </div>
+          <pre class="code-body"><code id="hero-code" class="language-python">student = {
+    "name": "Alice",
+    "age": 20,
+    "city": "Taipei",
+    "role": "student",
+}
+student["age"]   # 20</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" id="units" aria-labelledby="units-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">學習路線</p>
+          <h2 id="units-title">八個單元，從看懂到會用</h2>
+          <p class="section-sub">先建立「用 key 找 value」的心智模型，再練存取、更新與走訪；最後用巢狀字典和推導式把資料整理成新形狀。</p>
+        </div>
+        <span class="section-count">6 個核心單元 + 測驗 + 速查表</span>
+      </div>
+
+      <div class="home-progress">
+        <div class="home-progress-copy">
+          <p class="home-progress-title">你的學習進度</p>
+          <p class="home-progress-message" data-progress-message>從第一課開始；完成單元後，進度會自動保存在這台裝置。</p>
+        </div>
+        <div class="home-progress-bar">
+          <div class="progress-track" data-progress-track role="progressbar" aria-label="學習進度" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+            <span class="progress-fill" data-progress-bar></span>
+          </div>
+        </div>
+        <div class="home-progress-actions">
+          <button type="button" class="reset-progress" data-progress-reset>重設進度</button>
+        </div>
+      </div>
+
+      <div class="unit-grid">
+        <a class="unit-card" href="01-what-is-dict.html" data-unit-id="01">
+          <div class="unit-top">
+            <span class="unit-num">01</span>
+            <span class="unit-time">約 10 分鐘</span>
+          </div>
+          <h3>認識字典</h3>
+          <p class="unit-desc">看懂鍵值對、查表的方向，以及為甚麼 key 必須唯一、可雜湊。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="02-create-dict.html" data-unit-id="02">
+          <div class="unit-top">
+            <span class="unit-num">02</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>建立字典</h3>
+          <p class="unit-desc">用字面值、dict()、zip()、fromkeys() 建立資料，再用互動工廠親手試試看。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="03-access-dict.html" data-unit-id="03">
+          <div class="unit-top">
+            <span class="unit-num">03</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>取值與安全存取</h3>
+          <p class="unit-desc">分清 d[key]、get() 與 in；知道何時會出現 KeyError，以及如何優雅地避免。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="04-update-dict.html" data-unit-id="04">
+          <div class="unit-top">
+            <span class="unit-num">04</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>新增、修改與刪除</h3>
+          <p class="unit-desc">用指派、update()、del、pop、popitem() 與 clear() 操作一個會變的字典。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="05-iterate-dict.html" data-unit-id="05">
+          <div class="unit-top">
+            <span class="unit-num">05</span>
+            <span class="unit-time">約 12 分鐘</span>
+          </div>
+          <h3>走訪與排序</h3>
+          <p class="unit-desc">用 keys()、values()、items() 走訪字典，分清插入順序與排序後的新 list。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card" href="06-nested-comprehension.html" data-unit-id="06">
+          <div class="unit-top">
+            <span class="unit-num">06</span>
+            <span class="unit-time">約 15 分鐘</span>
+          </div>
+          <h3>巢狀字典與推導式</h3>
+          <p class="unit-desc">安全地走進多層字典，並用 {k: v for ...} 把資料轉成新的字典。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始學習">開始學習</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card unit-card--practice" href="07-quiz.html" data-unit-id="07">
+          <div class="unit-top">
+            <span class="unit-num">07</span>
+            <span class="unit-time">約 20 分鐘</span>
+          </div>
+          <h3>測驗與挑戰</h3>
+          <p class="unit-desc">用 10 題選擇題檢查觀念，再用 3 個實作挑戰把所學寫出來。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="開始測驗">開始測驗</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="unit-card unit-card--practice" href="08-cheatsheet.html" data-unit-id="08">
+          <div class="unit-top">
+            <span class="unit-num">08</span>
+            <span class="unit-time">約 5 分鐘</span>
+          </div>
+          <h3>速查表與延伸</h3>
+          <p class="unit-desc">可搜尋的方法卡、除錯急救站，以及 collections 與 JSON 等延伸用法。</p>
+          <div class="unit-foot">
+            <span class="unit-status" data-default="打開速查表">打開速查表</span>
+            <span class="unit-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="how-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">使用方法</p>
+          <h2 id="how-title">先猜結果，再操作，最後說出來</h2>
+          <p class="section-sub">這份教材不是用來快速掃過的。每一頁都安排了一個可以停下來想一想的問題。</p>
+        </div>
+      </div>
+
+      <div class="how-grid">
+        <div class="how-card">
+          <span class="how-num">01</span>
+          <h3>先讀概念與範例</h3>
+          <p>每一段程式碼都附有實際輸出。先看程式碼，猜猜輸出是什麼，再往下核對。</p>
+        </div>
+        <div class="how-card">
+          <span class="how-num">02</span>
+          <h3>動手玩實驗室</h3>
+          <p>切換鍵、值與查表視角，建立字典，試試安全取值，或觀察字典如何在操作後改變。</p>
+        </div>
+        <div class="how-card">
+          <span class="how-num">03</span>
+          <h3>用小測驗檢查自己</h3>
+          <p>答題後會立即看到解釋。完成單元時按一下「標記本單元已完成」，學習路線會替你記錄。</p>
+        </div>
+      </div>
+
+      <div class="home-note">
+        <span class="home-note-mark" aria-hidden="true">i</span>
+        <p><strong>關於互動實驗室：</strong>網站中的實驗室以 JavaScript 即時計算結果，幫你觀察與理解概念；教材本身免安裝、免連網即可使用。所有 Python 範例皆以 Python 3.10 測試，想親手執行時，把程式碼複製到 Jupyter Notebook 或 Google Colab 就可以了。字典合併運算子 <code>|</code> 與 <code>|=</code> 需要 Python 3.9 或以上。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Dict Lab</strong> · Python 字典互動學習手冊<br>每一個 key，都通往一個 value。</p>
+      <div class="footer-links">
+        <a href="01-what-is-dict.html">第一課</a>
+        <a href="07-quiz.html">測驗</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

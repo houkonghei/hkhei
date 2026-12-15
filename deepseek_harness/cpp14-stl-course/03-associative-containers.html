@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 03｜關聯容器｜C++14 STL 互動學習手冊</title>
+  <meta name="description" content="認識 C++ STL 的關聯容器：set、map、unordered_map，以及 find、count 與 operator[] 的注意事項。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/stl-associative.js" defer></script>
+</head>
+<body data-page="03">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="STL Lab 首頁">
+        <span class="brand-mark brand-mark--angles" aria-hidden="true">&lt; &gt;</span>
+        <span class="brand-copy">
+          <strong>STL Lab</strong>
+          <span>C++14 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 03 · 關聯容器</p>
+        <h1>關聯容器：set、map、unordered_map</h1>
+        <p class="page-lead">關聯容器用 key 找資料。<code>set</code> 只存放 key；<code>map</code> 存放 key → value；<code>unordered_map</code> 則用雜湊表，平均查找很快，但走訪順序不保證。這一單元會用最常用的操作，帶你看看它們的差異。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用 <code>set</code> 去除重複並取得排序後的 key。</li>
+          <li>用 <code>map</code> 建立 key → value 的對照表，並用 <code>find</code> / <code>count</code> 查找。</li>
+          <li>知道 <code>map::operator[]</code> 在 key 不存在時會插入預設值。</li>
+          <li>說出 <code>map</code> 與 <code>unordered_map</code> 的順序和查找差異。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="set">
+        <p class="section-kicker">只有 key</p>
+        <h2>set：自動去重、自動排序</h2>
+        <p><code>set</code> 只儲存 key，重複的 key 不會被再次加入；預設會依 key 由小到大排序。它常用來去除重複值，或快速檢查某個值是否存在。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-set">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-set" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;set&gt;
+using namespace std;
+
+int main() {
+    set&lt;int&gt; s = {30, 10, 20, 10};
+
+    cout &lt;&lt; s.size() &lt;&lt; '\n';
+    for (int x : s) {
+        cout &lt;&lt; x &lt;&lt; '\n';
+    }
+
+    cout &lt;&lt; s.count(20) &lt;&lt; '\n';
+    cout &lt;&lt; s.count(99) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">3
+10
+20
+30
+1
+0</pre>
+          </div>
+        </div>
+
+        <p>原本的 10 出現兩次，但進入 set 後只剩一個；走訪時輸出 10、20、30，代表它已按大小排序。<code>count(20)</code> 回傳 1，<code>count(99)</code> 回傳 0。</p>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">查找不是用 []</div>
+          <p><code>set</code> 沒有 <code>s[0]</code> 這種用位置或 key 直接取值的語法；它是集合，不是序列。要查找請用 <code>count(key)</code> 或 <code>find(key)</code>。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="map">
+        <p class="section-kicker">key → value</p>
+        <h2>map：用 key 找出對應的值</h2>
+        <p><code>map</code> 存放一組一組的 key → value。它會依 key 排序；如果 key 是字串，就會按字典順序排列。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-map">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-map" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    map&lt;string, int&gt; scores = {
+        {"Coco", 79}, {"Anna", 88}, {"Ben", 92}
+    };
+
+    scores["Dan"] = 95;
+    scores["Ben"] = 96;
+
+    cout &lt;&lt; scores["Anna"] &lt;&lt; '\n';
+    for (auto&amp; p : scores) {
+        cout &lt;&lt; p.first &lt;&lt; ": " &lt;&lt; p.second &lt;&lt; '\n';
+    }
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">88
+Anna: 88
+Ben: 96
+Coco: 79
+Dan: 95</pre>
+            <p class="output-caption">雖然插入順序是 Coco、Anna、Ben，走訪時仍按 key 的字母順序排列。</p>
+          </div>
+        </div>
+
+        <p>在 map 中，<code>scores["Dan"] = 95</code> 會新增一組資料；<code>scores["Ben"] = 96</code> 則會更新 Ben 的值。</p>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">重要陷阱：operator[] 會插入</div>
+          <p>如果 key 不存在，<code>scores["Dora"]</code> 不會報錯，而是自動新增一組 <code>"Dora": 0</code>，然後回傳 0。若你只想查詢、不想新增，請用 <code>find()</code> 或 <code>count()</code>。</p>
+        </div>
+
+        <h3>用 find 查找</h3>
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-find">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-find" class="language-cpp">map&lt;string, int&gt; scores = {{"Anna", 88}, {"Ben", 92}};
+auto it = scores.find("Ben");
+
+if (it != scores.end()) {
+    cout &lt;&lt; it-&gt;first &lt;&lt; ' ' &lt;&lt; it-&gt;second &lt;&lt; '\n';
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Ben 92</pre>
+            <p class="output-caption"><code>find</code> 回傳迭代器；找不到時回傳 <code>end()</code>，所以要先檢查。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="unordered">
+        <p class="section-kicker">雜湊表</p>
+        <h2>unordered_map：平均更快的查找</h2>
+        <p><code>unordered_map</code> 使用雜湊表（hash table）：程式用 key 計算出對應的位置，所以查找平均很快；代價是走訪順序不保證，而且記憶體使用方式不同。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit3-unordered">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit3-unordered" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;unordered_map&gt;
+using namespace std;
+
+int main() {
+    unordered_map&lt;string, int&gt; scores = {
+        {"Anna", 88}, {"Ben", 92}
+    };
+
+    cout &lt;&lt; scores["Anna"] &lt;&lt; '\n';
+    cout &lt;&lt; scores.count("Coco") &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">88
+0</pre>
+          </div>
+        </div>
+
+        <p>與 map 一樣，<code>unordered_map</code> 的 key 不能重複；不同的是，它不會按 key 排序。若程式需要固定順序，應該用 map，或在輸出前自己排序。</p>
+
+        <div class="callout callout--note">
+          <div class="callout-label">延伸</div>
+          <p><code>set</code> 也有無序版本 <code>unordered_set</code>；若要允許重複的 key，則可考慮 <code>multiset</code> 或 <code>multimap</code>。本課先以最常用的 set、map、unordered_map 為主。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="compare">
+        <p class="section-kicker">比較</p>
+        <h2>三種關聯容器怎麼選？</h2>
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>容器</th>
+                <th>存放內容</th>
+                <th>順序</th>
+                <th>查找複雜度（通常）</th>
+                <th>標頭檔</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>set</code></td>
+                <td>只有 key，不重複</td>
+                <td>依 key 排序</td>
+                <td>O(log n)</td>
+                <td><code>&lt;set&gt;</code></td>
+              </tr>
+              <tr>
+                <td><code>map</code></td>
+                <td>key → value，key 不重複</td>
+                <td>依 key 排序</td>
+                <td>O(log n)</td>
+                <td><code>&lt;map&gt;</code></td>
+              </tr>
+              <tr>
+                <td><code>unordered_map</code></td>
+                <td>key → value，key 不重複</td>
+                <td>不保證</td>
+                <td>平均 O(1)</td>
+                <td><code>&lt;unordered_map&gt;</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--note">
+          <div class="callout-label">看不懂 O(...) 嗎？</div>
+          <p><code>O(1)</code> 可以理解為「幾乎固定時間」；<code>O(log n)</code> 表示「資料變多時，時間增加得很慢」。對初學者，先記住：map / set 需要維持排序，查找通常比 unordered_map 慢一些；unordered_map 平均很快，但沒有固定順序。</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">給初學者的建議</div>
+          <p>需要「排序後的鍵」或「按 key 走訪」時用 set / map；只需要快速查找、不在乎順序時用 unordered 版本。不確定時，先選 map，因為輸出順序比較容易預測。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：關聯容器實驗室</h2>
+        <p>切換不同的操作，觀察 set 的去重排序、map 的 key 排序，以及 unordered_map 的查找結果。</p>
+
+        <div class="lab-card" data-stl-assoc>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>關聯容器實驗室</h3>
+            </div>
+            <span class="lab-badge">用 key 查找</span>
+          </div>
+
+          <div class="method-tabs" data-stl-assoc-methods role="group" aria-label="選擇關聯容器操作"></div>
+
+          <div class="explore-output" aria-live="polite">
+            <div class="code-card">
+              <div class="code-head">
+                <span class="code-lang">C++</span>
+                <button type="button" class="copy-btn" data-copy="stl-assoc-code">複製</button>
+              </div>
+              <pre class="code-body"><code id="stl-assoc-code" class="language-cpp"></code></pre>
+            </div>
+            <div class="output-card">
+              <div class="output-head"><span>輸出</span></div>
+              <pre class="output-body" data-stl-assoc-output></pre>
+            </div>
+          </div>
+          <p class="explore-note" data-stl-assoc-note></p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-03-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>map&lt;string, int&gt; m;</code> 之後執行 <code>cout &lt;&lt; m["apple"];</code>，會發生甚麼事？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">m 會新增 <code>"apple": 0</code>，然後輸出 0</button>
+              <button type="button" class="quiz-option">輸出空字串，不會新增任何 key</button>
+              <button type="button" class="quiz-option">程式編譯失敗，因為 map 不能用 <code>[]</code></button>
+              <button type="button" class="quiz-option">輸出 -1，不會新增任何 key</button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p>map 的 <code>operator[]</code> 在 key 不存在時會插入一組預設值；對 int 來說預設值是 0。如果只想查詢，請用 <code>find()</code> 或 <code>count()</code>。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li><code>set</code> 只存 key，會去除重複並排序；<code>map</code> 存 key → value，並按 key 排序。</li>
+          <li><code>unordered_map</code> 查找平均 O(1)，但走訪順序不保證。</li>
+          <li>map 的 <code>operator[]</code> 會插入不存在的 key；查詢時優先用 <code>find()</code> 或 <code>count()</code>。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會帶你使用迭代器走訪容器。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="03">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="02-sequence-containers.html">
+          <span>← 上一單元</span>
+          <strong>序列容器</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="04-iterators.html">
+          <span>下一單元 →</span>
+          <strong>迭代器與範圍 for</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>STL Lab</strong> · 單元 03「關聯容器」<br>範例以 g++ -std=c++14 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

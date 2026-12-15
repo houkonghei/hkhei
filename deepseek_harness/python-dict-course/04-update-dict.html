@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 04｜新增、修改與刪除｜Python 字典互動學習手冊</title>
+  <meta name="description" content="學會在 Python 字典中新增、更新、合併與刪除鍵值對：指派、update()、del、pop、popitem()、clear()。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/dict-update.js" defer></script>
+</head>
+<body data-page="04">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Dict Lab 首頁">
+        <span class="brand-mark brand-mark--braces" aria-hidden="true">{ }</span>
+        <span class="brand-copy">
+          <strong>Dict Lab</strong>
+          <span>Python 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 04 · 更新與刪除</p>
+        <h1>新增、修改與刪除：字典是會變的</h1>
+        <p class="page-lead">字典是可變的（mutable）：你可以直接新增 key、更新值，或刪除整個鍵值對。這一單元把常用的更新與刪除方法放在同一個工作台，讓你觀察字典如何一步步變化。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用 <code>student[key] = value</code> 更新既有的 key 或新增一組鍵值對。</li>
+          <li>用 <code>update()</code> 一次更新多組資料，並知道它會回傳 None。</li>
+          <li>用 <code>del</code>、<code>pop()</code>、<code>popitem()</code> 與 <code>clear()</code> 刪除資料。</li>
+          <li>用 <code>|</code> 與 <code>|=</code> 合併字典，並分清回傳新字典與就地更新。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="assign">
+        <p class="section-kicker">指派</p>
+        <h2>用 key 指派：更新或新增</h2>
+        <p>當你指派新值時，key 已存在就更新；不存在就新增。其他 key 的順序不受影響。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-assign">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-assign" class="language-python">student = {"name": "Alice", "age": 20, "city": "Taipei"}
+student["age"] = 21
+student["email"] = "alice@example.com"
+student</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'name': 'Alice', 'age': 21, 'city': 'Taipei', 'email': 'alice@example.com'}</pre>
+            <p class="output-caption">age 的位置不變；新的 email 被加到最後。</p>
+          </div>
+        </div>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p>更新既有的 key 會保留它原本的插入位置；新增的 key 會加在最後。<code>student["age"] = 21</code> 這種寫法會直接修改原本的字典。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="update">
+        <p class="section-kicker">批次更新</p>
+        <h2>update()：一次更新多組資料</h2>
+        <p><code>update()</code> 可以接收另一個字典，將它的鍵值對合併進來；相同的 key 會更新，新的 key 會新增。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-update">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-update" class="language-python">student = {
+    "name": "Alice",
+    "age": 21,
+    "city": "Taipei",
+    "email": "alice@example.com",
+}
+student.update({"city": "Hong Kong", "grade": "A"})
+student</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'name': 'Alice', 'age': 21, 'city': 'Hong Kong', 'email': 'alice@example.com', 'grade': 'A'}</pre>
+            <p class="output-caption">city 更新、grade 新增，兩者都在原本的 student 上。</p>
+          </div>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心</div>
+          <p><code>update()</code> 會直接修改字典，而且<strong>回傳 None</strong>。不要寫 <code>student = student.update({...})</code>；那會讓 <code>student</code> 變成 None。直接呼叫它就好。</p>
+        </div>
+
+        <h3>用 | 與 |= 合併字典（Python 3.9+）</h3>
+        <p><code>|</code> 會回傳一個新字典，原本的兩個字典都不會被改動；<code>|=</code> 則會直接更新左邊的字典。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-merge">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-merge" class="language-python">defaults = {"theme": "light", "lang": "zh"}
+settings = {"theme": "dark"}
+
+merged = defaults | settings
+print(merged)
+print(defaults)       # defaults 沒有被改動
+
+defaults |= settings
+print(defaults)       # |= 直接更新 defaults</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">{'theme': 'dark', 'lang': 'zh'}
+{'theme': 'light', 'lang': 'zh'}
+{'theme': 'dark', 'lang': 'zh'}</pre>
+          </div>
+        </div>
+
+        <p>合併時，如果兩邊有相同的 key，<strong>右邊的值會覆蓋左邊的值</strong>；這和 <code>update()</code> 的規則相同。</p>
+      </section>
+
+      <section class="lesson-section" id="delete">
+        <p class="section-kicker">刪除</p>
+        <h2>刪除：del、pop、popitem、clear</h2>
+        <p>這些方法都會直接修改字典，但用途不同：有的只刪除、有的刪除並回傳值、有的清空整個字典。</p>
+
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>寫法</th>
+                <th>作用</th>
+                <th>回傳值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>del d[key]</code></td>
+                <td>刪除指定的 key；key 不存在會拋出 KeyError。</td>
+                <td>沒有回傳值。</td>
+              </tr>
+              <tr>
+                <td><code>d.pop(key)</code></td>
+                <td>刪除並回傳指定 key 的值；找不到會拋出 KeyError。</td>
+                <td>被刪除的值。</td>
+              </tr>
+              <tr>
+                <td><code>d.pop(key, default)</code></td>
+                <td>找不到 key 時不報錯，改為回傳 default。</td>
+                <td>被刪除的值或 default。</td>
+              </tr>
+              <tr>
+                <td><code>d.popitem()</code></td>
+                <td>移除並回傳最後加入的一組 (key, value)。</td>
+                <td>tuple。</td>
+              </tr>
+              <tr>
+                <td><code>d.clear()</code></td>
+                <td>清空整個字典。</td>
+                <td>None。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-delete">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-delete" class="language-python">student = {"name": "Alice", "age": 20, "city": "Taipei"}
+
+del student["city"]
+print(student.pop("email", "N/A"))   # N/A
+print(student.popitem())             # ('age', 20)
+print(student)
+student.clear()
+print(student)                       # {}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">N/A
+('age', 20)
+{'name': 'Alice'}
+{}</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心</div>
+          <p><code>del</code> 與不帶預設值的 <code>pop()</code> 在 key 不存在時都會拋出 <code>KeyError</code>。如果不確定 key 是否存在，請用 <code>pop(key, default)</code> 或先用 <code>in</code> 檢查。</p>
+        </div>
+
+        <h3>setdefault：不存在才新增</h3>
+        <p><code>setdefault(key, default)</code> 會在 key 不存在時新增 <code>key: default</code>；如果 key 已經存在，就回傳原本的值，不覆蓋它。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-setdefault">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-setdefault" class="language-python">student = {"name": "Alice", "age": 20}
+print(student.setdefault("city", "Taipei"))
+print(student.setdefault("age", 99))
+student</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Taipei
+20
+{'name': 'Alice', 'age': 20, 'city': 'Taipei'}</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：字典修改台</h2>
+        <p>按下面的按鈕，觀察字典如何一步步改變。每次操作都會直接修改目前的 <code>student</code>；想重新開始時按「還原 student」。</p>
+
+        <div class="lab-card dict-update-card" data-dict-update>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>字典修改台</h3>
+            </div>
+            <span class="lab-badge">字典是可變的</span>
+          </div>
+
+          <div class="modify-grid">
+            <div class="modify-original">
+              <p class="panel-label">目前的 student</p>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>位置</th>
+                      <th>key</th>
+                      <th>value</th>
+                    </tr>
+                  </thead>
+                  <tbody data-dict-update-rows></tbody>
+                </table>
+              </div>
+              <p class="modify-note">位置代表插入順序。更新既有的 key 時，位置不變；新的 key 會加在最後。</p>
+              <button type="button" class="btn btn-ghost btn-small dict-update-reset" data-dict-update-reset>還原 student</button>
+            </div>
+
+            <div class="modify-main">
+              <div class="method-tabs" data-dict-update-actions role="group" aria-label="選擇修改操作"></div>
+              <div class="code-output-grid">
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="dict-update-code">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="dict-update-code" class="language-python"></code></pre>
+                </div>
+                <div class="output-card" data-dict-update-output-card>
+                  <div class="output-head"><span>Python 輸出</span></div>
+                  <pre class="output-body" data-dict-update-output></pre>
+                </div>
+              </div>
+              <p class="explore-note" data-dict-update-note aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">試試看</div>
+          <p>依序按「更新 age」、「新增 email」、「update(...)」、「del city」，觀察位置和值的變化。再按「pop("email")」多次，看看電子郵件被移除後，預設值 "N/A" 什麼時候會出現。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-04-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>student.update({"age": 21})</code> 的回傳值是什麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>None</code></button>
+              <button type="button" class="quiz-option">更新後的新字典</button>
+              <button type="button" class="quiz-option"><code>21</code></button>
+              <button type="button" class="quiz-option"><code>KeyError</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>update()</code> 會直接修改原本的字典，回傳值是 <code>None</code>。若想取得新字典，應該用 <code>|</code> 運算子，或自己複製後再更新。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li>指派 <code>d[key] = value</code> 可以更新或新增；既有 key 保留位置，新 key 加在最後。</li>
+          <li><code>update()</code> 與 <code>|=</code> 直接修改字典；<code>update()</code> 回傳 None，<code>|</code> 則回傳新字典。</li>
+          <li><code>del</code>、<code>pop()</code>、<code>popitem()</code>、<code>clear()</code> 各有不同用途；不確定 key 是否存在時，用 <code>pop(key, default)</code>。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會帶你走訪字典，學會依 key 與 value 處理每一組資料。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="04">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="03-access-dict.html">
+          <span>← 上一單元</span>
+          <strong>取值與安全存取</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="05-iterate-dict.html">
+          <span>下一單元 →</span>
+          <strong>走訪與排序</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Dict Lab</strong> · 單元 04「新增、修改與刪除」<br>範例以 Python 3.10 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

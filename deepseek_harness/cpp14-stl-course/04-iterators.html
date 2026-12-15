@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 04｜迭代器與範圍 for｜C++14 STL 互動學習手冊</title>
+  <meta name="description" content="學會 C++ STL 迭代器：begin、end、解參考、遞增，以及 C++11 的範圍 for 與 auto。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/stl-iterator.js" defer></script>
+</head>
+<body data-page="04">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="STL Lab 首頁">
+        <span class="brand-mark brand-mark--angles" aria-hidden="true">&lt; &gt;</span>
+        <span class="brand-copy">
+          <strong>STL Lab</strong>
+          <span>C++14 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 04 · 走訪</p>
+        <h1>迭代器與範圍 for：走訪容器</h1>
+        <p class="page-lead">迭代器（iterator）像一個可以前進的指標，讓我們依序走訪容器中的元素。它也是容器和演算法之間的橋樑：<code>sort</code>、<code>find</code>、<code>count</code> 都是透過迭代器來處理資料。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>使用 <code>begin()</code>、<code>end()</code>、<code>*it</code> 與 <code>++it</code>。</li>
+          <li>用 <code>auto</code> 宣告迭代器，並用範圍 for 走訪容器。</li>
+          <li>知道 <code>end()</code> 指向最後一個元素的下一格，不能解參考。</li>
+          <li>用迭代器走訪 map，取得 key 和 value。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="idea">
+        <p class="section-kicker">概念</p>
+        <h2>迭代器像一個可以移動的指標</h2>
+        <p>容器負責存放元素；迭代器則指出「目前在哪個元素」。對迭代器可以做三件基本的事：取得目前元素、往前移動、和 <code>end()</code> 比較是否走到盡頭。</p>
+
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>寫法</th>
+                <th>意思</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>v.begin()</code></td>
+                <td>指向第一個元素的迭代器。</td>
+              </tr>
+              <tr>
+                <td><code>v.end()</code></td>
+                <td>指向最後一個元素的「下一格」；不是最後一個元素本身。</td>
+              </tr>
+              <tr>
+                <td><code>*it</code></td>
+                <td>取得迭代器目前指向的元素。</td>
+              </tr>
+              <tr>
+                <td><code>++it</code></td>
+                <td>讓迭代器往前移動一個元素。</td>
+              </tr>
+              <tr>
+                <td><code>it != v.end()</code></td>
+                <td>檢查是否還沒走到盡頭。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心</div>
+          <p><code>v.end()</code> 不是最後一個元素，而是「最後一個元素的下一格」。因此 <code>*v.end()</code> 是未定義行為，不能拿來取值。走訪時要使用 <code>it != v.end()</code> 作條件。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="walk">
+        <p class="section-kicker">走訪</p>
+        <h2>for 迴圈與範圍 for</h2>
+        <p>傳統寫法是用迭代器從 <code>begin()</code> 走到 <code>end()</code>；C++11 之後，我們也可以用範圍 for 迴圈，寫法更短。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-walk">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-walk" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+int main() {
+    vector&lt;int&gt; v = {10, 20, 30};
+
+    for (auto it = v.begin(); it != v.end(); ++it) {
+        cout &lt;&lt; *it &lt;&lt; '\n';
+    }
+
+    for (int x : v) {
+        cout &lt;&lt; x &lt;&lt; '\n';
+    }
+
+    auto it = v.begin();
+    ++it;
+    cout &lt;&lt; *it &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">10
+20
+30
+10
+20
+30
+20</pre>
+            <p class="output-caption">最後的 20 是 <code>++it</code> 之後的結果。</p>
+          </div>
+        </div>
+
+        <p>第一段使用迭代器走訪；第二段使用範圍 for，它本質上也是從 <code>begin()</code> 走到 <code>end()</code>，只是語法更簡潔。第三段把迭代器從第一個元素移到第二個元素。</p>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">小技巧</div>
+          <p>範圍 for 中若只想讀取而不修改，可以寫 <code>for (const auto&amp; x : v)</code>，避免不必要的複製。若想直接修改容器中的元素，則用 <code>for (auto&amp; x : v)</code>。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="map-iter">
+        <p class="section-kicker">map 的迭代器</p>
+        <h2>同時取得 key 和 value</h2>
+        <p>map 的每個元素是一個 <code>pair</code>，迭代器指向這個 pair。可以用 <code>it-&gt;first</code> 取得 key，<code>it-&gt;second</code> 取得 value，或像前一單元一樣用範圍 for 拆成 <code>p.first</code>、<code>p.second</code>。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">C++</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-map">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-map" class="language-cpp">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    map&lt;string, int&gt; scores = {{"Anna", 88}, {"Ben", 92}};
+
+    for (auto it = scores.begin(); it != scores.end(); ++it) {
+        cout &lt;&lt; it-&gt;first &lt;&lt; ' ' &lt;&lt; it-&gt;second &lt;&lt; '\n';
+    }
+    return 0;
+}</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna 88
+Ben 92</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--note">
+          <div class="callout-label">補充</div>
+          <p><code>cbegin()</code> / <code>cend()</code>（C++11）會回傳唯讀的 <code>const_iterator</code>。如果不需要修改元素，這能讓程式的意圖更清楚。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="invalidation">
+        <p class="section-kicker">重要提醒</p>
+        <h2>迭代器可能失效</h2>
+        <p>當容器被修改時，原本的迭代器可能不再有效。例如 vector 重新配置記憶體、或在中間 insert / erase 之後，之前的迭代器可能指向錯誤的位置。</p>
+
+        <ul>
+          <li>不要在修改 vector 之後，繼續使用舊的迭代器。</li>
+          <li>若要在走訪的同時刪除元素，需要特別小心；本課程先不示範這種進階用法。</li>
+          <li>對初學者而言，最安全的原則是：<strong>修改容器後，重新取得 begin() / end()</strong>。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：迭代器步行器</h2>
+        <p>按「++it」讓迭代器往前走，觀察它目前指向哪個元素、<code>*it</code> 是甚麼，以及甚麼時候會走到 <code>end()</code>。</p>
+
+        <div class="lab-card stl-iterator-card" data-stl-iterator>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>迭代器步行器</h3>
+            </div>
+            <span class="lab-badge">從 begin 走到 end</span>
+          </div>
+
+          <div class="iterator-cells" data-stl-iterator-cells aria-hidden="true"></div>
+          <p class="iterator-status" data-stl-iterator-status aria-live="polite"></p>
+
+          <div class="iterator-controls">
+            <button type="button" class="chip-btn" data-stl-iterator-reset>it = v.begin()</button>
+            <button type="button" class="chip-btn" data-stl-iterator-next>++it（下一格）</button>
+          </div>
+
+          <div class="code-output-grid">
+            <div class="code-card">
+              <div class="code-head">
+                <span class="code-lang">C++</span>
+                <button type="button" class="copy-btn" data-copy="stl-iterator-code">複製</button>
+              </div>
+              <pre class="code-body"><code id="stl-iterator-code" class="language-cpp"></code></pre>
+            </div>
+            <div class="output-card">
+              <div class="output-head"><span>輸出</span></div>
+              <pre class="output-body" data-stl-iterator-output></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">觀察重點</div>
+          <p>迭代器走到 <code>end()</code> 時，它並沒有指向任何元素。<code>++it</code> 可以移動迭代器，但 <code>*it</code> 只對有效的元素使用。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-04-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>v.end()</code> 指向哪裡？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true">最後一個元素的下一格</button>
+              <button type="button" class="quiz-option">最後一個元素</button>
+              <button type="button" class="quiz-option">第一個元素</button>
+              <button type="button" class="quiz-option"><code>nullptr</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>end()</code> 是半開範圍 <code>[begin, end)</code> 的右邊界，指向最後一個元素的下一格，不能解參考。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li><code>begin()</code> 指向第一個元素，<code>end()</code> 指向最後一個元素的下一格。</li>
+          <li>用 <code>*it</code> 取值、<code>++it</code> 前進、<code>it != end()</code> 作為走訪條件。</li>
+          <li>範圍 for 是走訪容器的簡潔寫法；map 的元素是 pair，可用 <code>it-&gt;first</code> / <code>it-&gt;second</code>。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會用迭代器認識 STL 的演算法。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="04">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="03-associative-containers.html">
+          <span>← 上一單元</span>
+          <strong>關聯容器</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="05-algorithms.html">
+          <span>下一單元 →</span>
+          <strong>演算法</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>STL Lab</strong> · 單元 04「迭代器與範圍 for」<br>範例以 g++ -std=c++14 測試。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

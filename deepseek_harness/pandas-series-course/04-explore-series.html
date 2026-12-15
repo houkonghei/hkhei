@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>單元 04｜檢視與整理｜Pandas Series 互動學習手冊</title>
+  <meta name="description" content="用 isna、sum、mean、value_counts、unique、fillna、dropna 檢視與整理 pandas Series。">
+  <meta name="theme-color" content="#0c6c66">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/explore.js" defer></script>
+</head>
+<body data-page="04">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="Series Lab 首頁">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy">
+          <strong>Series Lab</strong>
+          <span>Pandas 互動學習手冊</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-progress" aria-label="學習進度">
+          <span class="topbar-progress-label">進度</span>
+          <span><span data-progress-count>0</span> / <span data-progress-total>8</span></span>
+          <span class="progress-track" data-progress-track aria-hidden="true"><span class="progress-fill" data-progress-bar></span></span>
+        </div>
+        <a class="topbar-link" href="index.html">學習地圖</a>
+        <button type="button" class="nav-toggle" aria-controls="course-sidebar" aria-expanded="false" aria-label="打開課程目錄">
+          <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle-label">目錄</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="course-sidebar" aria-label="課程目錄">
+      <div class="sidebar-inner" id="sidebar-nav"></div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+
+    <main id="main" class="content">
+      <header class="page-head">
+        <p class="eyebrow">單元 04 · 檢視與清理</p>
+        <h1>檢視與整理：先了解資料，再動手</h1>
+        <p class="page-lead">拿到一個 Series 之後，不要急著計算。先看它有幾筆、是甚麼型別、有沒有缺失值；再用統計量與出現次數認識它的長相。這一單元會把最常用的檢視方法放進一座「健檢台」。</p>
+        <div class="page-meta">
+          <span class="meta-chip">約 12 分鐘</span>
+          <span class="meta-chip">互動實驗 1 個</span>
+          <span class="meta-chip">觀念快問 1 題</span>
+        </div>
+      </header>
+
+      <section class="objectives" aria-labelledby="objectives-title">
+        <h2 class="objectives-title" id="objectives-title">本單元你會學會</h2>
+        <ul>
+          <li>用 index、dtype、shape、size、name 檢視 Series 的結構。</li>
+          <li>用 isna 找出缺失值，並知道 sum 與 mean 預設會略過缺失值。</li>
+          <li>用 value_counts 與 unique 看資料的分佈。</li>
+          <li>用 fillna 或 dropna 處理缺失值，並知道它們會回傳新的 Series。</li>
+        </ul>
+      </section>
+
+      <section class="lesson-section" id="inspect">
+        <p class="section-kicker">先看結構</p>
+        <h2>有缺失值的 Series 長甚麼樣？</h2>
+        <p>下面這個 Series 記錄六位學生的小測分數，其中 Dan 沒有交卷。我們用 <code>None</code> 表示缺失，看看 pandas 會怎麼處理。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-data">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-data" class="language-python">import pandas as pd
+
+scores = pd.Series(
+    [88, 92, 88, None, 88, 92],
+    index=["Anna", "Ben", "Coco", "Dan", "Eva", "Frank"],
+    name="小測分數",
+)
+scores</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna     88.0
+Ben      92.0
+Coco     88.0
+Dan       NaN
+Eva      88.0
+Frank    92.0
+Name: 小測分數, dtype: float64</pre>
+          </div>
+        </div>
+
+        <p>留意兩件事：Dan 的位置顯示 <code>NaN</code>，而且整個 Series 的 <code>dtype</code> 變成 <code>float64</code>。這是因為原本的整數陣列需要一個地方放缺失值，pandas 自動把型別提升為浮點數。</p>
+
+        <div class="callout callout--warn">
+          <div class="callout-label">小心</div>
+          <p><code>NaN</code> 不是 0。它代表「不知道」或「沒有值」，直接拿它做加總或平均，結果也不應該被當成 0 來解讀。</p>
+        </div>
+
+        <h3>五個常用的檢視屬性</h3>
+        <div class="table-wrap">
+          <table class="content-table">
+            <thead>
+              <tr>
+                <th>寫法</th>
+                <th>這個例子</th>
+                <th>意思是甚麼</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>scores.index</code></td>
+                <td><code>Index(['Anna', 'Ben', 'Coco', 'Dan', 'Eva', 'Frank'], dtype='object')</code></td>
+                <td>每一列的標籤。</td>
+              </tr>
+              <tr>
+                <td><code>scores.dtype</code></td>
+                <td><code>float64</code></td>
+                <td>值的資料型別。</td>
+              </tr>
+              <tr>
+                <td><code>scores.shape</code></td>
+                <td><code>(6,)</code></td>
+                <td>形狀；Series 是一維，所以只有一個數字。</td>
+              </tr>
+              <tr>
+                <td><code>scores.size</code></td>
+                <td><code>6</code></td>
+                <td>值的總數。</td>
+              </tr>
+              <tr>
+                <td><code>scores.name</code></td>
+                <td><code>'小測分數'</code></td>
+                <td>Series 的名稱。</td>
+              </tr>
+              <tr>
+                <td><code>len(scores)</code></td>
+                <td><code>6</code></td>
+                <td>列數，和 size 一樣是 6。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="missing">
+        <p class="section-kicker">缺失值</p>
+        <h2>找出缺失值：isna 與 sum</h2>
+        <p><code>isna()</code> 會對每一列回傳布林值：缺失的位置是 <code>True</code>，其他位置是 <code>False</code>。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-isna">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-isna" class="language-python">scores.isna()</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">Anna     False
+Ben      False
+Coco     False
+Dan       True
+Eva      False
+Frank    False
+Name: 小測分數, dtype: bool</pre>
+          </div>
+        </div>
+
+        <p>因為 <code>True</code> 可以當作 1、<code>False</code> 當作 0，所以在後面加上 <code>.sum()</code>，就能得到缺失值的數量：</p>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-lang">Python</span>
+            <button type="button" class="copy-btn" data-copy="code-unit4-missing">複製</button>
+          </div>
+          <pre class="code-body"><code id="code-unit4-missing" class="language-python">print(scores.isna().sum())   # 1</code></pre>
+        </div>
+
+        <h3>要填補，還是要移除？</h3>
+        <p>處理缺失值時，可以先問自己：「這個缺失值應該被保留下來、用某個值代替，還是整列移除？」pandas 提供兩個常用的選擇：</p>
+        <ul>
+          <li><code>scores.fillna(0)</code>：把缺失值填成 0，回傳新的 Series。</li>
+          <li><code>scores.fillna(scores.mean())</code>：用平均值填補，常用於數值資料。</li>
+          <li><code>scores.dropna()</code>：移除含有缺失值的列，回傳新的 Series。</li>
+        </ul>
+
+        <div class="callout callout--idea">
+          <div class="callout-label">核心觀念</div>
+          <p><code>fillna</code> 和 <code>dropna</code> 都<strong>不會</strong>直接修改原本的 Series，而是回傳一個新的 Series。若你想保留結果，要記得指定給變數，例如 <code>clean = scores.fillna(scores.mean())</code>。</p>
+        </div>
+
+        <div class="callout callout--tip">
+          <div class="callout-label">為甚麼不用 0 填補？</div>
+          <p>如果 88 分是全班表現，0 分會把平均拉低很多。用平均值填補只是其中一種選擇；真正要填甚麼，應該由資料的意義與分析目的決定。</p>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="summary">
+        <p class="section-kicker">統計與分佈</p>
+        <h2>了解資料的幾個問題</h2>
+        <p>下面的三個方法可以回答「總共多少」、「平均多少」和「有多少筆有效資料」。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-stats">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-stats" class="language-python">print(scores.sum())
+print(scores.mean())
+print(scores.count())</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">448.0
+89.6
+5</pre>
+            <p class="output-caption">sum 與 mean 略過 NaN；count 只算非缺失的 5 筆。</p>
+          </div>
+        </div>
+
+        <p><code>sum()</code> 與 <code>mean()</code> 預設使用 <code>skipna=True</code>，所以 Dan 的 NaN 不會讓整個結果變成 NaN，而是直接被略過。<code>count()</code> 只計算非缺失值，因此是 5；<code>size</code> 和 <code>len()</code> 才是 6。</p>
+
+        <h3>value_counts：每個值出現幾次</h3>
+        <p><code>value_counts()</code> 會計算每個值出現的次數，預設由多到少排序，而且<strong>不計缺失值（NaN）</strong>。很適合用來檢查重複值或類別分佈。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-counts">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-counts" class="language-python">scores.value_counts()</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">小測分數
+88.0    3
+92.0    2
+Name: count, dtype: int64</pre>
+          </div>
+        </div>
+
+        <p>第一行的「小測分數」是結果 Series 的索引名稱；<code>Name: count</code> 是這個結果 Series 的名稱。若想連 NaN 的次數也一起看，可以加上 <code>dropna=False</code>。</p>
+
+        <h3>unique 與 nunique：有哪些不同的值</h3>
+        <p><code>unique()</code> 回傳一個陣列，列出所有出現過的值（包含 NaN）；<code>nunique()</code> 則回傳不重複的<strong>非缺失值</strong>數量。</p>
+
+        <div class="code-output-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="code-lang">Python</span>
+              <button type="button" class="copy-btn" data-copy="code-unit4-unique">複製</button>
+            </div>
+            <pre class="code-body"><code id="code-unit4-unique" class="language-python">scores.unique()</code></pre>
+          </div>
+          <div class="output-card">
+            <div class="output-head"><span>輸出</span></div>
+            <pre class="output-body">array([88., 92., nan])</pre>
+          </div>
+        </div>
+
+        <p>這個例子只有 88.0 和 92.0 兩種分數，所以 <code>scores.nunique()</code> 會得到 2。</p>
+      </section>
+
+      <section class="lesson-section" id="lab">
+        <p class="section-kicker">親手試試</p>
+        <h2>互動：Series 健檢台</h2>
+        <p>切換不同的檢查方法，觀察同一個 Series 的結構、缺失值、統計量、出現次數，以及填補與移除的結果。</p>
+
+        <div class="lab-card" data-explore>
+          <div class="lab-head">
+            <div>
+              <p class="lab-kicker">互動實驗</p>
+              <h3>Series 健檢台</h3>
+            </div>
+            <span class="lab-badge">有缺失值的分數資料</span>
+          </div>
+
+          <div class="explore-grid">
+            <div class="explore-data">
+              <p class="panel-label">原始資料</p>
+              <div class="table-wrap">
+                <table class="series-table">
+                  <thead>
+                    <tr>
+                      <th>index</th>
+                      <th>value</th>
+                    </tr>
+                  </thead>
+                  <tbody data-explore-rows></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="explore-work">
+              <div class="method-tabs" data-explore-methods role="group" aria-label="選擇檢查方法"></div>
+              <div class="explore-output" aria-live="polite">
+                <div class="code-card">
+                  <div class="code-head">
+                    <span class="code-lang">Python</span>
+                    <button type="button" class="copy-btn" data-copy="explore-code">複製</button>
+                  </div>
+                  <pre class="code-body"><code id="explore-code" class="language-python"></code></pre>
+                </div>
+                <div class="output-card">
+                  <div class="output-head"><span>輸出</span></div>
+                  <pre class="output-body" data-explore-output></pre>
+                </div>
+              </div>
+              <p class="explore-note" data-explore-note></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lesson-section" id="check">
+        <p class="section-kicker">檢查理解</p>
+        <h2>觀念快問</h2>
+
+        <div class="quiz" data-quiz-id="unit-04-check">
+          <div class="quiz-question" data-q="1">
+            <p class="quiz-prompt"><span class="q-number">Q1</span><span><code>s = pd.Series([5, None, 7])</code>，<code>print(s.count())</code> 的輸出是甚麼？</span></p>
+            <div class="quiz-options" role="group" aria-label="選項">
+              <button type="button" class="quiz-option" data-correct="true"><code>2</code></button>
+              <button type="button" class="quiz-option"><code>3</code></button>
+              <button type="button" class="quiz-option"><code>0</code></button>
+              <button type="button" class="quiz-option"><code>NaN</code></button>
+            </div>
+            <div class="quiz-feedback" tabindex="-1" hidden>
+              <p class="quiz-result"></p>
+              <div class="quiz-explanation">
+                <p><code>count()</code> 只計算非缺失值，所以 5 和 7 各算一筆，總共 2 筆。<code>len(s)</code> 才是 3。</p>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-footer" hidden>
+            <p class="quiz-score" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-small quiz-reset">重新作答</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="recap">
+        <p class="recap-title">帶走這三件事</p>
+        <ul>
+          <li>先看結構：index、dtype、shape、size、name；NaN 會讓數值 Series 的 dtype 變成 float64。</li>
+          <li>isna().sum() 數缺失值；sum、mean 預設略過缺失，count 只算非缺失筆數。</li>
+          <li>value_counts 看次數（預設排除 NaN），unique 看有哪些值，fillna / dropna 回傳新 Series。</li>
+        </ul>
+      </div>
+
+      <div class="complete-bar">
+        <div class="complete-copy">
+          <strong>讀完這個單元了嗎？</strong>
+          <span>標記完成後，下一單元會進入 Series 的運算與索引對齊。</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-complete="04">✓ 標記本單元已完成</button>
+      </div>
+
+      <nav class="pager" aria-label="單元導覽">
+        <a class="pager-link" href="03-indexing.html">
+          <span>← 上一單元</span>
+          <strong>索引與選取</strong>
+        </a>
+        <a class="pager-link pager-link--next" href="05-operations.html">
+          <span>下一單元 →</span>
+          <strong>運算與對齊</strong>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><strong>Series Lab</strong> · 單元 04「檢視與整理」<br>範例以 pandas 2.x 為準。</p>
+      <div class="footer-links">
+        <a href="index.html">學習地圖</a>
+        <a href="08-cheatsheet.html">速查表</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
