@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>地球科學知識競賽題庫</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #dbeafe;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #eef2f5;
+    color: #1e293b;
+    font-family: -apple-system, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .app {
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 20px rgba(0,0,0,0.07);
+  }
+  .topbar {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .btn-top {
+    background: rgba(255,255,255,0.22);
+    border: none;
+    color: #fff;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .container { padding: 14px; flex: 1; }
+  .hero-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid #e2e8f0;
+  }
+  .hero-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+  }
+  .hero-sub {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+  .progress-wrap {
+    width: 100%; height: 10px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.25s;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 8px 4px;
+    border: 1px solid #e2e8f0;
+  }
+  .stat-num { font-size: 20px; font-weight: 800; color: var(--primary-dark); }
+  .stat-num.wrong { color: #dc2626; }
+  .stat-label { font-size: 12px; color: #64748b; }
+
+  .sec-heading {
+    font-size: 15px;
+    font-weight: 800;
+    color: #334155;
+    margin: 14px 2px 8px 2px;
+  }
+  .action-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 15px;
+    margin-bottom: 10px;
+    border: 1.5px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .action-card:active { background: #f1f5f9; }
+  .action-card.primary-card {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .ac-title { font-size: 16px; font-weight: 800; color: #0f172a; }
+  .ac-desc { font-size: 13px; color: #475569; margin-top: 2px; }
+  .ac-pill {
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+  .ac-pill.warn { background: #dc2626; }
+  .ac-pill.neutral { background: #475569; }
+
+  .group-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .group-btn {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .group-btn:active { background: #f1f5f9; }
+  .gb-name { font-size: 15px; font-weight: 800; color: #0f172a; }
+  .gb-prog { font-size: 12px; color: #64748b; margin-top: 3px; }
+
+  .reset-row {
+    text-align: center;
+    margin: 18px 0 10px 0;
+  }
+  .btn-reset {
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    color: #64748b;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* Quiz View */
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #475569;
+    font-weight: 700;
+  }
+  .tag-warn {
+    background: #fef3c7;
+    color: #b45309;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-left: 5px;
+  }
+  .q-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 17px 15px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 19px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 15px 0;
+  }
+  .opt-btn {
+    width: 100%;
+    min-height: 54px;
+    text-align: left;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    background: #fff;
+    font-size: 17px;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .opt-letter {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .opt-btn.correct {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #14532d;
+    font-weight: 700;
+  }
+  .opt-btn.correct .opt-letter { background: #16a34a; color: #fff; }
+  .opt-btn.wrong {
+    border-color: #dc2626;
+    background: #fee2e2;
+    color: #7f1d1d;
+  }
+  .opt-btn.wrong .opt-letter { background: #dc2626; color: #fff; }
+
+  .exp-box {
+    background: #f0fdf4;
+    border-left: 4px solid #16a34a;
+    padding: 12px 13px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 15px;
+    color: #1e293b;
+    display: none;
+  }
+  .exp-box.show { display: block; }
+  .exp-box.wrong-exp {
+    background: #fef2f2;
+    border-left-color: #dc2626;
+  }
+  .exp-title { font-weight: 800; color: #15803d; margin-bottom: 4px; }
+  .exp-box.wrong-exp .exp-title { color: #b91c1c; }
+
+  .nav-bar {
+    display: flex;
+    gap: 8px;
+    padding: 11px 13px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    position: sticky;
+    bottom: 0;
+    z-index: 25;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 13px 6px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-prev { background: #e2e8f0; color: #334155; }
+  .nav-card { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; max-width: 92px; font-size: 14px; }
+  .nav-next { background: var(--primary); color: #fff; }
+
+  /* Answer Sheet Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 50;
+    display: none;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-sheet {
+    width: 100%;
+    max-width: 480px;
+    max-height: 78vh;
+    background: #fff;
+    border-radius: 18px 18px 0 0;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-weight: 800;
+    font-size: 17px;
+  }
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    overflow-y: auto;
+    padding-bottom: 12px;
+  }
+  .num-cell {
+    height: 40px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    color: #334155;
+    cursor: pointer;
+  }
+  .num-cell.ok { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+  .num-cell.err { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+  .num-cell.cur { box-shadow: 0 0 0 2.5px var(--primary); }
+
+  .error-box {
+    background: #fef2f2;
+    border: 1.5px solid #fca5a5;
+    color: #991b1b;
+    padding: 16px;
+    border-radius: 12px;
+    margin: 20px 14px;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1 id="headerTitle">地球科學知識競賽題庫</h1>
+    <button class="btn-top" id="btnBack" style="display:none" onclick="goHome()">返回首頁</button>
+  </div>
+
+  <!-- 載入失敗提示 -->
+  <div id="errorView" class="error-box" style="display:none">
+    <strong>⚠️ 找不到或無法讀取題庫檔案（questions.js）</strong>
+    <p>請確認 <code>questions.js</code> 與 <code>index.html</code> 放在<strong>同一個資料夾</strong>內，且編輯題庫時沒有遺漏逗號或引號。</p>
+  </div>
+
+  <!-- 主畫面 -->
+  <div class="container" id="homeView" style="display:none">
+    <div class="hero-card">
+      <div class="hero-title" id="heroTitle">地球科學知識競賽題庫</div>
+      <div class="hero-sub" id="heroSub">共 <strong id="totalCount">0</strong> 題</div>
+      <div class="progress-wrap"><div class="progress-fill" id="progFill"></div></div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statDone">0</div>
+          <div class="stat-label">已練習題數</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statAcc">0%</div>
+          <div class="stat-label">正確率</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num wrong" id="statWrong">0</div>
+          <div class="stat-label">錯題數</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-heading">快速練習模式</div>
+    <div class="action-card primary-card" onclick="startAllSeq()">
+      <div>
+        <div class="ac-title">順序刷題（續練上次進度）</div>
+        <div class="ac-desc" id="resumeDesc">從第 1 題開始逐題練習</div>
+      </div>
+      <span class="ac-pill">開始</span>
+    </div>
+
+    <div class="action-card" onclick="startRandom20()">
+      <div>
+        <div class="ac-title">隨機模擬測驗（每次 20 題）</div>
+        <div class="ac-desc">打亂題庫順序，模擬比賽臨場抽考</div>
+      </div>
+      <span class="ac-pill neutral">抽測</span>
+    </div>
+
+    <div class="action-card" onclick="startWrongOnly()">
+      <div>
+        <div class="ac-title">錯題本專項重練</div>
+        <div class="ac-desc">集中攻克答錯過的題目，答對自動移除</div>
+      </div>
+      <span class="ac-pill warn" id="wrongPill">0 題</span>
+    </div>
+
+    <div class="sec-heading" id="groupHeading">分組輕鬆練</div>
+    <div class="group-grid" id="groupGrid"></div>
+
+    <div class="reset-row">
+      <button class="btn-reset" onclick="resetProgress()">清除全部練習紀錄</button>
+    </div>
+  </div>
+
+  <!-- 答題介面 -->
+  <div class="container" id="quizView" style="display:none">
+    <div class="quiz-meta">
+      <span id="qProgress">第 1 / 1 題</span>
+      <span id="qOrigNum">題庫第 1 題</span>
+    </div>
+    <div class="q-box">
+      <p class="q-text" id="qText"></p>
+      <div id="optList"></div>
+      <div class="exp-box" id="expBox">
+        <div class="exp-title" id="expAns"></div>
+        <div id="expText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar" id="navBar" style="display:none">
+    <button class="nav-btn nav-prev" onclick="prevQ()">上一題</button>
+    <button class="nav-btn nav-card" onclick="openSheet()">題號表</button>
+    <button class="nav-btn nav-next" onclick="nextQ()">下一題</button>
+  </div>
+</div>
+
+<!-- 題號快速跳轉表 -->
+<div class="modal-bg" id="sheetModal" onclick="closeSheet(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span>點擊題號快速跳轉</span>
+      <button class="btn-reset" onclick="document.getElementById('sheetModal').classList.remove('show')">關閉</button>
+    </div>
+    <div class="num-grid" id="numGrid"></div>
+  </div>
+</div>
+
+<!-- 載入同資料夾內的獨立題庫 -->
+<script src="questions.js"></script>
+<script>
+var STORAGE_KEY = "earth_sci_quiz_simple_v1";
+var state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"records":{},"wrong":{},"lastNum":null}');
+var BANK = [];
+var CFG = {
+  title: "地球科學知識競賽題庫",
+  subtitle: "自然科學知識綜合題庫",
+  groupSize: 50
+};
+var activeList = [];
+var curIdx = 0;
+var isSeqAll = false;
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function initBank() {
+  if (typeof QUESTIONS === "undefined" || !Array.isArray(QUESTIONS)) {
+    document.getElementById("errorView").style.display = "block";
+    return false;
+  }
+  if (typeof QUIZ_CONFIG === "object" && QUIZ_CONFIG !== null) {
+    if (QUIZ_CONFIG.title) CFG.title = QUIZ_CONFIG.title;
+    if (QUIZ_CONFIG.subtitle) CFG.subtitle = QUIZ_CONFIG.subtitle;
+    if (QUIZ_CONFIG.groupSize && QUIZ_CONFIG.groupSize > 0) CFG.groupSize = QUIZ_CONFIG.groupSize;
+  }
+  // 自動依陣列順序賦予連貫題號，修改題庫時免手動改題號
+  BANK = QUESTIONS.map(function(item, index) {
+    return {
+      num: index + 1,
+      q: item.q || "",
+      opts: item.opts || [],
+      ans: item.ans || "A",
+      tag: item.tag || "",
+      exp: item.exp || ""
+    };
+  });
+  document.title = CFG.title;
+  document.getElementById("headerTitle").textContent = CFG.title;
+  document.getElementById("heroTitle").textContent = CFG.title;
+  document.getElementById("groupHeading").textContent = "分組輕鬆練（每組 " + CFG.groupSize + " 題）";
+  document.getElementById("homeView").style.display = "block";
+  return true;
+}
+
+function renderHome() {
+  var total = BANK.length;
+  var done = 0, correct = 0, wrongCnt = 0;
+  BANK.forEach(function(q) {
+    var r = state.records[q.num];
+    if (r) {
+      done++;
+      if (r.ok) correct++;
+    }
+    if (state.wrong[q.num]) wrongCnt++;
+  });
+
+  document.getElementById("heroSub").innerHTML =
+    CFG.subtitle + "｜共 <strong>" + total + "</strong> 題";
+  document.getElementById("statDone").textContent = done;
+  document.getElementById("statAcc").textContent = done ? Math.round(correct * 100 / done) + "%" : "0%";
+  document.getElementById("statWrong").textContent = wrongCnt;
+  document.getElementById("wrongPill").textContent = wrongCnt + " 題";
+  document.getElementById("progFill").style.width = (total ? Math.round(done * 100 / total) : 0) + "%";
+
+  if (state.lastNum && state.lastNum <= total) {
+    document.getElementById("resumeDesc").textContent = "上次練到第 " + state.lastNum + " 題，點擊繼續";
+  } else {
+    document.getElementById("resumeDesc").textContent = "共 " + total + " 題，按題庫順序逐題練習";
+  }
+
+  var grid = document.getElementById("groupGrid");
+  grid.innerHTML = "";
+  var chunkSize = CFG.groupSize;
+  for (var start = 0; start < total; start += chunkSize) {
+    (function(sIdx) {
+      var slice = BANK.slice(sIdx, sIdx + chunkSize);
+      var firstNum = slice[0].num;
+      var lastNum = slice[slice.length - 1].num;
+      var gDone = 0;
+      slice.forEach(function(q) { if (state.records[q.num]) gDone++; });
+      var btn = document.createElement("button");
+      btn.className = "group-btn";
+      btn.innerHTML =
+        '<div class="gb-name">第 ' + firstNum + '–' + lastNum + ' 題</div>' +
+        '<div class="gb-prog">已完成 ' + gDone + ' / ' + slice.length + ' 題</div>';
+      btn.onclick = function() {
+        isSeqAll = false;
+        activeList = slice;
+        curIdx = 0;
+        openQuiz();
+      };
+      grid.appendChild(btn);
+    })(start);
+  }
+}
+
+function startAllSeq() {
+  if (!BANK.length) return;
+  isSeqAll = true;
+  activeList = BANK.slice();
+  curIdx = 0;
+  if (state.lastNum) {
+    for (var i = 0; i < activeList.length; i++) {
+      if (activeList[i].num === state.lastNum) { curIdx = i; break; }
+    }
+  }
+  openQuiz();
+}
+
+function startRandom20() {
+  if (!BANK.length) return;
+  isSeqAll = false;
+  var pool = BANK.slice();
+  for (var i = pool.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  activeList = pool.slice(0, 20);
+  curIdx = 0;
+  openQuiz();
+}
+
+function startWrongOnly() {
+  isSeqAll = false;
+  var pool = BANK.filter(function(q) { return !!state.wrong[q.num]; });
+  if (!pool.length) {
+    alert("太棒了！目前沒有錯題！");
+    return;
+  }
+  activeList = pool;
+  curIdx = 0;
+  openQuiz();
+}
+
+function openQuiz() {
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("quizView").style.display = "block";
+  document.getElementById("navBar").style.display = "flex";
+  document.getElementById("btnBack").style.display = "inline-block";
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+  var q = activeList[curIdx];
+  if (isSeqAll) {
+    state.lastNum = q.num;
+    saveState();
+  }
+  var letters = ["A", "B", "C", "D"];
+  document.getElementById("qProgress").textContent = "進度：第 " + (curIdx + 1) + " / " + activeList.length + " 題";
+  var tagHtml = q.tag ? '<span class="tag-warn">' + q.tag + '</span>' : '';
+  document.getElementById("qOrigNum").innerHTML = "題庫第 " + q.num + " 題" + tagHtml;
+  document.getElementById("qText").textContent = q.num + ". " + q.q;
+
+  var optList = document.getElementById("optList");
+  optList.innerHTML = "";
+  var expBox = document.getElementById("expBox");
+  expBox.className = "exp-box";
+
+  q.opts.forEach(function(optText, i) {
+    var letChar = letters[i];
+    var btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.innerHTML = '<span class="opt-letter">' + letChar + '</span><span>' + optText + '</span>';
+    btn.onclick = function() { selectOption(letChar); };
+    optList.appendChild(btn);
+  });
+}
+
+function selectOption(chosen) {
+  var q = activeList[curIdx];
+  var letters = ["A", "B", "C", "D"];
+  var btns = document.getElementById("optList").children;
+  var validAnswers = q.ans.split("/");
+  var isUnknown = (q.ans === "?");
+  var isOk = isUnknown || (validAnswers.indexOf(chosen) !== -1);
+
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].disabled = true;
+    var l = letters[i];
+    if (!isUnknown && validAnswers.indexOf(l) !== -1) {
+      btns[i].classList.add("correct");
+    } else if (l === chosen && !isOk) {
+      btns[i].classList.add("wrong");
+    }
+  }
+
+  state.records[q.num] = { ok: isOk };
+  if (!isOk) {
+    state.wrong[q.num] = true;
+  } else {
+    delete state.wrong[q.num];
+  }
+  saveState();
+
+  var expBox = document.getElementById("expBox");
+  expBox.className = "exp-box show" + (isOk ? "" : " wrong-exp");
+  document.getElementById("expAns").textContent = isUnknown
+    ? "本題原卷標註「待核對（暫無唯一選項）」"
+    : (isOk ? "✓ 答對了！正確答案：" + q.ans : "✗ 答錯了，正確答案是：" + q.ans);
+  document.getElementById("expText").textContent = "解析：" + (q.exp || "無");
+}
+
+function prevQ() {
+  if (curIdx > 0) { curIdx--; renderQuestion(); window.scrollTo(0, 0); }
+}
+function nextQ() {
+  if (curIdx < activeList.length - 1) { curIdx++; renderQuestion(); window.scrollTo(0, 0); }
+  else { alert("已完成本組練習！"); goHome(); }
+}
+
+function openSheet() {
+  var grid = document.getElementById("numGrid");
+  grid.innerHTML = "";
+  activeList.forEach(function(q, idx) {
+    var b = document.createElement("button");
+    var cls = "num-cell";
+    var r = state.records[q.num];
+    if (r) cls += r.ok ? " ok" : " err";
+    if (idx === curIdx) cls += " cur";
+    b.className = cls;
+    b.textContent = q.num;
+    b.onclick = function() {
+      curIdx = idx;
+      document.getElementById('sheetModal').classList.remove("show");
+      renderQuestion();
+      window.scrollTo(0, 0);
+    };
+    grid.appendChild(b);
+  });
+  document.getElementById("sheetModal").classList.add("show");
+}
+
+function closeSheet(e) {
+  if (e.target.id === "sheetModal") {
+    document.getElementById("sheetModal").classList.remove("show");
+  }
+}
+
+function resetProgress() {
+  if (confirm("確定要清除所有答題進度與錯題紀錄嗎？")) {
+    state = { records: {}, wrong: {}, lastNum: null };
+    saveState();
+    renderHome();
+  }
+}
+
+function goHome() {
+  document.getElementById("homeView").style.display = "block";
+  document.getElementById("quizView").style.display = "none";
+  document.getElementById("navBar").style.display = "none";
+  document.getElementById("btnBack").style.display = "none";
+  renderHome();
+  window.scrollTo(0, 0);
+}
+
+if (initBank()) {
+  renderHome();
+}
+</script>
+</body>
+</html>
