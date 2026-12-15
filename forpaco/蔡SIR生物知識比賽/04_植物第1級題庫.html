@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>地球科學知識競賽｜第四章：植物 第1級</title>
+<style>
+  :root {
+    --primary: #16a34a;
+    --primary-dark: #15803d;
+    --primary-light: #dcfce7;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #eef2f5;
+    color: #1e293b;
+    font-family: -apple-system, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .app {
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 20px rgba(0,0,0,0.07);
+  }
+  .topbar {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+  .btn-top {
+    background: rgba(255,255,255,0.22);
+    border: none;
+    color: #fff;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .container { padding: 14px; flex: 1; }
+  .hero-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid #e2e8f0;
+  }
+  .hero-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+  }
+  .hero-sub {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+  .progress-wrap {
+    width: 100%; height: 10px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.25s;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 8px 4px;
+    border: 1px solid #e2e8f0;
+  }
+  .stat-num { font-size: 20px; font-weight: 800; color: var(--primary-dark); }
+  .stat-num.wrong { color: #dc2626; }
+  .stat-label { font-size: 12px; color: #64748b; }
+
+  .sec-heading {
+    font-size: 15px;
+    font-weight: 800;
+    color: #334155;
+    margin: 14px 2px 8px 2px;
+  }
+  .action-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 15px;
+    margin-bottom: 10px;
+    border: 1.5px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .action-card:active { background: #f1f5f9; }
+  .action-card.primary-card {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .ac-title { font-size: 16px; font-weight: 800; color: #0f172a; }
+  .ac-desc { font-size: 13px; color: #475569; margin-top: 2px; }
+  .ac-pill {
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+  .ac-pill.warn { background: #dc2626; }
+  .ac-pill.neutral { background: #475569; }
+
+  .group-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .group-btn {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: left;
+  }
+  .group-btn:active { background: #f1f5f9; }
+  .gb-name { font-size: 15px; font-weight: 800; color: #0f172a; }
+  .gb-prog { font-size: 12px; color: #64748b; margin-top: 3px; }
+
+  .reset-row {
+    text-align: center;
+    margin: 18px 0 10px 0;
+  }
+  .btn-reset {
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    color: #64748b;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  /* Quiz View */
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #475569;
+    font-weight: 700;
+  }
+  .tag-warn {
+    background: #fef3c7;
+    color: #b45309;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-left: 5px;
+  }
+  .q-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 17px 15px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 19px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 15px 0;
+  }
+  .opt-btn {
+    width: 100%;
+    min-height: 54px;
+    text-align: left;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    background: #fff;
+    font-size: 17px;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+  }
+  .opt-letter {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .opt-btn.correct {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #14532d;
+    font-weight: 700;
+  }
+  .opt-btn.correct .opt-letter { background: #16a34a; color: #fff; }
+  .opt-btn.wrong {
+    border-color: #dc2626;
+    background: #fee2e2;
+    color: #7f1d1d;
+  }
+  .opt-btn.wrong .opt-letter { background: #dc2626; color: #fff; }
+
+  .exp-box {
+    background: #f0fdf4;
+    border-left: 4px solid #16a34a;
+    padding: 12px 13px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 15px;
+    color: #1e293b;
+    display: none;
+  }
+  .exp-box.show { display: block; }
+  .exp-box.wrong-exp {
+    background: #fef2f2;
+    border-left-color: #dc2626;
+  }
+  .exp-title { font-weight: 800; color: #15803d; margin-bottom: 4px; }
+  .exp-box.wrong-exp .exp-title { color: #b91c1c; }
+
+  .nav-bar {
+    display: flex;
+    gap: 8px;
+    padding: 11px 13px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    position: sticky;
+    bottom: 0;
+    z-index: 25;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 13px 6px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .nav-prev { background: #e2e8f0; color: #334155; }
+  .nav-card { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; max-width: 92px; font-size: 14px; }
+  .nav-next { background: var(--primary); color: #fff; }
+
+  /* Answer Sheet Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 50;
+    display: none;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-sheet {
+    width: 100%;
+    max-width: 480px;
+    max-height: 78vh;
+    background: #fff;
+    border-radius: 18px 18px 0 0;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-weight: 800;
+    font-size: 17px;
+  }
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    overflow-y: auto;
+    padding-bottom: 12px;
+  }
+  .num-cell {
+    height: 40px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    color: #334155;
+  }
+  .num-cell.ok { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+  .num-cell.err { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+  .num-cell.cur { box-shadow: 0 0 0 2.5px var(--primary); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1 id="headerTitle">第四章：植物 第1級</h1>
+    <button class="btn-top" id="btnBack" style="display:none" onclick="goHome()">返回目錄</button>
+  </div>
+
+  <div class="container" id="homeView">
+    <div class="hero-card">
+      <div class="hero-title">第四章：植物 第1級（完整題庫）</div>
+      <div class="hero-sub">來源檔案：植物_第1級.pdf｜共 <strong id="totalCount">0</strong> 題</div>
+      <div class="progress-wrap"><div class="progress-fill" id="progFill"></div></div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statDone">0</div>
+          <div class="stat-label">已練習題數</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statAcc">0%</div>
+          <div class="stat-label">正確率</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num wrong" id="statWrong">0</div>
+          <div class="stat-label">錯題數</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-heading">快速練習模式</div>
+    <div class="action-card primary-card" onclick="startAllSeq()">
+      <div>
+        <div class="ac-title">全章順序刷題（續練上次進度）</div>
+        <div class="ac-desc" id="resumeDesc">從第 1 題開始逐題練習</div>
+      </div>
+      <span class="ac-pill">開始</span>
+    </div>
+
+    <div class="action-card" onclick="startRandom20()">
+      <div>
+        <div class="ac-title">隨機模擬測驗（每次 20 題）</div>
+        <div class="ac-desc">打亂題目順序，模擬比賽臨場抽考</div>
+      </div>
+      <span class="ac-pill neutral">抽測</span>
+    </div>
+
+    <div class="action-card" onclick="startWrongOnly()">
+      <div>
+        <div class="ac-title">錯題本專項重練</div>
+        <div class="ac-desc">集中攻克答錯過的題目，答對自動移除</div>
+      </div>
+      <span class="ac-pill warn" id="wrongPill">0 題</span>
+    </div>
+
+    <div class="sec-heading">分組輕鬆練（每組約 50 題）</div>
+    <div class="group-grid" id="groupGrid"></div>
+
+    <div class="reset-row">
+      <button class="btn-reset" onclick="resetProgress()">清除本章節練習紀錄</button>
+    </div>
+  </div>
+
+  <div class="container" id="quizView" style="display:none">
+    <div class="quiz-meta">
+      <span id="qProgress">第 1 / 1 題</span>
+      <span id="qOrigNum">原卷第 1 題</span>
+    </div>
+    <div class="q-box">
+      <p class="q-text" id="qText"></p>
+      <div id="optList"></div>
+      <div class="exp-box" id="expBox">
+        <div class="exp-title" id="expAns"></div>
+        <div id="expText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar" id="navBar" style="display:none">
+    <button class="nav-btn nav-prev" onclick="prevQ()">上一題</button>
+    <button class="nav-btn nav-card" onclick="openSheet()">題號表</button>
+    <button class="nav-btn nav-next" onclick="nextQ()">下一題</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="sheetModal" onclick="closeSheet(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span>點擊題號快速跳轉</span>
+      <button class="btn-reset" onclick="document.getElementById('sheetModal').classList.remove('show')">關閉</button>
+    </div>
+    <div class="num-grid" id="numGrid"></div>
+  </div>
+</div>
+
+<script>
+var CHAPTER_ID = "plant_04";
+var QUESTIONS = [{"num": 2, "q": "棉花可以用来做什么？", "opts": ["当水果吃", "做轮胎", "盖房子", "纺线织布做衣服"], "ans": "D", "tag": "", "exp": "棉籽外的棉纖維可以紡成線，再織成布。"}, {"num": 3, "q": "成熟的香蕉果皮通常是什么颜色？", "opts": ["黄色", "蓝色", "红色", "绿色"], "ans": "A", "tag": "", "exp": "常見香蕉成熟時，果皮由綠轉黃。"}, {"num": 4, "q": "小种子发芽时，最先钻出来的常常是它的什么？", "opts": ["花", "叶子", "果实", "根"], "ans": "D", "tag": "", "exp": "萌發時胚根通常先伸出種皮，向下生長。"}, {"num": 5, "q": "把柳枝插进湿润的泥土里，它有时能长成新的柳树，这说明植物可以用什么繁殖？", "opts": ["画画", "跳舞", "枝条", "唱歌"], "ans": "C", "tag": "", "exp": "柳枝可以長出新根，這種繁殖方法稱作扦插。"}, {"num": 6, "q": "讲义中提到的荔枝品种有挂绿和什么？", "opts": ["红富士", "麒麟", "巨峰", "糯米糍"], "ans": "D", "tag": "", "exp": "掛綠和糯米糍都是荔枝的栽培品種。"}, {"num": 7, "q": "昙花开放的时间很短，人们常用'昙花一现'形容什么？", "opts": ["美好的事物出现得很短暂", "花儿很多", "果实很甜", "树很高大"], "ans": "A", "tag": "", "exp": "曇花開放後很快凋謝，因此用來比喻短暫出現的事物。"}, {"num": 8, "q": "杨树、柳树常被种在马路两旁，人们叫它们什么树？", "opts": ["水草", "行道树", "盆景", "果树"], "ans": "B", "tag": "", "exp": "種在道路兩旁以遮蔭或綠化的樹稱為行道樹。"}, {"num": 9, "q": "荷花开放时，它生长在哪里？", "opts": ["雪山上", "沙漠里", "屋檐下", "水面上"], "ans": "D", "tag": "", "exp": "荷花的地下莖扎在水底泥中，花伸到水面上開放。"}, {"num": 10, "q": "阳光把大树身体里的水分蒸发出去，使周围空气变得怎样？", "opts": ["更热", "更湿润", "更干燥", "有香味"], "ans": "B", "tag": "", "exp": "葉片蒸散的水分以水蒸氣進入空氣，使周圍較濕潤。"}, {"num": 11, "q": "荔枝在我国南方已有多久的种植历史？", "opts": ["一百年", "数千年", "刚刚一年", "十年"], "ans": "B", "tag": "", "exp": "中國南方栽培荔枝的歷史已達數千年。"}, {"num": 12, "q": "'日啖荔枝三百颗，不辞长作岭南人'是哪位大文豪写的？", "opts": ["白居易", "李白", "杜甫", "苏轼"], "ans": "D", "tag": "", "exp": "詩句出自蘇軾的〈惠州一絕〉。"}, {"num": 13, "q": "除了色素，还有什么会让花儿呈现出多种颜色？", "opts": ["风的方向", "声音大小", "温度、湿度和水分", "云朵形状"], "ans": "C", "tag": "", "exp": "溫度和水分等環境條件會影響色素的形成和表現。"}, {"num": 14, "q": "向日葵的花盘常常朝着什么方向？", "opts": ["北极星", "太阳", "地面", "月亮"], "ans": "B", "tag": "", "exp": "向日葵的幼嫩花盤會隨太陽方向轉動，成熟後通常固定朝東。"}, {"num": 15, "q": "植物的叶子由哪两个部分组成？", "opts": ["花朵和果实", "花瓣和花蕊", "叶片和叶柄", "树根和树干"], "ans": "C", "tag": "", "exp": "常見葉片由扁平的葉片和連接莖的葉柄組成。"}, {"num": 16, "q": "花瓣鲜艳的颜色有什么作用？", "opts": ["让花更暖和", "召唤昆虫前来授粉", "吓跑所有动物", "让花更快凋谢"], "ans": "B", "tag": "", "exp": "鮮豔花瓣能吸引昆蟲，昆蟲訪花時可攜帶花粉。"}, {"num": 17, "q": "荔枝果肉里面包着一颗大大的、褐色的什么？", "opts": ["种子", "玻璃球", "石头", "铁珠"], "ans": "A", "tag": "", "exp": "剝去果肉後，中央棕褐色的部分是荔枝的種子。"}, {"num": 18, "q": "桃子里包裹种子的坚硬的桃核壳是什么？", "opts": ["内果皮", "中果皮", "花萼", "外果皮"], "ans": "A", "tag": "", "exp": "桃核的硬殼由內果皮形成，保護裏面的種子。"}, {"num": 19, "q": "小蒲公英随风飘向远处，是为了找到什么？", "opts": ["好玩的玩具", "漂亮的衣服", "好吃的糖果", "新的地方安家"], "ans": "D", "tag": "", "exp": "果實隨風散到新地方，遇到適合的環境便可能萌發。"}, {"num": 20, "q": "荔枝广泛分布在我国的哪个地区？", "opts": ["西北沙漠", "东北地区", "青藏高原", "南方地区"], "ans": "D", "tag": "", "exp": "荔枝喜溫暖，主要種植在中國南方。"}, {"num": 21, "q": "研究者的基因测试表明，野生荔枝起源于我国哪里？", "opts": ["北京", "云南", "黑龙江", "上海"], "ans": "B", "tag": "參考選項", "exp": "題庫採用講義所述的基因研究結論，指向雲南一帶。"}, {"num": 22, "q": "苔藓喜欢长在什么样的地方？", "opts": ["滚烫的沙漠", "潮湿的墙角、石面", "高高的树梢", "深海里"], "ans": "B", "tag": "", "exp": "濕潤處能減少苔蘚失水，也有利其繁殖。"}, {"num": 23, "q": "叶脉中比较细的分叉叫什么？", "opts": ["叶尖", "树皮", "侧脉", "主脉"], "ans": "C", "tag": "", "exp": "葉脈從較粗的主脈向兩側分出較細的側脈。"}, {"num": 24, "q": "榴莲长满尖刺，也可能是在怎样？", "opts": ["多晒太阳", "吸引蜜蜂", "保护自己免受伤害", "储存雨水"], "ans": "C", "tag": "", "exp": "尖刺可阻礙動物啃食果實，起保護作用。"}, {"num": 25, "q": "大树、小花、小草都是什么大军的一员？", "opts": ["岩石", "昆虫", "动物", "植物"], "ans": "D", "tag": "", "exp": "大樹、小花和小草都屬於植物。"}, {"num": 26, "q": "叶绿素对绿色光线不感兴趣，大部分绿光被怎样了？", "opts": ["反射出来", "变成红色", "消失不见", "吃进肚子里"], "ans": "A", "tag": "", "exp": "葉綠素主要吸收紅光和藍光，較多綠光被反射。"}, {"num": 27, "q": "把一颗黄豆泡在水里、放在温暖的地方，它最可能会怎样？", "opts": ["结出西瓜", "当天就开花", "发芽", "变成石头"], "ans": "C", "tag": "", "exp": "黃豆種子吸水後，在適溫及有氧條件下可以萌發。"}, {"num": 28, "q": "根把植物牢牢固定在土壤里，这样植物才不会怎样？", "opts": ["长高", "结果", "开花", "被风吹倒"], "ans": "D", "tag": "", "exp": "根深入泥土，提供支撐，把植株固定。"}, {"num": 29, "q": "在海上漂泊后，椰子会选择在哪里萌芽生长？", "opts": ["适宜的海岸上", "城市街道", "沙漠中心", "高山顶上"], "ans": "A", "tag": "", "exp": "椰子隨海水漂流，到了適合的海岸便可能萌發。"}, {"num": 30, "q": "观察植物时，下列哪种做法是对的？", "opts": ["爱护植物、不随意折枝", "摘下所有花朵", "折断树枝", "挖出树根"], "ans": "A", "tag": "", "exp": "採看可用觀察或拍照，折枝會損傷植株。"}, {"num": 31, "q": "傍晚光照渐弱时，早开睡莲会怎样？", "opts": ["变成蓝色", "开得更艳", "闭合进入梦乡", "马上枯萎"], "ans": "C", "tag": "", "exp": "講義中的早開睡蓮在傍晚光線變弱時閉合。"}, {"num": 32, "q": "荔枝通常在哪个季节成熟？", "opts": ["夏季", "春季", "秋季", "冬季"], "ans": "A", "tag": "", "exp": "多數荔枝品種在初夏至盛夏成熟。"}, {"num": 33, "q": "睡莲'按时睡觉'，说明花儿的开放和闭合很有什么？", "opts": ["力气", "味道", "规律", "颜色"], "ans": "C", "tag": "", "exp": "睡蓮的開合會隨一天中的光線變化，呈現規律。"}, {"num": 34, "q": "植物在阳光、水和空气的滋润下，从哪里窜出、生长？", "opts": ["云朵里", "房子里", "大海里", "地底下"], "ans": "D", "tag": "", "exp": "種子萌發後，幼芽從泥土下伸向地面。"}, {"num": 35, "q": "成熟的荔枝，外壳大多是什么颜色？", "opts": ["红色", "蓝色", "紫色", "黑色"], "ans": "A", "tag": "", "exp": "許多荔枝品種成熟時果皮呈紅色。"}, {"num": 36, "q": "胡萝卜主要吃的是植物的哪个部分？", "opts": ["果实", "花", "叶", "根"], "ans": "D", "tag": "", "exp": "胡蘿蔔可食的粗大部分是儲存養分的直根。"}, {"num": 37, "q": "下列哪种花是讲义中提到的？", "opts": ["昙花", "食人花", "喇叭花", "大王花"], "ans": "?", "tag": "待核對", "exp": "判分紀錄只排除了 A、B。C「喇叭花」和 D「大王花」須以本題所指的講義段落確認。"}, {"num": 38, "q": "大多数植物不能自己移动位置，它们一生大多待在哪里？", "opts": ["马路上跑", "扎根的地方", "水上漂", "天空中"], "ans": "B", "tag": "", "exp": "根固定植株，因此大多數植物留在扎根的位置。"}, {"num": 39, "q": "'不辞长作岭南人'里的'岭南'大致指我国的哪个方向？", "opts": ["北方", "西方", "南方", "东方"], "ans": "C", "tag": "", "exp": "嶺南通常指五嶺以南的地區，包括廣東、廣西等地。"}, {"num": 40, "q": "氧气对我们人类来说是什么？", "opts": ["好喝的水", "赖以生存的重要物质", "看不见的颜色", "有毒的气体"], "ans": "B", "tag": "", "exp": "人體細胞利用氧氣進行呼吸作用，從養分釋放能量。"}, {"num": 41, "q": "椰子在海上漂泊多久后会选择合适的海岸生长？", "opts": ["一万年", "一天", "一分钟", "数月"], "ans": "D", "tag": "", "exp": "椰子的纖維層有助漂浮，果實可隨海流漂泊數月。"}, {"num": 42, "q": "荷花'出淤泥而不染'，说明它虽然长在泥里却很怎样？", "opts": ["肮脏", "洁净", "干枯", "丑陋"], "ans": "B", "tag": "", "exp": "荷花從淤泥長出，花仍顯得潔淨。"}, {"num": 43, "q": "茶叶是用茶树的什么制成的？", "opts": ["树皮", "根", "果实", "嫩叶"], "ans": "D", "tag": "", "exp": "製茶常採摘茶樹嫩葉和芽，再經加工。"}, {"num": 44, "q": "下列哪一项不是花朵的主要组成部分？", "opts": ["花萼", "叶子", "花瓣", "花蕊"], "ans": "B", "tag": "", "exp": "花的典型部分包括花萼、花瓣、雄蕊及雌蕊。"}, {"num": 45, "q": "小草被踩倒后有时还能再长起来，说明小草的生命力怎样？", "opts": ["没有生命", "很懒惰", "很顽强", "很脆弱"], "ans": "C", "tag": "", "exp": "部分草的生長點靠近地面，受踩後仍可長出新葉。"}, {"num": 46, "q": "花儿凋谢后，它的哪个部分会发育成果实？", "opts": ["子房", "叶脉", "花萼", "花瓣"], "ans": "A", "tag": "", "exp": "傳粉受精後，子房通常發育為果實。"}, {"num": 47, "q": "荔枝种子顺着什么水流，从云南到了广西、广东和海南？", "opts": ["珠江", "黄河", "西江", "长江"], "ans": "C", "tag": "參考選項", "exp": "講義描述種子沿珠江水系的西江向東傳播。"}, {"num": 48, "q": "爱护花草树木，就是爱护我们共同的什么？", "opts": ["玩具", "家园", "零食", "书包"], "ans": "B", "tag": "", "exp": "花草樹木是生態環境的一部分，保護它們有助維持生物多樣性。"}, {"num": 49, "q": "松树、柏树冬天也保持绿色，人们叫它们什么树？", "opts": ["花树", "果树", "水草", "常青树"], "ans": "D", "tag": "", "exp": "松柏的葉分批更新，樹冠通常全年保持綠色。"}, {"num": 50, "q": "使花瓣呈现黄色等颜色的色素叫什么？", "opts": ["叶绿素", "维生素", "花青素", "类胡萝卜素"], "ans": "D", "tag": "", "exp": "類胡蘿蔔素可使花瓣呈現黃色或橙色。"}, {"num": 51, "q": "切开橙子，里面一瓣一瓣的是它的什么？", "opts": ["果皮", "果肉", "叶子", "种子"], "ans": "B", "tag": "", "exp": "橙瓣裏的汁囊構成可食用的果肉。"}, {"num": 52, "q": "吃龙眼时，中间那颗黑亮光滑的圆球是它的什么？", "opts": ["果皮", "叶子", "果肉", "种子"], "ans": "D", "tag": "", "exp": "龍眼中央堅硬、黑亮的圓球是種子。"}, {"num": 53, "q": "葡萄一般长成什么样子？", "opts": ["埋在土里", "一个个单独长", "一串串", "长在水里"], "ans": "C", "tag": "", "exp": "葡萄的多個果實聚在同一果序上，形成一串。"}, {"num": 54, "q": "下列哪种果实外面有硬硬的壳？", "opts": ["葡萄", "香蕉", "草莓", "核桃"], "ans": "D", "tag": "", "exp": "核桃可食的種仁由堅硬外殼包裹。"}, {"num": 55, "q": "合适的光照可以促进植物的什么调节？", "opts": ["气孔调节", "味道调节", "颜色调节", "高矮调节"], "ans": "A", "tag": "", "exp": "光照會影響氣孔的開合，從而調節氣體交換及失水。"}, {"num": 56, "q": "小树苗要长成大树，需要阳光、空气、水，还需要什么？", "opts": ["时间", "糖果", "玩具", "掌声"], "ans": "A", "tag": "", "exp": "樹苗需經多個生長季累積新組織，才能長成大樹。"}, {"num": 57, "q": "位于花的最外侧、通常是绿色的部分叫什么？", "opts": ["花萼", "子房", "花瓣", "花蕊"], "ans": "A", "tag": "", "exp": "花萼位於花瓣外側，能保護尚未開放的花蕾。"}, {"num": 58, "q": "茎的作用之一，是把根吸收的水分送到哪里？", "opts": ["花朵外面", "月亮上", "叶子等各个部分", "别的大树"], "ans": "C", "tag": "", "exp": "茎內的輸導組織把根吸收的水送到葉等部位。"}, {"num": 59, "q": "叶子大多是绿色的，是因为叶子里含有什么？", "opts": ["花青素", "叶绿素", "糖水", "酒精"], "ans": "B", "tag": "", "exp": "葉綠素反射較多綠光，因此葉片看起來是綠色。"}, {"num": 60, "q": "椰子大多生长在海滩边，是因为它主要靠什么传播繁殖？", "opts": ["风", "昆虫", "水", "小鸟"], "ans": "C", "tag": "", "exp": "椰子能漂浮，海流可把它帶往其他海岸。"}, {"num": 61, "q": "馒头、面条大多是用哪种植物的种子磨成的粉做的？", "opts": ["小麦", "水稻", "花生", "大豆"], "ans": "A", "tag": "", "exp": "麵粉通常是將小麥籽粒磨碎製成。"}, {"num": 62, "q": "荔枝树属于高大的什么？", "opts": ["苔藓", "藻类", "小草", "乔木（大树）"], "ans": "D", "tag": "", "exp": "荔枝樹有明顯的木質主幹，屬於喬木。"}, {"num": 63, "q": "绿藻登上陆地后，慢慢进化成了什么？", "opts": ["巨大的恐龙", "更高级的陆生植物", "会飞的动物", "深海鱼类"], "ans": "B", "tag": "", "exp": "陸生植物源自與現今輪藻類近緣的綠藻祖先。"}, {"num": 64, "q": "秋天，蒲公英的孩子们长大了，风一吹它们像什么在空中飞舞？", "opts": ["红色气球", "绿色小船", "金色星星", "撑开的白色雨伞"], "ans": "D", "tag": "", "exp": "蒲公英果實上的白色冠毛張開，外形像小雨傘。"}, {"num": 65, "q": "春天来临，美丽的花儿成了哪里一道靓丽的风景线？", "opts": ["海底", "公园", "沙漠深处", "冰箱里"], "ans": "B", "tag": "", "exp": "春季不少植物開花，公園的花壇可見各種花朵。"}, {"num": 66, "q": "给花浇水太多、花盆里一直积水，花可能会怎样？", "opts": ["长得更快", "长出翅膀", "烂根生病", "开更多花"], "ans": "C", "tag": "", "exp": "長期積水會令根部缺氧，容易引起爛根。"}, {"num": 67, "q": "桃核外坚硬的壳里面包裹着什么？", "opts": ["叶子", "花瓣", "种子", "果肉"], "ans": "C", "tag": "", "exp": "桃核的堅硬內果皮裏面包著桃的種子。"}, {"num": 68, "q": "迎春花一般在哪个季节开放？", "opts": ["夏天", "冬天", "秋天", "春天"], "ans": "D", "tag": "", "exp": "迎春花常在早春開放，花色鮮黃。"}, {"num": 69, "q": "苍耳的果实上长满小钩，它常常靠粘在什么上传播种子？", "opts": ["云朵", "动物的皮毛", "阳光", "雨滴"], "ans": "B", "tag": "", "exp": "鉤刺掛在動物皮毛上，果實便可被帶到遠處。"}, {"num": 70, "q": "凤仙花的果实成熟后会'啪'地炸开，把什么弹出去？", "opts": ["种子", "叶子", "花瓣", "根"], "ans": "A", "tag": "", "exp": "果皮成熟乾燥後彈裂，把種子彈往四周。"}, {"num": 71, "q": "为什么站在大树底下会觉得比较凉快？", "opts": ["大树会吹出冷风", "树根冒出冷气", "树叶会释放冰块", "茂密的枝叶挡住了阳光"], "ans": "D", "tag": "", "exp": "樹冠擋住直射陽光，人體受熱較少。"}, {"num": 72, "q": "花柱是什么的一部分？", "opts": ["叶片", "花萼", "果实", "花蕊"], "ans": "D", "tag": "", "exp": "花柱是雌蕊的一部分，連接柱頭和子房。"}, {"num": 73, "q": "风儿越来越大，小蒲公英们飘舞得怎样？", "opts": ["越远", "钻进土里", "停下来", "越近"], "ans": "A", "tag": "", "exp": "冠毛能借風飛行，在較強風力下有機會飄得更遠。"}, {"num": 74, "q": "'小蒲公英们'到处飞，是为了完成什么使命？", "opts": ["捉迷藏", "环游世界", "繁衍后代", "找食物"], "ans": "C", "tag": "", "exp": "果實散到別處後，種子可在適合的環境萌發。"}, {"num": 75, "q": "讲义说植物花开会受外界什么的影响？", "opts": ["刺激", "笑话", "音乐", "拥抱"], "ans": "A", "tag": "", "exp": "光線和溫度等外界刺激會影響花朵開合。"}, {"num": 76, "q": "玫瑰花的茎上常常长有什么，采摘时要小心？", "opts": ["羽毛", "气球", "吸盘", "尖刺"], "ans": "D", "tag": "", "exp": "玫瑰茎上常有皮刺，觸碰時容易刺傷。"}, {"num": 77, "q": "使花瓣呈现红色、紫色的色素叫什么？", "opts": ["叶绿素", "盐分", "花青素", "淀粉"], "ans": "C", "tag": "", "exp": "花青素可隨化學環境不同使花瓣呈紅、紫等色。"}, {"num": 78, "q": "椰子里面的硬壳是什么？", "opts": ["树叶", "果核", "花瓣", "果皮"], "ans": "B", "tag": "參考選項", "exp": "硬殼是椰子果核的堅硬部分，由內果皮形成。"}, {"num": 79, "q": "合适的光照可以增强叶绿素的什么能力？", "opts": ["跳舞", "唱歌", "睡觉", "光合作用"], "ans": "D", "tag": "", "exp": "光照提供光合作用所需的能量，葉綠素能吸收這些光。"}, {"num": 80, "q": "果实主要包括哪两部分？", "opts": ["树根和树叶", "花瓣和花蕊", "树皮和年轮", "果皮和种子"], "ans": "D", "tag": "", "exp": "一般果實由果皮及其包裹的種子組成。"}, {"num": 81, "q": "冬天有些树叶子落光了，它们是不是都死掉了？", "opts": ["是的，全部死了", "不是，很多树在休眠等待春天", "它们变成了石头", "它们飞去了南方"], "ans": "B", "tag": "", "exp": "落葉植物可在休眠期維持生命，暖季再萌芽長葉。"}, {"num": 82, "q": "'野火烧不尽，春风吹又生'描写的是哪种植物顽强的生命力？", "opts": ["野草", "牡丹", "荷花", "昙花"], "ans": "A", "tag": "", "exp": "一些野草的地下根或芽能存活，在春天重新生長。"}, {"num": 83, "q": "在树木世界里，榕树是什么样子的？", "opts": ["瘦瘦高高", "光秃秃的", "粗粗壮壮", "弯弯扭扭"], "ans": "C", "tag": "", "exp": "榕樹的樹幹粗壯，部分氣根入土後也可增粗。"}, {"num": 84, "q": "很久很久以前，植物的祖先是什么？", "opts": ["蘑菇", "珊瑚", "绿藻", "恐龙"], "ans": "C", "tag": "", "exp": "陸生植物和部分綠藻具有共同的演化祖先。"}, {"num": 85, "q": "桃子的可食用部分是外果皮和什么？", "opts": ["内果皮", "种子", "中果皮", "桃核"], "ans": "C", "tag": "", "exp": "桃皮是外果皮，柔軟果肉主要是中果皮。"}, {"num": 86, "q": "种树时为什么要把树根埋进土里？", "opts": ["让根捉迷藏", "防止根晒太阳", "让根睡觉", "让根吸收水分和养分、固定小树"], "ans": "D", "tag": "", "exp": "根在土中可吸收水分和礦物質，並支撐小樹。"}, {"num": 87, "q": "花生的果实长在哪里，所以又叫'落花生'？", "opts": ["高高的枝头", "房顶上", "水面上", "地下土里"], "ans": "D", "tag": "", "exp": "花生授粉後，果針伸入土中，莢果在地下發育。"}, {"num": 88, "q": "青苔让石板路变得滑滑的，下雨天走在上面要怎样？", "opts": ["闭着眼睛走", "快速奔跑", "跳来跳去", "小心慢行"], "ans": "D", "tag": "", "exp": "濕苔蘚會降低鞋底與石板間的摩擦力。"}, {"num": 89, "q": "人们常常要给菜园除草，是因为杂草会和菜苗争抢什么？", "opts": ["阳光和养分", "房子和马路", "玩具和糖果", "书本和铅笔"], "ans": "A", "tag": "", "exp": "雜草可遮擋光線，並與菜苗競爭水分和養分。"}, {"num": 90, "q": "会飞的'小蒲公英'实际上是蒲公英的什么？", "opts": ["花瓣", "树根", "叶子", "果实"], "ans": "D", "tag": "", "exp": "帶冠毛飛散的是蒲公英的果實，種子包在果實裏。"}, {"num": 91, "q": "植物一般由哪几部分组成？", "opts": ["花瓣、土壤和雨水", "头、手、脚和身体", "树皮、年轮和树叶", "根、茎、叶、花、果实和种子"], "ans": "D", "tag": "", "exp": "常見的開花植物具有根、莖、葉等器官，並可形成花、果實與種子。"}, {"num": 92, "q": "讲义建议邀请喜欢吃荔枝的家人或朋友做什么？", "opts": ["做算术题", "比赛跑步", "一起画画", "进行访谈"], "ans": "D", "tag": "", "exp": "講義建議做訪談，以了解親友選購和食用荔枝的經驗。"}, {"num": 93, "q": "蒲公英靠风、椰子靠水传播种子，这说明植物传播种子的方式怎样？", "opts": ["完全一样", "多种多样", "只有一种", "全靠汽车"], "ans": "B", "tag": "", "exp": "植物可利用風、水、動物或果實彈力等方式散播。"}, {"num": 94, "q": "剥开荔枝红红的壳，里面白色半透明的部分是什么？", "opts": ["种子", "果肉", "叶子", "果皮"], "ans": "B", "tag": "", "exp": "荔枝白色半透明的可食部分通常稱為果肉，植物學上是假種皮。"}, {"num": 95, "q": "花的繁殖器官是什么？", "opts": ["花萼", "叶子", "花瓣", "花蕊"], "ans": "D", "tag": "", "exp": "雄蕊產生花粉，雌蕊包含胚珠，兩者合稱花蕊。"}, {"num": 96, "q": "秋天，银杏叶会变成什么颜色？", "opts": ["黑色", "紫色", "蓝色", "金黄色"], "ans": "D", "tag": "", "exp": "銀杏葉在秋季葉綠素減少後顯出金黃色。"}, {"num": 97, "q": "榕树生命力顽强，大多生长在我国的哪里？", "opts": ["北方", "南方", "高原", "沙漠"], "ans": "B", "tag": "", "exp": "榕樹喜較溫暖的環境，在中國南方常見。"}, {"num": 98, "q": "我们吃的甘蔗，主要吃的是它的什么？", "opts": ["种子", "根", "花", "茎"], "ans": "D", "tag": "", "exp": "甘蔗有節的粗大莖富含糖分。"}, {"num": 99, "q": "根据植物的光照习性，花农伯伯发明了什么种植方法？", "opts": ["海底种花", "冰箱种花", "沙漠种花", "大棚花卉种植"], "ans": "D", "tag": "", "exp": "花卉大棚可調節光照、溫度和濕度等條件。"}, {"num": 100, "q": "荔枝成熟上市时，不同品种成熟的时间怎样？", "opts": ["有先有后", "从不成熟", "完全一样", "同时成熟"], "ans": "A", "tag": "", "exp": "不同荔枝品種的生長週期有差異，因此成熟期有早有晚。"}, {"num": 101, "q": "种子发芽需要水分、空气和适宜的什么？", "opts": ["越多的肥料", "音乐", "温度", "土壤颜色"], "ans": "C", "tag": "", "exp": "種子有水可吸脹、有氧可呼吸，適溫則有利萌發。"}, {"num": 102, "q": "树枝上挂满长须、像老爷爷胡须的大树叫什么？", "opts": ["柳树", "松树", "杨树", "榕树"], "ans": "D", "tag": "", "exp": "長鬚是榕樹從枝幹長出的氣根。"}, {"num": 103, "q": "植物的祖先绿藻最早生活在哪里？", "opts": ["沙漠", "海洋", "高山", "森林"], "ans": "B", "tag": "參考選項", "exp": "按講義配選為海洋。現代研究多將陸生植物祖先與淡水綠藻聯繫起來。"}, {"num": 104, "q": "早开睡莲一般在什么时候绽放？", "opts": ["清晨或中午阳光正好时", "傍晚", "下雨天", "深夜"], "ans": "A", "tag": "", "exp": "講義中的早開睡蓮在日間光線充足時開放。"}, {"num": 105, "q": "做自然笔记时，我们可以把植物的什么记录下来？", "opts": ["哪里买来的", "价格和买卖", "有多少斤重", "形状、颜色等特点"], "ans": "D", "tag": "", "exp": "記錄形狀、顏色等可見特徵，方便日後辨認和比較。"}, {"num": 106, "q": "草莓表面的小点点是它的什么？", "opts": ["灰尘", "虫子", "眼睛", "小小的种子"], "ans": "D", "tag": "", "exp": "小點俗稱種子，嚴格來說是各包一粒種子的瘦果。"}, {"num": 107, "q": "冬天人们给树干刷上白色的石灰水，主要是为了什么？", "opts": ["让树长高", "保护树木、防虫防冻", "只为装饰漂亮", "让树开花"], "ans": "B", "tag": "", "exp": "塗白可減少日夜溫差，也有助管理部分樹幹病蟲害。"}, {"num": 108, "q": "花瓣位于花萼的哪一侧？", "opts": ["内侧", "地下", "外侧", "离花很远"], "ans": "A", "tag": "", "exp": "花萼包在外層，花瓣通常排列在它的內側。"}, {"num": 109, "q": "石榴里面藏着许多红红的、亮晶晶的什么？", "opts": ["糖果", "玻璃珠", "籽", "宝石"], "ans": "C", "tag": "", "exp": "石榴內有許多種子，外面多汁的部分可食。"}, {"num": 110, "q": "榕树顶着风吹雨淋、不怕虫害，说明它的生命力怎样？", "opts": ["非常顽强", "非常脆弱", "容易生病", "很一般"], "ans": "A", "tag": "", "exp": "榕樹能在風吹雨淋等環境下持續生長，顯示適應能力強。"}, {"num": 111, "q": "叶脉中比较粗的部分叫什么？", "opts": ["叶尖", "叶柄", "侧脉", "主脉"], "ans": "D", "tag": "", "exp": "主脈通常位於葉片中央，較其他分枝粗。"}, {"num": 112, "q": "吃苹果时，苹果中间的核里面藏着什么？", "opts": ["沙子", "种子", "虫子", "糖果"], "ans": "B", "tag": "", "exp": "蘋果的果心有種子室，裏面藏著種子。"}, {"num": 113, "q": "含羞草会合拢、向日葵会朝向太阳，说明植物也能对外界做出什么？", "opts": ["跑步", "反应", "大笑", "演讲"], "ans": "B", "tag": "", "exp": "植物能感知外界刺激，並作出開合或朝向等反應。"}, {"num": 114, "q": "收集掉落的植物叶片，可以制作成什么？", "opts": ["树叶衣服", "植物玩具", "叶脉饼干", "叶片标本"], "ans": "D", "tag": "", "exp": "將落葉壓平乾燥，可以保存形狀和葉脈供觀察。"}, {"num": 115, "q": "这句诗表达了苏轼对荔枝怎样的感情？", "opts": ["非常讨厌", "毫不在意", "非常喜爱", "有点害怕"], "ans": "C", "tag": "", "exp": "詩人藉願長住嶺南來表達對荔枝的喜愛。"}, {"num": 116, "q": "给小花浇水，水主要被植物的什么吸收？", "opts": ["叶尖", "果实", "根", "花瓣"], "ans": "C", "tag": "", "exp": "泥土中的水主要由根表面吸收。"}, {"num": 117, "q": "我们炒菜用的花生油来自什么植物？", "opts": ["苹果", "花生", "白菜", "水稻"], "ans": "B", "tag": "", "exp": "花生油是從花生的種仁壓榨或提取所得。"}, {"num": 118, "q": "人们常说'铁树开花'，说明铁树开花是一件怎样的事？", "opts": ["天天发生", "很难得", "不可能", "很容易"], "ans": "B", "tag": "", "exp": "鐵樹長到成熟並遇上合適條件才會形成繁殖構造。"}, {"num": 119, "q": "梅花常在哪个季节冒着寒冷开放？", "opts": ["春天", "夏天", "冬天", "秋天"], "ans": "C", "tag": "", "exp": "許多梅樹在冬末或早春開花，當時仍寒冷。"}, {"num": 120, "q": "有些植物高大，有些矮小；有些粗壮，有些纤细。这说明植物长得怎样？", "opts": ["完全相同", "并不一样", "都很高", "都很矮"], "ans": "B", "tag": "", "exp": "植物的體型和生長方式多樣，既有高大樹木，也有矮小草本。"}, {"num": 121, "q": "植树造林可以给环境带来什么好处？", "opts": ["让空气更清新", "让河水变少", "让土地变沙漠", "让空气更脏"], "ans": "A", "tag": "", "exp": "樹葉可攔截部分懸浮顆粒，樹木也可進行光合作用。"}, {"num": 122, "q": "最早的荔枝栽培记录可以追溯到什么时候？", "opts": ["唐朝", "上世纪", "去年", "公元前2 世纪"], "ans": "D", "tag": "參考選項", "exp": "講義以公元前二世紀的栽培記錄說明歷史悠久。"}, {"num": 123, "q": "白菜、萝卜、黄瓜属于我们餐桌上的哪一类？", "opts": ["花朵", "蔬菜", "水果", "树木"], "ans": "B", "tag": "", "exp": "白菜、蘿蔔和黃瓜在飲食分類中都常作蔬菜。"}, {"num": 124, "q": "西瓜里一颗颗黑黑的西瓜籽是它的什么？", "opts": ["果皮", "叶子", "果肉", "种子"], "ans": "D", "tag": "", "exp": "成熟的西瓜籽是種子，遇合適條件能發芽。"}, {"num": 125, "q": "植物和动物一样，都是怎样的生物？", "opts": ["没有生命的", "会说话的", "有生命的", "会跑步的"], "ans": "C", "tag": "", "exp": "植物會生長、呼吸及繁殖，具有生命特徵。"}, {"num": 126, "q": "到了秋天，枫叶常常变成什么颜色？", "opts": ["银色", "红色", "白色", "黑色"], "ans": "B", "tag": "", "exp": "部分楓樹葉在秋季累積花青素而轉紅。"}, {"num": 127, "q": "荔枝通常在哪个季节开花？", "opts": ["冬季", "春季", "秋季", "夏季"], "ans": "B", "tag": "", "exp": "荔枝通常在春季開花，果實在暖季成熟。"}, {"num": 128, "q": "王莲的叶子又大又圆，像什么浮在水面上？", "opts": ["细绳子", "小针尖", "大盘子", "羽毛"], "ans": "C", "tag": "", "exp": "王蓮的圓葉寬大且邊緣上翹，外形像盤子。"}, {"num": 129, "q": "叶片上粗细不一的'线条'叫什么？", "opts": ["树皮", "叶脉", "叶柄", "叶尖"], "ans": "B", "tag": "", "exp": "葉脈內有輸導組織，也有支撐葉片的作用。"}, {"num": 130, "q": "我们吃的米饭来自哪种植物？", "opts": ["小麦", "高粱", "水稻", "玉米"], "ans": "C", "tag": "", "exp": "米是水稻籽粒去殼加工所得。"}, {"num": 131, "q": "猪笼草用什么形状的'小笼子'来捕捉虫子？", "opts": ["平板", "圆球", "方形盒子", "瓶子状"], "ans": "D", "tag": "", "exp": "豬籠草的葉形成瓶狀捕蟲籠，底部有消化液。"}, {"num": 132, "q": "秋天，蒲公英的孩子们乘着什么飞向远方安家？", "opts": ["汽车", "小鸟", "风儿", "流水"], "ans": "C", "tag": "", "exp": "白色冠毛能增加阻力，使果實隨風移動。"}, {"num": 133, "q": "校园里给植物挂上写有名字的小牌子，是为了帮助大家什么？", "opts": ["认识植物", "装饰花盆", "捉迷藏", "比赛"], "ans": "A", "tag": "", "exp": "標牌提供植物名稱，能幫助觀察者辨認種類。"}, {"num": 134, "q": "桂花盛开时，人们常常能闻到什么？", "opts": ["辣辣的味道", "刺鼻的臭味", "苦苦的药味", "甜甜的香味"], "ans": "D", "tag": "", "exp": "桂花會釋放芳香物質，開花時可聞到甜香。"}, {"num": 135, "q": "野外颜色鲜艳的蘑菇，我们应该怎样对待？", "opts": ["用手乱摸", "马上吃掉", "带回家煮汤", "警惕它可能有毒"], "ans": "D", "tag": "", "exp": "野生菇是否有毒不能憑顏色判斷，應避免採食。"}, {"num": 136, "q": "下列哪个地方最难发现植物的身影？", "opts": ["小道间", "马路旁", "庭院里", "极端寒冷的冰原深处"], "ans": "D", "tag": "", "exp": "冰原深處缺乏液態水，低溫也限制植物生長。"}, {"num": 137, "q": "竹子的茎一节一节，中间大多是什么样的？", "opts": ["实心如铁", "装满沙子", "装满清水", "空心的"], "ans": "D", "tag": "", "exp": "多數竹稈每節之間中空，節的位置有隔膜。"}, {"num": 138, "q": "荔枝喜欢生长在什么样的环境中？", "opts": ["深海海底", "寒冷阴暗", "冰雪覆盖", "温度高、阳光充足"], "ans": "D", "tag": "", "exp": "荔枝喜較高溫度及充足光照。"}, {"num": 139, "q": "果实里的种子落在合适的地方，可能长成什么？", "opts": ["小河", "云朵", "新的植物", "石头"], "ans": "C", "tag": "", "exp": "成熟種子在適合的水分、氧氣及溫度下可萌發。"}, {"num": 140, "q": "植物的根大多长在什么地方？", "opts": ["树梢上", "花朵里", "地下土壤里", "云朵上"], "ans": "C", "tag": "", "exp": "大多數植物的根長在泥土中，能吸水並固定植株。"}, {"num": 141, "q": "榕树的树干（'身体'）是什么颜色的？", "opts": ["棕色", "红色", "绿色", "蓝色"], "ans": "A", "tag": "參考選項", "exp": "講義把榕樹的樹幹描述為棕色。"}, {"num": 142, "q": "银杏树的叶子像一把把小什么？", "opts": ["扇子", "剪刀", "勺子", "雨伞"], "ans": "A", "tag": "", "exp": "銀杏葉上寬下窄，外形像展開的小扇子。"}, {"num": 143, "q": "仙人掌身上的'刺'其实是它的什么变的？", "opts": ["根", "叶子", "花", "果实"], "ans": "B", "tag": "", "exp": "仙人掌的刺是變態葉，可減少葉片失水。"}, {"num": 144, "q": "含羞草被轻轻一碰，它的叶子会怎样？", "opts": ["开出花朵", "合拢起来", "全部掉落", "变成红色"], "ans": "B", "tag": "", "exp": "觸碰令葉枕內水分迅速轉移，小葉便會合攏。"}, {"num": 145, "q": "讲义希望我们像榕树一样怎样，才能更好地茁壮成长？", "opts": ["勇敢、坚强", "骄傲、自大", "懒惰、胆小", "爱哭、怕事"], "ans": "A", "tag": "", "exp": "講義以榕樹耐受風吹雨打，比喻勇敢和堅強。"}, {"num": 146, "q": "讲义建议选择一种喜欢的本地水果，画出它的什么？", "opts": ["广告画", "包装盒", "内部结构", "价格标签"], "ans": "C", "tag": "", "exp": "切開水果後畫出果皮、果肉和種子等內部構造，可記錄觀察。"}, {"num": 147, "q": "成熟期的榴莲会怎样，好让动物帮它传播果实？", "opts": ["越长越硬", "自动裂开", "钻进土里", "飞上天空"], "ans": "B", "tag": "", "exp": "熟果裂開後，動物較容易吃到果肉，並可能帶走種子。"}, {"num": 148, "q": "睡莲时开时闭，主要是受什么变化的影响？", "opts": ["声音", "光照", "地震", "气味"], "ans": "B", "tag": "", "exp": "按講義所述，睡蓮會隨日間光照變化開合。"}, {"num": 149, "q": "牵牛花的茎会绕着竹竿怎样生长？", "opts": ["钻入地下", "漂在水上", "缠绕向上", "笔直不动"], "ans": "C", "tag": "", "exp": "牽牛花是纏繞植物，茎會繞著支撐物向上長。"}, {"num": 150, "q": "荔枝是我国哪个地区的特色水果？", "opts": ["广东", "西藏", "新疆", "黑龙江"], "ans": "A", "tag": "", "exp": "廣東氣候溫暖，是中國荔枝的重要產區。"}, {"num": 151, "q": "果实成熟后颜色鲜艳、味道香甜，常常是为了吸引谁？", "opts": ["大石头", "闪电", "动物来取食、帮助传播种子", "雨水"], "ans": "C", "tag": "", "exp": "鮮豔和香甜能吸引動物，有些種子會被帶走或隨糞便排出。"}, {"num": 152, "q": "科学课上用放大镜观察叶片，是为了看清叶片上的什么？", "opts": ["虫子窝", "细小的结构", "颜色有没有变没", "有没有糖果"], "ans": "B", "tag": "", "exp": "放大鏡可放大葉脈、絨毛等微小構造。"}, {"num": 153, "q": "柳树的枝条长长的、软软的，常常怎样垂下来？", "opts": ["横着伸", "卷成球", "向下垂", "向上笔直"], "ans": "C", "tag": "", "exp": "垂柳枝條柔軟而細長，常向下垂。"}, {"num": 154, "q": "讲义中提到的本地水果有葡萄、李子和什么？", "opts": ["荔枝", "香蕉", "西瓜", "苹果"], "ans": "?", "tag": "待核對", "exp": "以原講義列舉的水果為準；有關主題包含荔枝，但不足以確認這組列舉。"}, {"num": 155, "q": "叶子的顶部叫什么？", "opts": ["树根", "叶柄", "叶尖", "叶脉"], "ans": "C", "tag": "", "exp": "葉尖是葉片遠離葉柄的一端。"}, {"num": 156, "q": "仙人掌长满刺、茎肥厚多水，说明它适合生长在哪里？", "opts": ["池塘里", "冰川上", "干旱的沙漠", "雨林深处"], "ans": "C", "tag": "", "exp": "肥厚的茎能儲水，刺可減少失水，有利適應乾旱。"}, {"num": 157, "q": "春天播种前，农民伯伯常常先把土地怎样？", "opts": ["浇上滚水", "翻松", "铺上玻璃", "撒满盐"], "ans": "B", "tag": "", "exp": "翻鬆土壤能讓水與空氣較易進入，也便於根伸展。"}, {"num": 158, "q": "竖着看，榕树大约有多高？", "opts": ["一层楼高", "一百层楼高", "五六层楼高", "和小草一样高"], "ans": "C", "tag": "參考選項", "exp": "講義用五六層樓的高度比喻所描述的大榕樹。"}, {"num": 159, "q": "叶绿体吸收阳光、空气和水分，并为它们提供了什么？", "opts": ["香甜的气味", "漂亮的颜色", "反应场所", "休息的床"], "ans": "C", "tag": "", "exp": "光合作用的反應在葉綠體內進行。"}, {"num": 160, "q": "榴莲外壳长满尖刺，主要是为了避免什么？", "opts": ["成熟前被动物吃掉", "下雨被淋湿", "被大风吹走", "被太阳晒到"], "ans": "A", "tag": "", "exp": "果殼尖刺可阻礙動物在果實未熟時取食。"}, {"num": 161, "q": "观察一种花时，可以和家人、同学讨论它的开花时间和什么？", "opts": ["价格", "重量", "开花持续时间", "名字的笔画"], "ans": "C", "tag": "", "exp": "記錄何時開花及花維持多久，可比較不同植物的花期。"}, {"num": 162, "q": "每年几月到几月，不同品种的荔枝先后成熟上市？", "opts": ["5 月到9 月", "1 月到2 月", "10 月到12 月", "11 月到1 月"], "ans": "A", "tag": "參考選項", "exp": "按講義，早熟至晚熟荔枝的上市期約跨五月至九月。"}, {"num": 163, "q": "椰子果核内的椰子肉和椰子汁有什么作用？", "opts": ["发出好听的声音", "给人做玩具", "让椰子更硬", "为椰子种子的生长提供养分"], "ans": "D", "tag": "", "exp": "椰肉和椰水都是胚乳，能為胚提供養分。"}, {"num": 164, "q": "花儿五颜六色，主要是因为花儿体内含有不同的什么？", "opts": ["色素", "空气", "土壤", "水分"], "ans": "A", "tag": "", "exp": "花青素、類胡蘿蔔素等色素使花瓣呈現不同顏色。"}, {"num": 165, "q": "在公园里看到漂亮的花朵，我们应该怎样做？", "opts": ["欣赏而不采摘", "踩踏花坛", "连根拔起", "全部摘回家"], "ans": "A", "tag": "", "exp": "留花在原處可避免損傷植物，也讓其他遊人欣賞。"}, {"num": 166, "q": "松树的叶子细细长长，像什么？", "opts": ["荷叶", "手掌", "扇子", "针"], "ans": "D", "tag": "", "exp": "松樹的葉狹長尖細，稱為針葉。"}, {"num": 167, "q": "叶绿体吸收阳光、空气和水分并产生氧气的过程叫什么？", "opts": ["蒸发作用", "睡眠作用", "光合作用", "呼吸作用"], "ans": "C", "tag": "", "exp": "葉綠體利用光能，以水和二氧化碳製造有機物並釋放氧氣。"}, {"num": 168, "q": "花粉通过什么进入子房？", "opts": ["叶脉", "花柱", "花瓣", "花萼"], "ans": "B", "tag": "", "exp": "花粉落在柱頭萌發，花粉管沿花柱伸入子房。"}, {"num": 169, "q": "大棚花卉种植提高了花卉的什么？", "opts": ["生长速度和产量", "花瓣硬度", "颜色数量", "香味浓度"], "ans": "A", "tag": "", "exp": "大棚可提供適宜生長條件，從而加快生長並提高產量。"}, {"num": 170, "q": "地球上除了极端寒冷的地方，只要有什么，就能发现植物的身影？", "opts": ["汽车和马路", "阳光和水", "黄金和宝石", "高楼和桥梁"], "ans": "B", "tag": "", "exp": "陽光是光合作用所需的能量來源，水也是植物生長的重要條件。"}, {"num": 171, "q": "讲义在讲花的结构时，提到了哪种花？", "opts": ["牡丹花", "菊花", "木棉花", "梅花"], "ans": "?", "tag": "待核對", "exp": "多種花都可供觀察花萼、花瓣與花蕊；題目指定講義例子，須核原文。"}, {"num": 172, "q": "在自然界，人类已知的植物大约有多少种？", "opts": ["400 种", "4000 万种", "40 万种", "4 万种"], "ans": "C", "tag": "", "exp": "已知植物物種數約為數十萬，四十萬是題目的概數。"}, {"num": 173, "q": "桃子的果皮可以分为几部分？", "opts": ["三部分", "两部分", "一部分", "五部分"], "ans": "A", "tag": "", "exp": "果皮可分外果皮、中果皮和內果皮三層。"}, {"num": 174, "q": "把叶片连在枝条上、像小柄一样的结构叫什么？", "opts": ["叶柄", "侧脉", "叶尖", "主脉"], "ans": "A", "tag": "", "exp": "葉柄把葉片接到枝條上，支撐葉片。"}, {"num": 175, "q": "大熊猫最喜欢吃的植物是什么？", "opts": ["牡丹", "玫瑰", "水稻", "竹子"], "ans": "D", "tag": "", "exp": "竹葉、竹稈和竹筍是大熊貓的主要食物。"}, {"num": 176, "q": "观察植物叶片时，可以通过哪些方法来了解植物？", "opts": ["看、听、闻、摸", "只摸", "只闻", "只看"], "ans": "A", "tag": "", "exp": "可用多種感官觀察形態、氣味和質地等特徵。"}, {"num": 177, "q": "把一盆花长期放在完全黑暗的柜子里，它最可能会怎样？", "opts": ["开更多花", "变成大树", "长得不好甚至枯萎", "长得更快"], "ans": "C", "tag": "", "exp": "長期缺光會令光合作用不足，植物可能衰弱枯萎。"}, {"num": 178, "q": "土豆（马铃薯）主要吃的是植物的哪个部分？", "opts": ["地下茎", "根", "花", "种子"], "ans": "A", "tag": "", "exp": "馬鈴薯是膨大的地下塊莖，表面芽眼能萌生新枝。"}, {"num": 179, "q": "植物的生命史比动物的生命史怎样？", "opts": ["短得多", "无法比较", "长得多", "完全一样"], "ans": "B", "tag": "", "exp": "植物與動物壽命均受物種及環境影響，無法一概說哪一類較長。如果是講義段落理解題，宜補上該段。"}, {"num": 180, "q": "捕蝇草、猪笼草这类植物特别的地方是它们会什么？", "opts": ["唱歌", "发光", "捕捉小虫", "跑步"], "ans": "C", "tag": "", "exp": "捕蠅草以葉夾捕蟲，豬籠草以瓶狀葉捕蟲。"}, {"num": 181, "q": "荔枝和龙眼都主要生长在我国南方，因为它们都喜欢什么？", "opts": ["干旱的沙漠", "严寒的天气", "高山的冰雪", "温暖的气候"], "ans": "D", "tag": "", "exp": "荔枝與龍眼都喜溫暖，較適合在南方栽培。"}, {"num": 182, "q": "下列哪种说法是正确的？", "opts": ["植物会到处跑", "植物不需要水", "植物不是生物", "植物和动物一样有生命"], "ans": "D", "tag": "", "exp": "會生長、呼吸和繁殖都是植物有生命的表現。"}, {"num": 183, "q": "我们平时吃桃子，主要吃的是桃子的哪部分？", "opts": ["果皮部分", "叶子", "桃核硬壳", "种子"], "ans": "A", "tag": "", "exp": "可食的桃皮與桃肉分別屬於外果皮和中果皮。"}, {"num": 184, "q": "秋天到了，许多树木的叶子会怎样？", "opts": ["永远碧绿", "变黄飘落", "长成果实", "开出红花"], "ans": "B", "tag": "", "exp": "許多落葉樹在秋季分解葉綠素，葉片轉色後脫落。"}, {"num": 185, "q": "爬山虎能爬上墙，靠的是茎上小小的什么？", "opts": ["翅膀", "钩子手", "轮子", "吸盘"], "ans": "D", "tag": "", "exp": "爬山虎的卷鬚末端有吸盤，可附在牆面。"}, {"num": 186, "q": "桃子的果皮分为外果皮、中果皮和什么？", "opts": ["甜果皮", "硬果皮", "内果皮", "软果皮"], "ans": "C", "tag": "", "exp": "最裏層是內果皮，在桃中會形成硬殼。"}, {"num": 187, "q": "叶绿体吸收阳光、空气和水分，最后产生什么？", "opts": ["糖分", "氧气", "泥土", "二氧化碳"], "ans": "A/B", "tag": "題目勘誤", "exp": "光合作用製造糖等有機物，也同時釋放氧氣。若題目改問釋出哪種氣體，才可只選 B。"}, {"num": 188, "q": "在环境变化的影响下，荔枝逐渐分化出怎样的品种？", "opts": ["会发光的", "不同成熟期的", "会走路的", "不同颜色叶子的"], "ans": "B", "tag": "", "exp": "不同環境與栽培選擇形成早熟、中熟和晚熟品種。"}, {"num": 189, "q": "一年四季，我们总能收获不同的什么？", "opts": ["星星", "雪花", "彩虹", "植物果实"], "ans": "D", "tag": "", "exp": "不同植物有不同結果期，因此各季節可收穫不同果實。"}, {"num": 190, "q": "我国的植树节在哪个季节？", "opts": ["春天", "冬天", "夏天", "秋天"], "ans": "A", "tag": "", "exp": "中國植樹節在三月十二日，屬於春季。"}, {"num": 191, "q": "花最明显的部分是什么？", "opts": ["子房", "花瓣", "花萼", "花柱"], "ans": "B", "tag": "", "exp": "花瓣通常較大或色彩醒目，是最易看到的部位。"}, {"num": 192, "q": "讲义中说，我们常能在哪里见到植物？", "opts": ["只有沙漠里", "只有高山上", "只有大海里", "马路旁、小道间、庭院里"], "ans": "D", "tag": "", "exp": "道路旁、小徑和庭院都是平日可見植物的地方。"}, {"num": 193, "q": "樱桃和桃子的果实里面都有一颗硬硬的什么？", "opts": ["铁球", "核", "玻璃", "冰块"], "ans": "B", "tag": "", "exp": "櫻桃和桃子都屬核果，內果皮硬化成核。"}, {"num": 194, "q": "后来，绿藻从海洋里悄悄登上了哪里？", "opts": ["冰川", "云朵", "陆地", "月亮"], "ans": "C", "tag": "", "exp": "講義以登上陸地形容植物祖先演化出適應陸地的特徵。"}];
+
+var STORAGE_KEY = "sci_quiz_" + CHAPTER_ID + "_v1";
+var state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"records":{},"wrong":{},"lastNum":null}');
+var activeList = [];
+var curIdx = 0;
+var isSeqAll = false;
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function renderHome() {
+  var total = QUESTIONS.length;
+  var done = 0, correct = 0, wrongCnt = Object.keys(state.wrong).length;
+  QUESTIONS.forEach(function(q) {
+    var r = state.records[q.num];
+    if (r) {
+      done++;
+      if (r.ok) correct++;
+    }
+  });
+  document.getElementById("totalCount").textContent = total;
+  document.getElementById("statDone").textContent = done;
+  document.getElementById("statAcc").textContent = done ? Math.round(correct * 100 / done) + "%" : "0%";
+  document.getElementById("statWrong").textContent = wrongCnt;
+  document.getElementById("wrongPill").textContent = wrongCnt + " 題";
+  document.getElementById("progFill").style.width = (total ? Math.round(done * 100 / total) : 0) + "%";
+
+  if (state.lastNum) {
+    document.getElementById("resumeDesc").textContent = "上次練到原卷第 " + state.lastNum + " 題，點擊繼續";
+  } else {
+    document.getElementById("resumeDesc").textContent = "共 " + total + " 題，按原卷順序逐題練習";
+  }
+
+  var grid = document.getElementById("groupGrid");
+  grid.innerHTML = "";
+  var chunkSize = 50;
+  for (var start = 0; start < total; start += chunkSize) {
+    (function(sIdx) {
+      var slice = QUESTIONS.slice(sIdx, sIdx + chunkSize);
+      var firstNum = slice[0].num;
+      var lastNum = slice[slice.length - 1].num;
+      var gDone = 0;
+      slice.forEach(function(q) { if (state.records[q.num]) gDone++; });
+      var btn = document.createElement("button");
+      btn.className = "group-btn";
+      btn.innerHTML =
+        '<div class="gb-name">第 ' + firstNum + '–' + lastNum + ' 題</div>' +
+        '<div class="gb-prog">已完成 ' + gDone + ' / ' + slice.length + ' 題</div>';
+      btn.onclick = function() {
+        isSeqAll = false;
+        activeList = slice;
+        curIdx = 0;
+        openQuiz();
+      };
+      grid.appendChild(btn);
+    })(start);
+  }
+}
+
+function startAllSeq() {
+  isSeqAll = true;
+  activeList = QUESTIONS.slice();
+  curIdx = 0;
+  if (state.lastNum) {
+    for (var i = 0; i < activeList.length; i++) {
+      if (activeList[i].num === state.lastNum) { curIdx = i; break; }
+    }
+  }
+  openQuiz();
+}
+
+function startRandom20() {
+  isSeqAll = false;
+  var pool = QUESTIONS.slice();
+  for (var i = pool.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  activeList = pool.slice(0, 20);
+  curIdx = 0;
+  openQuiz();
+}
+
+function startWrongOnly() {
+  isSeqAll = false;
+  var pool = QUESTIONS.filter(function(q) { return !!state.wrong[q.num]; });
+  if (!pool.length) {
+    alert("太棒了！本章節目前沒有錯題！");
+    return;
+  }
+  activeList = pool;
+  curIdx = 0;
+  openQuiz();
+}
+
+function openQuiz() {
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("quizView").style.display = "block";
+  document.getElementById("navBar").style.display = "flex";
+  document.getElementById("btnBack").style.display = "inline-block";
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var q = activeList[curIdx];
+  if (isSeqAll) {
+    state.lastNum = q.num;
+    saveState();
+  }
+  var letters = ["A", "B", "C", "D"];
+  document.getElementById("qProgress").textContent = "進度：第 " + (curIdx + 1) + " / " + activeList.length + " 題";
+  var tagHtml = q.tag ? '<span class="tag-warn">' + q.tag + '</span>' : '';
+  document.getElementById("qOrigNum").innerHTML = "原卷第 " + q.num + " 題" + tagHtml;
+  document.getElementById("qText").textContent = q.num + ". " + q.q;
+
+  var optList = document.getElementById("optList");
+  optList.innerHTML = "";
+  var expBox = document.getElementById("expBox");
+  expBox.className = "exp-box";
+
+  q.opts.forEach(function(optText, i) {
+    var letChar = letters[i];
+    var btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.innerHTML = '<span class="opt-letter">' + letChar + '</span><span>' + optText + '</span>';
+    btn.onclick = function() { selectOption(letChar); };
+    optList.appendChild(btn);
+  });
+}
+
+function selectOption(chosen) {
+  var q = activeList[curIdx];
+  var letters = ["A", "B", "C", "D"];
+  var btns = document.getElementById("optList").children;
+  var validAnswers = q.ans.split("/");
+  var isUnknown = (q.ans === "?");
+  var isOk = isUnknown || (validAnswers.indexOf(chosen) !== -1);
+
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].disabled = true;
+    var l = letters[i];
+    if (!isUnknown && validAnswers.indexOf(l) !== -1) {
+      btns[i].classList.add("correct");
+    } else if (l === chosen && !isOk) {
+      btns[i].classList.add("wrong");
+    }
+  }
+
+  state.records[q.num] = { ok: isOk };
+  if (!isOk) {
+    state.wrong[q.num] = true;
+  } else {
+    delete state.wrong[q.num];
+  }
+  saveState();
+
+  var expBox = document.getElementById("expBox");
+  expBox.className = "exp-box show" + (isOk ? "" : " wrong-exp");
+  document.getElementById("expAns").textContent = isUnknown
+    ? "本題原卷標註「待核對（暫無唯一選項）」"
+    : (isOk ? "✓ 答對了！正確答案：" + q.ans : "✗ 答錯了，正確答案是：" + q.ans);
+  document.getElementById("expText").textContent = "解析：" + (q.exp || "無");
+}
+
+function prevQ() {
+  if (curIdx > 0) { curIdx--; renderQuestion(); window.scrollTo(0, 0); }
+}
+function nextQ() {
+  if (curIdx < activeList.length - 1) { curIdx++; renderQuestion(); window.scrollTo(0, 0); }
+  else { alert("已完成本組練習！"); goHome(); }
+}
+
+function openSheet() {
+  var grid = document.getElementById("numGrid");
+  grid.innerHTML = "";
+  activeList.forEach(function(q, idx) {
+    var b = document.createElement("button");
+    var cls = "num-cell";
+    var r = state.records[q.num];
+    if (r) cls += r.ok ? " ok" : " err";
+    if (idx === curIdx) cls += " cur";
+    b.className = cls;
+    b.textContent = q.num;
+    b.onclick = function() {
+      curIdx = idx;
+      document.getElementById("sheetModal").classList.remove("show");
+      renderQuestion();
+      window.scrollTo(0, 0);
+    };
+    grid.appendChild(b);
+  });
+  document.getElementById("sheetModal").classList.add("show");
+}
+
+function closeSheet(e) {
+  if (e.target.id === "sheetModal") {
+    document.getElementById("sheetModal").classList.remove("show");
+  }
+}
+
+function resetProgress() {
+  if (confirm("確定要清除本章節所有答題進度與錯題紀錄嗎？")) {
+    state = { records: {}, wrong: {}, lastNum: null };
+    saveState();
+    renderHome();
+  }
+}
+
+function goHome() {
+  document.getElementById("homeView").style.display = "block";
+  document.getElementById("quizView").style.display = "none";
+  document.getElementById("navBar").style.display = "none";
+  document.getElementById("btnBack").style.display = "none";
+  renderHome();
+  window.scrollTo(0, 0);
+}
+
+renderHome();
+</script>
+</body>
+</html>

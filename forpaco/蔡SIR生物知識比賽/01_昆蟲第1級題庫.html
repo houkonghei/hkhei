@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>地球科學知識競賽｜第一章：昆蟲 第1級</title>
+<style>
+  :root {
+    --primary: #d97706;
+    --primary-dark: #b45309;
+    --primary-light: #fef3c7;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #eef2f5;
+    color: #1e293b;
+    font-family: -apple-system, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .app {
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 20px rgba(0,0,0,0.07);
+  }
+  .topbar {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+  .btn-top {
+    background: rgba(255,255,255,0.22);
+    border: none;
+    color: #fff;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .container { padding: 14px; flex: 1; }
+  .hero-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid #e2e8f0;
+  }
+  .hero-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+  }
+  .hero-sub {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+  .progress-wrap {
+    width: 100%; height: 10px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.25s;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 8px 4px;
+    border: 1px solid #e2e8f0;
+  }
+  .stat-num { font-size: 20px; font-weight: 800; color: var(--primary-dark); }
+  .stat-num.wrong { color: #dc2626; }
+  .stat-label { font-size: 12px; color: #64748b; }
+
+  .sec-heading {
+    font-size: 15px;
+    font-weight: 800;
+    color: #334155;
+    margin: 14px 2px 8px 2px;
+  }
+  .action-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 15px;
+    margin-bottom: 10px;
+    border: 1.5px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .action-card:active { background: #f1f5f9; }
+  .action-card.primary-card {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .ac-title { font-size: 16px; font-weight: 800; color: #0f172a; }
+  .ac-desc { font-size: 13px; color: #475569; margin-top: 2px; }
+  .ac-pill {
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+  .ac-pill.warn { background: #dc2626; }
+  .ac-pill.neutral { background: #475569; }
+
+  .group-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .group-btn {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: left;
+  }
+  .group-btn:active { background: #f1f5f9; }
+  .gb-name { font-size: 15px; font-weight: 800; color: #0f172a; }
+  .gb-prog { font-size: 12px; color: #64748b; margin-top: 3px; }
+
+  .reset-row {
+    text-align: center;
+    margin: 18px 0 10px 0;
+  }
+  .btn-reset {
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    color: #64748b;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  /* Quiz View */
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #475569;
+    font-weight: 700;
+  }
+  .tag-warn {
+    background: #fef3c7;
+    color: #b45309;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-left: 5px;
+  }
+  .q-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 17px 15px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 19px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 15px 0;
+  }
+  .opt-btn {
+    width: 100%;
+    min-height: 54px;
+    text-align: left;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    background: #fff;
+    font-size: 17px;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+  }
+  .opt-letter {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .opt-btn.correct {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #14532d;
+    font-weight: 700;
+  }
+  .opt-btn.correct .opt-letter { background: #16a34a; color: #fff; }
+  .opt-btn.wrong {
+    border-color: #dc2626;
+    background: #fee2e2;
+    color: #7f1d1d;
+  }
+  .opt-btn.wrong .opt-letter { background: #dc2626; color: #fff; }
+
+  .exp-box {
+    background: #f0fdf4;
+    border-left: 4px solid #16a34a;
+    padding: 12px 13px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 15px;
+    color: #1e293b;
+    display: none;
+  }
+  .exp-box.show { display: block; }
+  .exp-box.wrong-exp {
+    background: #fef2f2;
+    border-left-color: #dc2626;
+  }
+  .exp-title { font-weight: 800; color: #15803d; margin-bottom: 4px; }
+  .exp-box.wrong-exp .exp-title { color: #b91c1c; }
+
+  .nav-bar {
+    display: flex;
+    gap: 8px;
+    padding: 11px 13px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    position: sticky;
+    bottom: 0;
+    z-index: 25;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 13px 6px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .nav-prev { background: #e2e8f0; color: #334155; }
+  .nav-card { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; max-width: 92px; font-size: 14px; }
+  .nav-next { background: var(--primary); color: #fff; }
+
+  /* Answer Sheet Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 50;
+    display: none;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-sheet {
+    width: 100%;
+    max-width: 480px;
+    max-height: 78vh;
+    background: #fff;
+    border-radius: 18px 18px 0 0;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-weight: 800;
+    font-size: 17px;
+  }
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    overflow-y: auto;
+    padding-bottom: 12px;
+  }
+  .num-cell {
+    height: 40px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    color: #334155;
+  }
+  .num-cell.ok { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+  .num-cell.err { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+  .num-cell.cur { box-shadow: 0 0 0 2.5px var(--primary); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1 id="headerTitle">第一章：昆蟲 第1級</h1>
+    <button class="btn-top" id="btnBack" style="display:none" onclick="goHome()">返回目錄</button>
+  </div>
+
+  <div class="container" id="homeView">
+    <div class="hero-card">
+      <div class="hero-title">第一章：昆蟲 第1級（完整題庫）</div>
+      <div class="hero-sub">來源檔案：昆蟲_第1級.pdf｜共 <strong id="totalCount">0</strong> 題</div>
+      <div class="progress-wrap"><div class="progress-fill" id="progFill"></div></div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statDone">0</div>
+          <div class="stat-label">已練習題數</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statAcc">0%</div>
+          <div class="stat-label">正確率</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num wrong" id="statWrong">0</div>
+          <div class="stat-label">錯題數</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-heading">快速練習模式</div>
+    <div class="action-card primary-card" onclick="startAllSeq()">
+      <div>
+        <div class="ac-title">全章順序刷題（續練上次進度）</div>
+        <div class="ac-desc" id="resumeDesc">從第 1 題開始逐題練習</div>
+      </div>
+      <span class="ac-pill">開始</span>
+    </div>
+
+    <div class="action-card" onclick="startRandom20()">
+      <div>
+        <div class="ac-title">隨機模擬測驗（每次 20 題）</div>
+        <div class="ac-desc">打亂題目順序，模擬比賽臨場抽考</div>
+      </div>
+      <span class="ac-pill neutral">抽測</span>
+    </div>
+
+    <div class="action-card" onclick="startWrongOnly()">
+      <div>
+        <div class="ac-title">錯題本專項重練</div>
+        <div class="ac-desc">集中攻克答錯過的題目，答對自動移除</div>
+      </div>
+      <span class="ac-pill warn" id="wrongPill">0 題</span>
+    </div>
+
+    <div class="sec-heading">分組輕鬆練（每組約 50 題）</div>
+    <div class="group-grid" id="groupGrid"></div>
+
+    <div class="reset-row">
+      <button class="btn-reset" onclick="resetProgress()">清除本章節練習紀錄</button>
+    </div>
+  </div>
+
+  <div class="container" id="quizView" style="display:none">
+    <div class="quiz-meta">
+      <span id="qProgress">第 1 / 1 題</span>
+      <span id="qOrigNum">原卷第 1 題</span>
+    </div>
+    <div class="q-box">
+      <p class="q-text" id="qText"></p>
+      <div id="optList"></div>
+      <div class="exp-box" id="expBox">
+        <div class="exp-title" id="expAns"></div>
+        <div id="expText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar" id="navBar" style="display:none">
+    <button class="nav-btn nav-prev" onclick="prevQ()">上一題</button>
+    <button class="nav-btn nav-card" onclick="openSheet()">題號表</button>
+    <button class="nav-btn nav-next" onclick="nextQ()">下一題</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="sheetModal" onclick="closeSheet(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span>點擊題號快速跳轉</span>
+      <button class="btn-reset" onclick="document.getElementById('sheetModal').classList.remove('show')">關閉</button>
+    </div>
+    <div class="num-grid" id="numGrid"></div>
+  </div>
+</div>
+
+<script>
+var CHAPTER_ID = "insect_01";
+var QUESTIONS = [{"num": 1, "q": "蝴蝶喜欢什么样的天气出来活动？", "opts": ["晴朗暖和", "下大雪", "下大雨", "刮大风"], "ans": "A", "tag": "", "exp": "晴暖時蝴蝶較易維持飛行所需的體溫。"}, {"num": 2, "q": "想观察萤火虫，最好选什么时候？", "opts": ["清晨", "晴朗的夜晚", "中午", "下雨的中午"], "ans": "B", "tag": "", "exp": "許多螢火蟲在夜間發光，無雨時也較便於觀察。"}, {"num": 3, "q": "蜜蜂是哪一类昆虫？", "opts": ["不会飞的昆虫", "独来独往的昆虫", "有社会性的昆虫", "水生昆虫"], "ans": "C", "tag": "", "exp": "蜜蜂群體中有蜂王、工蜂和雄蜂，成員有分工。"}, {"num": 4, "q": "蛹成熟以后，会发生什么？", "opts": ["一直睡觉", "变成石头", "蝴蝶破壳钻出来", "变成树叶"], "ans": "C", "tag": "", "exp": "成蝶發育完成後會從蛹殼羽化出來。"}, {"num": 5, "q": "一些珍贵的蝴蝶会被制成什么用来展览？", "opts": ["衣服", "食物", "标本", "玩具"], "ans": "C", "tag": "", "exp": "妥善製成標本可保存翅形和花紋供觀察。"}, {"num": 6, "q": "大多数飞蛾翅膀的颜色比蝴蝶怎么样？", "opts": ["更鲜艳", "全是红色", "比较暗淡", "全是金色"], "ans": "C", "tag": "", "exp": "許多蛾的翅色較低調，有助停棲時融入背景，也有色彩鮮豔的蛾。"}, {"num": 7, "q": "萤火虫的幼虫会发光吗？", "opts": ["只有一只会", "会", "从来没人见过", "不会"], "ans": "B", "tag": "", "exp": "許多螢火蟲幼蟲有發光器，可發光警示捕食者。"}, {"num": 8, "q": "蝴蝶一般在白天还是夜晚活动？", "opts": ["凌晨", "半夜", "白天", "夜晚"], "ans": "C", "tag": "", "exp": "多數蝴蝶在白天飛行、訪花與尋找配偶。"}, {"num": 9, "q": "法布尔除了《昆虫记》，还写过什么书？", "opts": ["《论语》", "《海底两万里》", "《格林童话》", "《自然科学史》"], "ans": "D", "tag": "", "exp": "這是題庫列出的法布爾著作名稱，中文譯名可因版本不同而異。"}, {"num": 10, "q": "在野外看到萤火虫，我们应该怎么做？", "opts": ["用脚踩", "不捕捉它们", "抓回家养", "用水泼"], "ans": "B", "tag": "", "exp": "在原地安靜觀察能避免驚擾或破壞棲地。"}, {"num": 11, "q": "蜂蜜经常被人们用来做什么？", "opts": ["泡水喝、做甜点", "洗衣服", "当颜料画画", "做肥皂"], "ans": "A", "tag": "", "exp": "蜂蜜含糖且味甜，常用於飲品和烘焙。"}, {"num": 12, "q": "萤火虫一般在什么季节的夜晚容易看到？", "opts": ["夏天", "春天", "秋天", "冬天"], "ans": "A", "tag": "", "exp": "許多螢火蟲在溫暖的夏季夜晚活動，季節仍因物種和地區而異。"}, {"num": 13, "q": "一些种类的蜻蜓能跨越什么进行迁徙？", "opts": ["马路", "大洋", "花园", "小溪"], "ans": "B", "tag": "", "exp": "部分蜻蜓可藉適合的風越過大片海面遷徙。"}, {"num": 14, "q": "屎壳郎的身体是什么颜色？", "opts": ["红色", "黑色", "绿色", "黄色"], "ans": "B", "tag": "", "exp": "題庫描述黑色的糞金龜，其他種類亦有金屬光澤等色澤。"}, {"num": 15, "q": "周尧的家乡在哪里？", "opts": ["山东兖州", "北京", "广东广州", "浙江鄞县"], "ans": "D", "tag": "", "exp": "中國昆蟲學家周堯的家鄉是浙江鄞縣。"}, {"num": 16, "q": "蜻蜓有什么称号？", "opts": ["跳高冠军", "飞行界的王者", "游泳健将", "歌唱大王"], "ans": "B", "tag": "", "exp": "蜻蜓飛行敏捷，能懸停、急轉和捕捉飛行中的獵物。"}, {"num": 17, "q": "昆虫的身体上一般长着几条腿？", "opts": ["八条", "两条腿", "四条", "六条"], "ans": "D", "tag": "", "exp": "典型昆蟲成蟲胸部有三對足，共六條。"}, {"num": 18, "q": "飞蛾绕着灯飞，说明它认路的本能被什么扰乱了？", "opts": ["灯光", "风声", "花草", "月光"], "ans": "A", "tag": "", "exp": "人工燈光可干擾蛾類在夜間維持正常飛行姿勢。"}, {"num": 19, "q": "赵修复编写的中国第一部蜻蜓分类专著叫什么？", "opts": ["《小池》", "《自然科学史》", "《中国棍腹蜻蜓分类之研究》", "《昆虫记》"], "ans": "C", "tag": "參考選項", "exp": "題庫以趙修復研究棍腹蜻蜓的專著為例。"}, {"num": 20, "q": "蝴蝶的卵是什么样子的？", "opts": ["小小圆圆的蛋", "尖尖的三角形", "大大方方的", "长长的条形"], "ans": "A", "tag": "", "exp": "一些蝶卵小而近圓，但不同蝶種的卵有不同形狀。"}, {"num": 21, "q": "蜘蛛有几条腿？", "opts": ["六条", "十条", "四条", "八条"], "ans": "D", "tag": "", "exp": "蜘蛛是蛛形綱動物，成體通常有四對步足。"}, {"num": 22, "q": "想帮助飞蛾不在灯光下迷路，夜晚我们可以怎么做？", "opts": ["多开几盏灯", "关掉不需要的灯", "对它们大声喊", "用灯一直照它们"], "ans": "B", "tag": "", "exp": "減少不必要的夜間燈光，可降低對飛蛾活動的干擾。"}, {"num": 23, "q": "萤火虫属于昆虫吗？", "opts": ["是鱼类", "属于", "不属于", "是鸟类"], "ans": "B", "tag": "", "exp": "螢火蟲是鞘翅目螢科甲蟲，具有昆蟲的基本構造。"}, {"num": 24, "q": "人们看到苍蝇落在餐桌上，一般会怎么做？", "opts": ["喂它吃东西", "给它拍照", "把它赶走", "欢迎它"], "ans": "C", "tag": "", "exp": "蒼蠅可能由垃圾等處帶來污染，應避免牠接觸食物。"}, {"num": 25, "q": "萤火虫身上真的带着小灯泡吗？", "opts": ["带着电池", "真的带着灯泡", "不是，它身上有发光器", "带着蜡烛"], "ans": "C", "tag": "", "exp": "螢火蟲腹部有發光器，能經化學反應發光。"}, {"num": 26, "q": "屎壳郎为什么要在宝宝出生前屯好粮食？", "opts": ["粪便是宝宝出生后的食物", "为了建房子", "为了自己吃饱", "为了做游戏"], "ans": "A", "tag": "", "exp": "糞金龜把糞便留在育幼場所，幼蟲孵化後可取食。"}, {"num": 27, "q": "屎壳郎的名字和它的什么习性有关？", "opts": ["它住在水里", "它以粪便为食", "它会唱歌", "它会发光"], "ans": "B", "tag": "", "exp": "屎殼郎常取食、搬運或埋藏動物糞便。"}, {"num": 28, "q": "蝴蝶两只翅膀上的图案一般怎么样？", "opts": ["只有一边有图案", "完全不一样", "没有图案", "左右大致对称"], "ans": "D", "tag": "", "exp": "蝶翅左右通常是鏡像排列，斑紋也多大致對稱。"}, {"num": 29, "q": "屎壳郎主要以什么为食？", "opts": ["小昆虫", "花蜜", "动物粪便", "树叶"], "ans": "C", "tag": "", "exp": "許多糞金龜以動物糞便中的有機物為食。"}, {"num": 30, "q": "萤火虫真正的家在哪里？", "opts": ["大自然", "书包里", "盒子里", "玻璃瓶里"], "ans": "A", "tag": "", "exp": "螢火蟲需在有獵物、濕度適宜的自然棲地繁殖和生長。"}, {"num": 31, "q": "苍蝇靠什么分辨食物的味道？", "opts": ["腿部的器官", "触角", "鼻子", "舌头"], "ans": "A", "tag": "", "exp": "蒼蠅腳部的感覺器官能感知踩到的食物成分。"}, {"num": 32, "q": "夏夜草丛里一闪一闪的小亮点，可能是什么？", "opts": ["小石子", "露珠", "蚂蚁", "萤火虫"], "ans": "D", "tag": "", "exp": "螢火蟲在夜間飛行時可發出間歇閃光。"}, {"num": 33, "q": "苍蝇'搓手'的动作是为了什么？", "opts": ["清洁身体，闻清食物味道", "向同伴打招呼", "活动翅膀", "磨尖爪子"], "ans": "A", "tag": "", "exp": "摩擦足部可清除污物，幫助感覺器官維持功能。"}, {"num": 34, "q": "萤火虫的光一般是什么颜色？", "opts": ["大红色", "蓝色", "黄绿色", "紫色"], "ans": "C", "tag": "", "exp": "多種螢火蟲發出黃綠光，光色也因物種而異。"}, {"num": 35, "q": "蜂群里主要负责采花蜜、酿蜂蜜的是谁？", "opts": ["蜂后", "工蜂", "蜜蜂宝宝", "雄蜂"], "ans": "B", "tag": "", "exp": "工蜂負責採蜜、加工花蜜和巢內照料等任務。"}, {"num": 36, "q": "萤火虫在夜色中像什么？", "opts": ["小精灵", "小雨滴", "小树叶", "小石头"], "ans": "A", "tag": "", "exp": "題庫用小精靈比喻在夜色中閃動的亮點。"}, {"num": 37, "q": "蝴蝶是不是昆虫？", "opts": ["是", "是鱼类", "是鸟类", "不是"], "ans": "A", "tag": "", "exp": "蝴蝶有頭、胸、腹三部分，成蟲胸部具三對足。"}, {"num": 38, "q": "屎壳郎的体型是什么样的？", "opts": ["圆圆的球形", "长长的条形", "略扁的椭圆形", "三角形"], "ans": "C", "tag": "", "exp": "講義描寫的糞金龜體形短而橢圓，便於掘土和搬運。"}, {"num": 39, "q": "飞蛾有几对翅膀？", "opts": ["一对", "两对", "三对", "没有"], "ans": "B", "tag": "", "exp": "飛蛾一般有前翅、後翅各一對，少數種類翅可退化。"}, {"num": 40, "q": "蜂群里的雄蜂数量怎么样？", "opts": ["比工蜂多", "最多", "没有雄蜂", "只有少量"], "ans": "D", "tag": "", "exp": "雄蜂數量通常少於工蜂，而且會因季節而改變。"}, {"num": 41, "q": "屎壳郎滚粪球的过程顺利吗？", "opts": ["要克服路上的种种困难", "有别的动物帮忙", "非常顺利", "它们从不搬粪球"], "ans": "A", "tag": "", "exp": "糞球可能碰到斜坡或障礙，糞金龜需要改變推滾方向。"}, {"num": 42, "q": "飞蛾一般在什么时候活动？", "opts": ["中午", "清晨", "下午", "夜晚"], "ans": "D", "tag": "", "exp": "多數蛾在夜間活動，但也有日行性種類。"}, {"num": 43, "q": "家里吃剩的肉菜不盖起来，容易引来什么？", "opts": ["苍蝇", "蜜蜂", "蝴蝶", "蜻蜓"], "ans": "A", "tag": "", "exp": "蒼蠅可嗅到食物散出的氣味，裸露食物較易招引牠們。"}, {"num": 44, "q": "触角像羽毛的是蝴蝶还是飞蛾？", "opts": ["都不是", "飞蛾", "蝴蝶", "都是"], "ans": "B", "tag": "", "exp": "不少蛾的觸角呈羽毛狀，尤其雄蛾用來感知氣味訊號。"}, {"num": 45, "q": "蜜蜂采回花蜜后，要经过充分什么才变成蜂蜜？", "opts": ["晾晒", "酿造", "搅拌", "冰冻"], "ans": "B", "tag": "", "exp": "蜜蜂加工花蜜並使水分蒸發，逐漸形成蜂蜜。"}, {"num": 46, "q": "屎壳郎吃掉动物粪便，对大自然有什么好处？", "opts": ["让大自然更干净", "让花朵凋谢", "没有好处", "让空气更臭"], "ans": "A", "tag": "", "exp": "埋糞與取食能加快糞便分解和養分循環。"}, {"num": 47, "q": "人们为什么喜欢观察蝴蝶？", "opts": ["因为它们很吵", "因为它们会咬人", "因为它们很漂亮", "因为它们很丑"], "ans": "C", "tag": "", "exp": "蝶翅的色彩與斑紋豐富，容易引起觀察興趣。"}, {"num": 48, "q": "飞蛾被灯光扰乱后会怎么样？", "opts": ["搞不清方向，绕着亮的东西盘旋", "唱歌", "马上回家", "睡大觉"], "ans": "A", "tag": "", "exp": "飛蛾在燈附近的正常定向受干擾，可能繞飛或失去方向。"}, {"num": 49, "q": "苍蝇退化的后翅在飞行时有什么用？", "opts": ["发出声音", "帮助采蜜", "协助平衡", "吸引同伴"], "ans": "C", "tag": "", "exp": "後翅退化成平衡棒，能感知身體旋轉並穩定飛行。"}, {"num": 50, "q": "毛毛虫为什么要蜕皮？", "opts": ["为了唱歌", "身体长大了，旧皮太小了", "为了好玩", "为了游泳"], "ans": "B", "tag": "", "exp": "昆蟲舊表皮難隨身體增大，幼蟲需蛻去舊表皮才能繼續長大。"}, {"num": 51, "q": "蝴蝶最明显的特征是什么？", "opts": ["有各种各样的翅膀颜色和图案", "会唱歌", "会发光", "有八条腿"], "ans": "A", "tag": "", "exp": "蝶翅上有鱗片，可形成多種顏色和花紋。"}, {"num": 52, "q": "螳螂的两只前足像什么？", "opts": ["两根筷子", "两片树叶", "两把镰刀", "两把扇子"], "ans": "C", "tag": "", "exp": "螳螂前足彎曲且有刺，像鐮刀般扣住獵物。"}, {"num": 53, "q": "萤火虫有几对触角？", "opts": ["三对", "没有", "两对", "一对"], "ans": "D", "tag": "", "exp": "螢火蟲是昆蟲，頭部有一對觸角。"}, {"num": 54, "q": "法布尔是哪国人？", "opts": ["英国", "中国", "法国", "美国"], "ans": "C", "tag": "", "exp": "法布爾是法國博物學家，以觀察昆蟲聞名。"}, {"num": 55, "q": "一个蜜蜂群体里没有下列哪种成员？", "opts": ["蜂后", "蚁后", "雄蜂", "工蜂"], "ans": "B", "tag": "", "exp": "蜂王、工蜂、雄蜂是蜜蜂成員；蟻后屬於螞蟻群體。"}, {"num": 56, "q": "蜻蜓的稚虫生活在哪里？", "opts": ["水里", "树上", "土里", "花里"], "ans": "A", "tag": "", "exp": "蜻蜓幼體通常在水中發育，羽化後才轉為陸空生活。"}, {"num": 57, "q": "飞蛾的形态和蝴蝶相似吗？", "opts": ["完全不一样", "飞蛾是鸟", "飞蛾是鱼", "很相似"], "ans": "D", "tag": "", "exp": "蝴蝶與蛾同屬鱗翅目，外形和生活史有不少相似點。"}, {"num": 58, "q": "飞蛾扑火是因为它想吃火吗？", "opts": ["它喜欢热", "是", "不是，是方向被扰乱了", "它要烤火取暖"], "ans": "C", "tag": "", "exp": "蛾接近人工光源後可能失去正常飛行方向。"}, {"num": 59, "q": "萤火虫的光摸起来烫不烫？", "opts": ["很烫", "像火一样热", "不烫，是冷光", "会烧伤人"], "ans": "C", "tag": "", "exp": "螢火蟲發光反應把多數能量用於發光，產熱很少。"}, {"num": 60, "q": "蜜蜂的蜂巢是由什么形状的蜂室组成的？", "opts": ["正方形", "圆形", "六角柱体", "三角形"], "ans": "C", "tag": "", "exp": "蜂室截面近六角形，能緊密排列。"}, {"num": 61, "q": "马世骏是哪方面的科学家？", "opts": ["数学家", "化学家", "天文学家", "生态学家、昆虫学家"], "ans": "D", "tag": "", "exp": "馬世駿從事昆蟲生態等研究。"}, {"num": 62, "q": "苍蝇有几条腿？", "opts": ["六条", "八条", "两条", "四条"], "ans": "A", "tag": "", "exp": "蒼蠅屬昆蟲，胸部有三對步足。"}, {"num": 63, "q": "苍蝇飞得快不快？", "opts": ["很快，不好打中", "不快", "很慢", "不会飞"], "ans": "A", "tag": "", "exp": "蒼蠅能快速起飛並改變方向，平衡棒也有助飛行控制。"}, {"num": 64, "q": "屎壳郎用身体的什么部位把粪便团成小球？", "opts": ["前脚", "翅膀", "触角", "尾巴"], "ans": "A", "tag": "", "exp": "講義描述糞金龜以前足整理並塑造糞球。"}, {"num": 65, "q": "周尧是一位什么学家？", "opts": ["地理学家", "天文学家", "数学家", "昆虫学家"], "ans": "D", "tag": "", "exp": "周堯長期研究昆蟲分類，特別是蝴蝶。"}, {"num": 66, "q": "蚂蚁常用触角做什么？", "opts": ["游泳", "唱歌", "挖土", "和同伴传递信息"], "ans": "D", "tag": "", "exp": "螞蟻用觸角接觸同伴或感受化學訊號。"}, {"num": 67, "q": "苍蝇喜欢又脏又臭的地方还是干净的地方？", "opts": ["干净的地方", "又脏又臭的地方", "只爱干净的地方", "都一样"], "ans": "B", "tag": "", "exp": "垃圾、糞便和腐敗有機物能為某些蒼蠅提供食物及繁殖場所。"}, {"num": 68, "q": "萤火虫会飞吗？", "opts": ["不会", "只会爬", "会", "只会跳"], "ans": "C", "tag": "", "exp": "多數螢火蟲成蟲可飛，但某些種類的雌蟲翅退化。"}, {"num": 69, "q": "萤火虫主要在一天的什么时候发光？", "opts": ["下午", "中午", "夜晚", "清晨"], "ans": "C", "tag": "", "exp": "光訊號在夜色中較醒目，有助同類接收。"}, {"num": 70, "q": "苍蝇常出现在什么样的地方？", "opts": ["高山顶上", "卫生差的地方", "冰面上", "干净的房间"], "ans": "B", "tag": "", "exp": "衛生較差的地方常有有機廢物，容易吸引蒼蠅。"}, {"num": 71, "q": "夏天的夜晚，路灯旁边常围着什么昆虫？", "opts": ["蜻蜓", "飞蛾", "蜜蜂", "蝴蝶"], "ans": "B", "tag": "", "exp": "蛾類常在夜間活動，部分會被人工照明干擾而聚近路燈。"}, {"num": 72, "q": "萤火虫靠身体上的什么发光？", "opts": ["发光器", "翅膀", "触角", "腿"], "ans": "A", "tag": "", "exp": "光由腹部的發光器產生。"}, {"num": 73, "q": "蝴蝶有几对触角？", "opts": ["一对", "没有", "三对", "两对"], "ans": "A", "tag": "", "exp": "蝶的頭部有一對觸角，用於感知氣味等訊息。"}, {"num": 74, "q": "蜜蜂酿造蜂蜜的原料是什么？", "opts": ["植物的花蜜", "动物血液", "树叶汁液", "水果果肉"], "ans": "A", "tag": "", "exp": "蜜蜂把花蜜帶回巢內，經加工及濃縮後變成蜂蜜。"}, {"num": 75, "q": "苍蝇经常吃什么？", "opts": ["新鲜花朵", "腐败的有机物", "干净的米饭", "嫩绿的树叶"], "ans": "B", "tag": "", "exp": "常見家蠅可利用正在分解的有機物。"}, {"num": 76, "q": "屎壳郎搬运路上小心翼翼地保护着什么？", "opts": ["触角", "翅膀", "粪球", "花朵"], "ans": "C", "tag": "", "exp": "糞球是食物來源或幼蟲的糧食，搬運時需防止滾失。"}, {"num": 77, "q": "摩尔根是哪国科学家？", "opts": ["美国", "英国", "法国", "中国"], "ans": "A", "tag": "", "exp": "摩爾根是美國遺傳學家，曾用果蠅研究遺傳。"}, {"num": 78, "q": "毛毛虫和长大后的蝴蝶长得一样吗？", "opts": ["一模一样", "只差一点点", "不一样", "毛毛虫更大"], "ans": "C", "tag": "", "exp": "蝴蝶的幼蟲呈毛毛蟲形態，成蟲有翅，須經蛹期轉變。"}, {"num": 79, "q": "'小荷才露尖尖角，早有蜻蜓立上头'是谁的诗句？", "opts": ["杨万里", "李白", "白居易", "杜甫"], "ans": "A", "tag": "", "exp": "詩句出自南宋楊萬里的〈小池〉。"}, {"num": 80, "q": "蜻蜓的翅膀是什么样的？", "opts": ["一对黑色翅膀", "四对彩色翅膀", "没有翅膀", "两对透明的翅膀"], "ans": "D", "tag": "", "exp": "蜻蜓的胸部有前、後各一對薄而透明的翅。"}, {"num": 81, "q": "下列哪个地方最容易看到苍蝇？", "opts": ["干净的书桌", "花丛中", "冰箱里", "垃圾桶旁"], "ans": "D", "tag": "", "exp": "垃圾桶常有腐敗食物氣味，容易吸引家蠅。"}, {"num": 82, "q": "蜻蜓通常栖息在什么地方？", "opts": ["高山雪地", "沙漠", "湖泊、池塘、溪流或湿地", "茂密森林深处"], "ans": "C", "tag": "", "exp": "淡水及濕地能提供蜻蜓產卵和幼體生長的場所。"}, {"num": 83, "q": "苍蝇有几对翅膀？", "opts": ["只有一对", "没有翅膀", "三对", "两对"], "ans": "A", "tag": "", "exp": "可飛行的是一對前翅，後翅已退化成平衡棒。"}, {"num": 84, "q": "屎壳郎最喜欢的动物粪便是什么？", "opts": ["马的粪便", "牛的粪便", "鸡的粪便", "兔子的粪便"], "ans": "B", "tag": "參考選項", "exp": "牛糞量大且有可利用的有機物，常吸引糞金龜。"}, {"num": 85, "q": "屎壳郎用身体的哪一部分把粪球滚到土中？", "opts": ["触角", "嘴巴", "强壮的后腿", "翅膀"], "ans": "C", "tag": "", "exp": "部分滾球型糞金龜可用有力的後足推動糞球。"}, {"num": 86, "q": "飞蛾是昆虫吗？", "opts": ["是蜘蛛", "不是", "是", "是蜈蚣"], "ans": "C", "tag": "", "exp": "飛蛾有昆蟲的三對足及一對觸角等特徵。"}, {"num": 87, "q": "《昆虫记》一共有多少卷？", "opts": ["两卷", "五卷", "一百卷", "十卷"], "ans": "D", "tag": "", "exp": "法布爾的《昆蟲記》原著共十卷。"}, {"num": 88, "q": "萤火虫发光主要是为了什么？", "opts": ["看清回家的路", "让同类注意到它们，组建家庭", "吓跑小鸟", "照亮花朵"], "ans": "B", "tag": "", "exp": "成蟲閃光是求偶和辨認同類的一種訊號。"}, {"num": 89, "q": "蚕宝宝长大后会变成什么？", "opts": ["蜜蜂", "蝴蝶", "蜻蜓", "蚕蛾"], "ans": "D", "tag": "", "exp": "家蠶先結繭化蛹，成蟲是蠶蛾。"}, {"num": 90, "q": "飞蛾的触角通常是什么样子的？", "opts": ["圆球状", "三角状", "小棒状", "羽毛状"], "ans": "D", "tag": "", "exp": "許多蛾有羽毛狀觸角，也有觸角呈絲狀的蛾。"}, {"num": 91, "q": "萤火虫的触角长在身体的哪里？", "opts": ["腿上", "头部", "翅膀上", "肚子上"], "ans": "B", "tag": "", "exp": "和其他昆蟲一樣，螢火蟲的觸角着生於頭部。"}, {"num": 92, "q": "苍蝇的复眼怎么样？", "opts": ["只有一只眼睛", "很大", "很小", "没有眼睛"], "ans": "B", "tag": "", "exp": "蒼蠅的複眼大，可廣泛感知周圍的動靜。"}, {"num": 93, "q": "蝴蝶一生的正确顺序是什么？", "opts": ["卵→蛹→幼虫→成虫", "幼虫→卵→蛹→成虫", "蛹→卵→幼虫→成虫", "卵→幼虫→蛹→成虫"], "ans": "D", "tag": "", "exp": "蝴蝶屬完全變態，依次經卵、幼蟲、蛹和成蟲。"}, {"num": 94, "q": "豆娘是一种什么昆虫？", "opts": ["吃木头昆虫", "吃草昆虫", "食肉昆虫", "吃土昆虫"], "ans": "C", "tag": "", "exp": "豆娘會捕食蚊蚋等小型昆蟲。"}, {"num": 95, "q": "蜜蜂在花丛中采蜜时，还能帮花朵做什么？", "opts": ["捉虫", "传粉", "浇水", "松土"], "ans": "B", "tag": "", "exp": "蜂體沾到花粉，訪問下一朵花時可把花粉帶過去。"}, {"num": 96, "q": "飞蛾触角的末端有小球吗？", "opts": ["有两个", "有", "没有", "有的有一只没有"], "ans": "C", "tag": "", "exp": "蛾觸角末端通常無蝶類常見的棒狀膨大，但辨認時宜連其他特徵一起看。"}, {"num": 97, "q": "蜻蜓的前翅和后翅相比怎么样？", "opts": ["后翅比前翅大一倍", "形状大小差异较大", "没有后翅", "完全一样"], "ans": "B", "tag": "", "exp": "蜻蜓的後翅基部通常比前翅寬。"}, {"num": 98, "q": "一堆大象的粪便大约能养活多少只屎壳郎？", "opts": ["7000 只", "7 只", "700 只", "70 只"], "ans": "A", "tag": "", "exp": "七千隻是講義引用的觀察數值，實際數目因條件而變。"}, {"num": 99, "q": "蝴蝶的蛹会到处爬吗？", "opts": ["会游泳", "会，爬得很快", "不会，蛹一般静静待着", "会飞"], "ans": "C", "tag": "", "exp": "多數蝶蛹固定於某處發育，並不四處爬行。"}, {"num": 100, "q": "摩尔根通过果蝇实验发现了什么的作用？", "opts": ["空气", "水分", "阳光", "遗传物质"], "ans": "D", "tag": "", "exp": "摩爾根用果蠅研究伴性遺傳，支持基因位於染色體上。"}, {"num": 101, "q": "苍蝇有鼻子吗？", "opts": ["有两个", "有", "没有", "长在头上"], "ans": "C", "tag": "", "exp": "蒼蠅可用觸角等器官感知氣味，沒有像人一樣的鼻子。"}, {"num": 102, "q": "七星瓢虫的背上大约有几个黑点？", "opts": ["三个", "七个", "五个", "十个"], "ans": "B", "tag": "", "exp": "七星瓢蟲的鞘翅共有七個明顯黑斑。"}, {"num": 103, "q": "不发光的萤火虫身形是什么样的？", "opts": ["方方正正", "又大又圆", "又圆又胖", "扁平细长"], "ans": "D", "tag": "", "exp": "講義以扁平細長來形容未發光時看到的螢火蟲體形。"}, {"num": 104, "q": "苍蝇'搓手'是在向同伴打招呼吗？", "opts": ["是在鼓掌", "不是，是在清洁身体", "是在跳舞", "是"], "ans": "B", "tag": "", "exp": "蒼蠅會把足上的污物摩擦掉，保持感覺器官清潔。"}, {"num": 105, "q": "下列哪句话说的是飞蛾？", "opts": ["触角像小棍棒", "喜欢白天活动", "触角末端有小球", "触角像羽毛"], "ans": "D", "tag": "", "exp": "羽毛狀觸角是部分蛾類常見的特徵。"}, {"num": 106, "q": "萤火虫的发光器长在身体的什么位置？", "opts": ["腿上", "头部的触角上", "翅膀上", "肚子的尾部"], "ans": "D", "tag": "", "exp": "多數會閃光的成蟲，發光器位於腹部末端。"}, {"num": 107, "q": "毛毛虫在变成蛹之前，要经历几次什么？", "opts": ["游泳", "唱歌", "蜕皮", "飞行"], "ans": "C", "tag": "", "exp": "幼蟲在長大過程中要多次蛻皮，之後才化蛹。"}, {"num": 108, "q": "牛的粪便为什么受屎壳郎喜欢？", "opts": ["又干又硬", "比较稀，容易粘在一块儿", "有香味", "颜色好看"], "ans": "B", "tag": "", "exp": "濕潤而容易黏合的糞便較便於聚成糞球。"}, {"num": 109, "q": "夏天在树上'知了、知了'叫的是什么昆虫？", "opts": ["螳螂", "蝉", "天牛", "蝗虫"], "ans": "B", "tag": "", "exp": "雄蟬以腹部的發聲構造鳴叫。"}, {"num": 110, "q": "下列哪种做法是在保护飞蛾？", "opts": ["抓来玩", "夜晚少开不必要的灯", "见到就打死", "用火烧"], "ans": "B", "tag": "", "exp": "少開燈可減少夜間人工光對飛蛾定向的干擾。"}, {"num": 111, "q": "毛毛虫要吃大量的什么？", "opts": ["石头", "泥土", "叶子", "沙子"], "ans": "C", "tag": "", "exp": "多數蝶類幼蟲以寄主植物的葉為主要食物。"}, {"num": 112, "q": "蝴蝶的一生是从什么开始的？", "opts": ["卵", "毛毛虫", "蛹", "成虫"], "ans": "A", "tag": "", "exp": "成蟲產卵，幼蟲由卵孵出。"}, {"num": 113, "q": "触角末端有小球的是蝴蝶还是飞蛾？", "opts": ["蝴蝶", "都是", "都不是", "飞蛾"], "ans": "A", "tag": "", "exp": "蝴蝶的觸角末端通常呈棒狀或球狀膨大。"}, {"num": 114, "q": "蝴蝶有几对翅膀？", "opts": ["两对", "一对", "三对", "四对"], "ans": "A", "tag": "", "exp": "蝴蝶成蟲有前翅、後翅各一對。"}, {"num": 115, "q": "萤火虫发光警戒敌人，是想告诉敌人什么？", "opts": ["别吃我", "我很美味", "快来玩", "我在这里等你"], "ans": "A", "tag": "", "exp": "一些螢火蟲用光警告捕食者，表明自身不適合取食。"}, {"num": 116, "q": "蜜蜂在哪里酿造蜂蜜？", "opts": ["树洞里", "水里", "花朵里", "蜂巢里"], "ans": "D", "tag": "", "exp": "蜜蜂把花蜜帶到巢內再加工、濃縮和貯存。"}, {"num": 117, "q": "蜻蜓的身体是什么样的？", "opts": ["细长的", "又圆又胖", "方方的", "短短的"], "ans": "A", "tag": "", "exp": "蜻蜓的腹部狹長，所以全身看起來細長。"}, {"num": 118, "q": "苍蝇和蝴蝶相比，谁的翅膀只有一对？", "opts": ["都是两对", "苍蝇", "都是一对", "蝴蝶"], "ans": "B", "tag": "", "exp": "蒼蠅只有前翅用於飛行，蝴蝶一般有兩對翅。"}, {"num": 119, "q": "蜻蜓的眼睛是什么样的？", "opts": ["一只眼睛", "一对大复眼", "小小的单眼", "没有眼睛"], "ans": "B", "tag": "", "exp": "蜻蜓頭部的大複眼有助偵測飛行中的小蟲。"}, {"num": 120, "q": "萤火虫的幼虫喜欢吃什么？", "opts": ["花蜜", "蜗牛等小动物", "石头", "树叶"], "ans": "B", "tag": "", "exp": "許多螢火蟲幼蟲是捕食者，能吃蝸牛或蛞蝓。"}, {"num": 121, "q": "近几年研究发现，蜜蜂出现了什么反常情况？", "opts": ["成年工蜂突然消失", "不再酿蜜", "变成蝴蝶", "变得更大"], "ans": "A", "tag": "", "exp": "蜂群崩潰失調的一種表徵是大量成年工蜂消失。"}, {"num": 122, "q": "苍蝇的幼虫叫什么？", "opts": ["蚕宝宝", "蛆", "蝌蚪", "毛毛虫"], "ans": "B", "tag": "", "exp": "家蠅等許多蠅類的無足幼蟲稱為蛆。"}, {"num": 123, "q": "萤火虫是白天活动的昆虫吗？", "opts": ["只在中午活动", "是", "不是，它喜欢夜晚", "从不出门"], "ans": "C", "tag": "", "exp": "許多會閃光的種類在黃昏至夜晚活動，也有日行性螢類。"}, {"num": 124, "q": "飞蛾有几条腿？", "opts": ["十条", "六条", "四条", "八条"], "ans": "B", "tag": "", "exp": "蛾的胸部有三對足，合共六條。"}, {"num": 125, "q": "蜻蜓一般捕食什么？", "opts": ["蚊子和其他小昆虫", "果实", "花蜜", "树叶"], "ans": "A", "tag": "", "exp": "蜻蜓是捕食性昆蟲，會在飛行中捕捉小蟲。"}, {"num": 126, "q": "屎壳郎的外骨骼有什么作用？", "opts": ["能唱歌", "能发光", "非常柔软", "坚硬，能抵抗敌人入侵"], "ans": "D", "tag": "", "exp": "堅硬外骨骼保護內部組織，也能作為肌肉的附着處。"}, {"num": 127, "q": "法布尔是一位怎样的科学家？", "opts": ["医生", "昆虫学家、作家", "物理学家", "数学家"], "ans": "B", "tag": "", "exp": "法布爾以野外觀察昆蟲及撰寫博物作品著稱。"}, {"num": 128, "q": "屎壳郎被人们称为什么？", "opts": ["森林小医生", "花园小园丁", "夜空小灯笼", "大自然清道夫"], "ans": "D", "tag": "", "exp": "糞金龜能搬埋糞便並促進分解，因此有這個稱呼。"}, {"num": 129, "q": "蚕宝宝最爱吃什么叶子？", "opts": ["柳叶", "松针", "荷叶", "桑叶"], "ans": "D", "tag": "", "exp": "桑葉是家蠶幼蟲的常用飼料。"}, {"num": 130, "q": "人们常把萤火虫比作提着什么的小虫子？", "opts": ["小篮子", "小伞", "小灯笼", "小旗子"], "ans": "C", "tag": "", "exp": "小燈籠用來比喻螢火蟲腹端一閃一閃的光。"}, {"num": 131, "q": "豆娘和蜻蜓停栖时有什么不同？", "opts": ["两者都合起翅膀", "两者都平展翅膀", "豆娘平展翅膀，蜻蜓合起翅膀", "豆娘合起翅膀，蜻蜓平展翅膀"], "ans": "D", "tag": "", "exp": "蜻蜓停棲常展翅，豆娘多收合翅膀，但有例外。"}, {"num": 132, "q": "果蝇对科学家来说有什么用？", "opts": ["当实验材料", "当玩具", "当宠物", "当食物"], "ans": "A", "tag": "", "exp": "果蠅世代短，容易培養，可用於遺傳學等研究。"}, {"num": 133, "q": "周尧是哪国人？", "opts": ["中国", "美国", "日本", "法国"], "ans": "A", "tag": "", "exp": "周堯是中國昆蟲學家，出生於浙江。"}, {"num": 134, "q": "苍蝇会传播什么，所以人们讨厌它？", "opts": ["歌声", "花粉", "种子", "疾病"], "ans": "D", "tag": "", "exp": "蒼蠅接觸污物後可把病原帶到食物。"}, {"num": 135, "q": "蝴蝶在花丛中飞舞，能帮助花朵做什么？", "opts": ["捉虫", "浇水", "传粉", "松土"], "ans": "C", "tag": "", "exp": "蝴蝶訪花時可能把花粉帶到另一朵花。"}, {"num": 136, "q": "蝴蝶吸花蜜时，会把什么带到别的花朵上？", "opts": ["沙子", "水珠", "花粉", "石头"], "ans": "C", "tag": "", "exp": "蝴蝶吸蜜時，花粉可黏在其足或身體上。"}, {"num": 137, "q": "下列哪种动物不是昆虫？", "opts": ["蜜蜂", "蜘蛛", "蚂蚁", "蝴蝶"], "ans": "B", "tag": "", "exp": "蜘蛛具四對步足，屬蛛形綱。"}, {"num": 138, "q": "天然蜂巢的形态怎么样？", "opts": ["都是圆形", "都是方形", "形态差别较大", "全都一样"], "ans": "C", "tag": "", "exp": "天然蜂巢的形態會隨蜂種和築巢空間改變。"}, {"num": 139, "q": "下列哪种动物会滚粪球？", "opts": ["蝴蝶", "屎壳郎", "蜻蜓", "蜜蜂"], "ans": "B", "tag": "", "exp": "一些糞金龜會把糞便塑成球並滾走。"}, {"num": 140, "q": "飞蛾白天一般做什么？", "opts": ["四处飞舞", "采蜜", "休息", "游泳"], "ans": "C", "tag": "", "exp": "許多夜行性蛾白日停棲，入夜後較活躍。"}, {"num": 141, "q": "苍蝇是昆虫吗？", "opts": ["是鸟类", "是", "不是", "是鱼类"], "ans": "B", "tag": "", "exp": "蒼蠅有三對足和一對觸角，屬雙翅目昆蟲。"}, {"num": 142, "q": "飞蛾绕着灯飞是故意捣乱吗？", "opts": ["不是，是它的本能被扰乱了", "是", "是在跳舞", "是在找吃的"], "ans": "A", "tag": "", "exp": "人工光照可能干擾飛行姿勢和定向。"}, {"num": 143, "q": "蝴蝶的触角末端长着什么？", "opts": ["剪刀", "羽毛", "钩子", "小球或小棍棒"], "ans": "D", "tag": "", "exp": "蝴蝶多有棒狀觸角，末端比基部稍粗。"}, {"num": 144, "q": "蝴蝶一生要经历几个阶段？", "opts": ["四个阶段", "三个阶段", "两个阶段", "五个阶段"], "ans": "A", "tag": "", "exp": "蝴蝶一生有卵、幼蟲、蛹、成蟲四個階段。"}, {"num": 145, "q": "摩尔根用什么小昆虫做实验？", "opts": ["蚂蚁", "果蝇", "蜜蜂", "蝴蝶"], "ans": "B", "tag": "", "exp": "果蠅容易培養，方便觀察遺傳性狀。"}, {"num": 146, "q": "屎壳郎把滚好的粪球最后搬到哪里？", "opts": ["树上", "土中", "天上", "水里"], "ans": "B", "tag": "", "exp": "滾球型糞金龜可把糞球埋進泥土。"}, {"num": 147, "q": "蜻蜓的两只复眼之间距离怎么样？", "opts": ["相隔一米", "看不见", "很大", "很小"], "ans": "D", "tag": "", "exp": "不少蜻蜓的兩隻複眼在頭頂靠得很近，甚至接觸。"}, {"num": 148, "q": "萤火虫有几条腿？", "opts": ["六条", "十条", "八条", "四条"], "ans": "A", "tag": "", "exp": "螢火蟲成蟲屬昆蟲，胸部有三對步足。"}, {"num": 149, "q": "瓢虫喜欢吃蚜虫，它是益虫还是害虫？", "opts": ["害虫", "不好说", "都不是", "益虫"], "ans": "D", "tag": "", "exp": "七星瓢蟲等種類捕食蚜蟲，可協助控制農作物害蟲。"}, {"num": 150, "q": "萤火虫数量越来越少，很大程度上是因为什么？", "opts": ["人类大量捕捉", "花儿变少", "天气变冷", "雨水太多"], "ans": "A", "tag": "", "exp": "大量採捕會令野外數量下降，棲地喪失和光污染也是常見威脅。"}, {"num": 151, "q": "为什么白天不容易看到萤火虫的光？", "opts": ["萤火虫白天把光关了", "白天阳光太强，看不清", "萤火虫白天消失了", "萤火虫白天变成了蝴蝶"], "ans": "B", "tag": "", "exp": "同樣的微光在明亮背景下對比低，較難察覺。"}, {"num": 152, "q": "蝴蝶喜欢停在什么地方？", "opts": ["灯泡里", "石头上", "花朵上", "冰块上"], "ans": "C", "tag": "", "exp": "許多蝴蝶會停在花上吸花蜜。"}, {"num": 153, "q": "蝴蝶和飞蛾可以通过什么来区分？", "opts": ["触角的形状", "腿的数量", "飞行的快慢", "身体的颜色"], "ans": "A", "tag": "", "exp": "觸角形態是實用線索，但也要結合停棲姿勢等特徵。"}, {"num": 154, "q": "保持厨房干净、垃圾及时倒掉，能减少什么害虫？", "opts": ["蝴蝶", "苍蝇", "瓢虫", "蜜蜂"], "ans": "B", "tag": "", "exp": "清除食物殘渣和垃圾可減少蒼蠅的食物與繁殖場所。"}, {"num": 155, "q": "摩尔根获得了什么奖？", "opts": ["诺贝尔文学奖", "诺贝尔和平奖", "诺贝尔生理学奖", "奥斯卡奖"], "ans": "C", "tag": "", "exp": "完整獎名是諾貝爾生理學或醫學獎，摩爾根在一九三三年獲獎。"}, {"num": 156, "q": "在萤火虫生活的地方，夜晚最好把灯怎么样？", "opts": ["一直闪烁", "换成彩色", "关掉或调暗", "开得更亮"], "ans": "C", "tag": "", "exp": "減少夜間人工照明可降低對螢火蟲發光訊號的干擾。"}, {"num": 157, "q": "蝴蝶有几条腿？", "opts": ["十条", "六条", "四条", "八条"], "ans": "B", "tag": "", "exp": "蝴蝶有三對胸足，有些類群的前足較短。"}, {"num": 158, "q": "不发光的萤火虫，头部被什么盖住？", "opts": ["大树叶", "大盖板", "大帽子", "大石头"], "ans": "B", "tag": "", "exp": "講義所說的大蓋板指前胸背板，它從上方遮住部分頭部。"}, {"num": 159, "q": "豆娘是蜻蜓吗？", "opts": ["不是，只是外形类似", "豆娘是蝴蝶", "是", "豆娘是飞蛾"], "ans": "A", "tag": "", "exp": "豆娘和狹義蜻蜓同屬蜻蛉目，分屬不同類群。"}, {"num": 160, "q": "豆娘的前翅和后翅大小怎么样？", "opts": ["差异很大", "前翅巨大", "后翅消失了", "比较相似"], "ans": "D", "tag": "", "exp": "豆娘的前翅和後翅基部較窄，形狀較相似。"}, {"num": 161, "q": "屎壳郎属于哪一类动物？", "opts": ["昆虫", "鸟类", "爬行动物", "鱼类"], "ans": "A", "tag": "", "exp": "糞金龜是具有三對足的甲蟲。"}, {"num": 162, "q": "什么东西让飞蛾在夜晚搞不清方向？", "opts": ["月光", "萤火虫", "星星", "电灯"], "ans": "D", "tag": "", "exp": "夜間的近距離人造光源會干擾飛蛾的正常飛行。"}, {"num": 163, "q": "为什么苍蝇被视为害虫？", "opts": ["会咬坏衣服", "会蜇人", "会污染食物并传播疾病", "会偷吃粮食"], "ans": "C", "tag": "", "exp": "蒼蠅可把接觸過的污物和微生物帶到食物。"}, {"num": 164, "q": "夏夜飞蛾为什么总绕着路灯飞？", "opts": ["路灯旁很暖和", "它们喜欢吃灯泡", "电灯扰乱了它们靠月光飞行的本能", "路灯旁有花蜜"], "ans": "C", "tag": "", "exp": "題庫著眼於人工光干擾定向。飛行研究指出，部分昆蟲會把背部轉向鄰近光源而繞飛。"}, {"num": 165, "q": "蝴蝶在哪个阶段吃得最多、长得最快？", "opts": ["蛹", "卵", "成虫", "幼虫"], "ans": "D", "tag": "", "exp": "幼蟲靠大量進食累積生長及化蛹所需的物質。"}, {"num": 166, "q": "萤火虫发光除了吸引同类，还有什么作用？", "opts": ["唱歌", "警戒敌人", "取暖", "煮饭"], "ans": "B", "tag": "", "exp": "部分螢火蟲的光可警示捕食者。"}, {"num": 167, "q": "一个蜂群里蜂后有几只？", "opts": ["十只", "一只", "一百只", "数不清"], "ans": "B", "tag": "", "exp": "成熟的普通蜂群通常有一隻產卵的蜂王。"}, {"num": 168, "q": "人工养殖蜜蜂的蜂巢叫什么？", "opts": ["蛛网", "鸟巢", "蜜页式蜂巢", "蚁穴"], "ans": "C", "tag": "參考選項", "exp": "題庫所稱蜜頁式蜂巢是人工使用的片狀蜂脾或活框配置。"}, {"num": 169, "q": "周尧有什么美称？", "opts": ["棋王", "诗仙", "画圣", "蝶神"], "ans": "D", "tag": "", "exp": "周堯以研究中國蝴蝶聞名，因而有此美稱。"}, {"num": 170, "q": "为了防止苍蝇落到饭菜上，可以用什么把饭菜罩起来？", "opts": ["帽子", "桌罩", "雨伞", "书本"], "ans": "B", "tag": "", "exp": "餐桌食物罩可阻止蒼蠅接觸飯菜。"}, {"num": 171, "q": "看到苍蝇落在馒头上，这个馒头最好怎么处理？", "opts": ["吹一吹再吃", "不要吃了", "分给同学吃", "继续吃"], "ans": "B", "tag": "", "exp": "題庫採衛生保守做法，因蒼蠅接觸後有機會留下污染物。"}, {"num": 172, "q": "萤火虫喜欢生活在什么样的地方？", "opts": ["潮湿的草丛、水边", "寒冷的冰面", "干燥的沙漠", "高高的山顶"], "ans": "A", "tag": "", "exp": "許多螢火蟲幼蟲依賴陰濕環境和附近獵物。"}, {"num": 173, "q": "炎炎夏日，臭烘烘的垃圾桶旁常能见到什么昆虫？", "opts": ["蝴蝶", "苍蝇", "萤火虫", "蜻蜓"], "ans": "B", "tag": "", "exp": "腐敗廢物的氣味可吸引蒼蠅並供牠們取食。"}, {"num": 174, "q": "蜂群里数量最多的是什么蜂？", "opts": ["蜂后", "雄蜂", "工蜂", "幼虫"], "ans": "C", "tag": "", "exp": "採集、育幼與護巢等工作由大量工蜂完成。"}, {"num": 175, "q": "什么季节苍蝇比较多？", "opts": ["冬天", "夏天", "永远一样多", "春秋一样多"], "ans": "B", "tag": "", "exp": "夏季氣溫較高，常加快家蠅的發育和繁殖。"}, {"num": 176, "q": "苍蝇的后翅退化成什么样子？", "opts": ["一对大扇子", "完全没有了", "一对棒槌状的器官", "一对羽毛"], "ans": "C", "tag": "", "exp": "雙翅目後翅變成棒狀的平衡棒。"}, {"num": 177, "q": "蝴蝶刚从蛹里钻出来时，翅膀是什么样的？", "opts": ["翅膀是方形的", "立刻又干又大", "没有翅膀", "又湿又皱，需要展开晾干"], "ans": "D", "tag": "", "exp": "成蝶羽化後會將體液送入翅脈，使皺縮的翅伸展硬化。"}, {"num": 178, "q": "蜂蜜是一种什么样的物质？", "opts": ["咸咸的调料", "苦苦的药", "天然的甜物质", "酸酸的醋"], "ans": "C", "tag": "", "exp": "蜜蜂加工花蜜等蜜源後製成富糖的蜂蜜。"}, {"num": 179, "q": "法布尔最有名的作品是什么？", "opts": ["《安徒生童话》", "《十万个为什么》", "《昆虫记》", "《西游记》"], "ans": "C", "tag": "", "exp": "《昆蟲記》記錄了法布爾長期觀察的昆蟲習性。"}, {"num": 180, "q": "马世骏是哪里人？", "opts": ["广东广州", "浙江鄞县", "山东兖州", "江苏南京"], "ans": "C", "tag": "", "exp": "馬世駿出生於山東兗州。"}, {"num": 181, "q": "月光对夜晚飞行的飞蛾来说像什么？", "opts": ["温暖的被子", "好吃的食物", "好玩的玩具", "指路的灯"], "ans": "D", "tag": "", "exp": "題庫以指路燈作比喻。現有飛行研究也發現人工光會擾亂昆蟲保持背部向亮處的反應。"}, {"num": 182, "q": "一个蜜蜂群体大约有多少只蜜蜂？", "opts": ["几十只", "两三只", "几百万只", "几千只"], "ans": "D", "tag": "", "exp": "蜂群可有數千至數萬成員，大小隨時節和蜂種變動。"}, {"num": 183, "q": "蜂巢里的蜂室排列得怎么样？", "opts": ["紧密排列", "东倒西歪", "稀稀拉拉", "乱七八糟"], "ans": "A", "tag": "", "exp": "相鄰的蜂室利用共用的壁面緊密排列。"}, {"num": 184, "q": "讲义中说，在哪里可以看到许多种类的蝴蝶？", "opts": ["上海外滩", "长城", "北京故宫", "广州华南植物园"], "ans": "D", "tag": "參考選項", "exp": "講義以廣州華南植物園作為觀察多種蝴蝶的場所。"}, {"num": 185, "q": "下列哪种昆虫最会跳高跳远？", "opts": ["蚜虫", "蝗虫", "蚂蚁", "瓢虫"], "ans": "B", "tag": "", "exp": "蝗蟲粗大的後足可快速伸展，提供跳躍的推力。"}, {"num": 186, "q": "蝴蝶在幼虫阶段又叫什么？", "opts": ["毛毛虫", "蚕宝宝", "水虿", "小蚯蚓"], "ans": "A", "tag": "", "exp": "毛毛蟲是蝴蝶或蛾的幼蟲俗稱。"}, {"num": 187, "q": "蜻蜓的一生要经历哪三个阶段？", "opts": ["卵、毛毛虫、成虫", "卵、稚虫、成虫", "卵、蛹、成虫", "卵、幼虫、成虫"], "ans": "B", "tag": "", "exp": "蜻蜓經卵、水生稚蟲、成蟲三期，沒有蛹期。"}, {"num": 188, "q": "豆娘的两只眼睛之间的距离怎么样？", "opts": ["很小", "相当大", "没有距离", "长在一起"], "ans": "B", "tag": "", "exp": "豆娘的複眼位於頭部兩側，彼此分隔較遠。"}, {"num": 189, "q": "下列哪种做法会伤害萤火虫？", "opts": ["不打扰它们", "安静地看", "大量捕捉", "远远观察"], "ans": "C", "tag": "", "exp": "大量捕捉會減少參與繁殖的成蟲，也會干擾棲地。"}, {"num": 190, "q": "苍蝇落在食物上，会把什么带到食物上？", "opts": ["花粉", "花香", "脏东西和细菌", "蜂蜜"], "ans": "C", "tag": "", "exp": "蒼蠅的足和體表可能沾上污物及微生物。"}, {"num": 191, "q": "飞蛾夜晚本来靠什么自然光源飞行的本能？", "opts": ["太阳", "电灯", "月光", "手电筒"], "ans": "C", "tag": "", "exp": "這是講義傳統說法。飛行研究另外顯示，部分昆蟲利用天空的亮度保持身體姿勢。"}, {"num": 192, "q": "蜻蜓的一生需要经历结蛹的过程吗？", "opts": ["看天气", "有时需要", "需要", "不需要"], "ans": "D", "tag": "", "exp": "蜻蜓稚蟲最後一次蛻皮後直接成為有翅成蟲。"}, {"num": 193, "q": "想减少家里的苍蝇，首先要保持什么？", "opts": ["窗户常开", "多吃糖", "房间黑暗", "环境卫生"], "ans": "D", "tag": "", "exp": "保持清潔並封妥廚餘，可減少蒼蠅的食物和繁殖處。"}, {"num": 194, "q": "飞蛾看到明亮的东西会怎么样？", "opts": ["装死", "马上飞走", "躲进土里", "绕着它盘旋"], "ans": "D", "tag": "", "exp": "某些蛾飛近燈時受到定向干擾，可能持續盤旋。"}, {"num": 195, "q": "屎壳郎有几条腿？", "opts": ["六条", "十条", "八条", "四条"], "ans": "A", "tag": "", "exp": "糞金龜是甲蟲，具昆蟲典型的三對足。"}, {"num": 196, "q": "毛毛虫长大以后，可能变成蝴蝶，也可能变成什么？", "opts": ["蛾子", "蜜蜂", "蚂蚁", "蜻蜓"], "ans": "A", "tag": "", "exp": "蝶和蛾同屬鱗翅目，兩者的幼蟲都可稱作毛毛蟲。"}];
+
+var STORAGE_KEY = "sci_quiz_" + CHAPTER_ID + "_v1";
+var state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"records":{},"wrong":{},"lastNum":null}');
+var activeList = [];
+var curIdx = 0;
+var isSeqAll = false;
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function renderHome() {
+  var total = QUESTIONS.length;
+  var done = 0, correct = 0, wrongCnt = Object.keys(state.wrong).length;
+  QUESTIONS.forEach(function(q) {
+    var r = state.records[q.num];
+    if (r) {
+      done++;
+      if (r.ok) correct++;
+    }
+  });
+  document.getElementById("totalCount").textContent = total;
+  document.getElementById("statDone").textContent = done;
+  document.getElementById("statAcc").textContent = done ? Math.round(correct * 100 / done) + "%" : "0%";
+  document.getElementById("statWrong").textContent = wrongCnt;
+  document.getElementById("wrongPill").textContent = wrongCnt + " 題";
+  document.getElementById("progFill").style.width = (total ? Math.round(done * 100 / total) : 0) + "%";
+
+  if (state.lastNum) {
+    document.getElementById("resumeDesc").textContent = "上次練到原卷第 " + state.lastNum + " 題，點擊繼續";
+  } else {
+    document.getElementById("resumeDesc").textContent = "共 " + total + " 題，按原卷順序逐題練習";
+  }
+
+  var grid = document.getElementById("groupGrid");
+  grid.innerHTML = "";
+  var chunkSize = 50;
+  for (var start = 0; start < total; start += chunkSize) {
+    (function(sIdx) {
+      var slice = QUESTIONS.slice(sIdx, sIdx + chunkSize);
+      var firstNum = slice[0].num;
+      var lastNum = slice[slice.length - 1].num;
+      var gDone = 0;
+      slice.forEach(function(q) { if (state.records[q.num]) gDone++; });
+      var btn = document.createElement("button");
+      btn.className = "group-btn";
+      btn.innerHTML =
+        '<div class="gb-name">第 ' + firstNum + '–' + lastNum + ' 題</div>' +
+        '<div class="gb-prog">已完成 ' + gDone + ' / ' + slice.length + ' 題</div>';
+      btn.onclick = function() {
+        isSeqAll = false;
+        activeList = slice;
+        curIdx = 0;
+        openQuiz();
+      };
+      grid.appendChild(btn);
+    })(start);
+  }
+}
+
+function startAllSeq() {
+  isSeqAll = true;
+  activeList = QUESTIONS.slice();
+  curIdx = 0;
+  if (state.lastNum) {
+    for (var i = 0; i < activeList.length; i++) {
+      if (activeList[i].num === state.lastNum) { curIdx = i; break; }
+    }
+  }
+  openQuiz();
+}
+
+function startRandom20() {
+  isSeqAll = false;
+  var pool = QUESTIONS.slice();
+  for (var i = pool.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  activeList = pool.slice(0, 20);
+  curIdx = 0;
+  openQuiz();
+}
+
+function startWrongOnly() {
+  isSeqAll = false;
+  var pool = QUESTIONS.filter(function(q) { return !!state.wrong[q.num]; });
+  if (!pool.length) {
+    alert("太棒了！本章節目前沒有錯題！");
+    return;
+  }
+  activeList = pool;
+  curIdx = 0;
+  openQuiz();
+}
+
+function openQuiz() {
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("quizView").style.display = "block";
+  document.getElementById("navBar").style.display = "flex";
+  document.getElementById("btnBack").style.display = "inline-block";
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var q = activeList[curIdx];
+  if (isSeqAll) {
+    state.lastNum = q.num;
+    saveState();
+  }
+  var letters = ["A", "B", "C", "D"];
+  document.getElementById("qProgress").textContent = "進度：第 " + (curIdx + 1) + " / " + activeList.length + " 題";
+  var tagHtml = q.tag ? '<span class="tag-warn">' + q.tag + '</span>' : '';
+  document.getElementById("qOrigNum").innerHTML = "原卷第 " + q.num + " 題" + tagHtml;
+  document.getElementById("qText").textContent = q.num + ". " + q.q;
+
+  var optList = document.getElementById("optList");
+  optList.innerHTML = "";
+  var expBox = document.getElementById("expBox");
+  expBox.className = "exp-box";
+
+  q.opts.forEach(function(optText, i) {
+    var letChar = letters[i];
+    var btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.innerHTML = '<span class="opt-letter">' + letChar + '</span><span>' + optText + '</span>';
+    btn.onclick = function() { selectOption(letChar); };
+    optList.appendChild(btn);
+  });
+}
+
+function selectOption(chosen) {
+  var q = activeList[curIdx];
+  var letters = ["A", "B", "C", "D"];
+  var btns = document.getElementById("optList").children;
+  var validAnswers = q.ans.split("/");
+  var isUnknown = (q.ans === "?");
+  var isOk = isUnknown || (validAnswers.indexOf(chosen) !== -1);
+
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].disabled = true;
+    var l = letters[i];
+    if (!isUnknown && validAnswers.indexOf(l) !== -1) {
+      btns[i].classList.add("correct");
+    } else if (l === chosen && !isOk) {
+      btns[i].classList.add("wrong");
+    }
+  }
+
+  state.records[q.num] = { ok: isOk };
+  if (!isOk) {
+    state.wrong[q.num] = true;
+  } else {
+    delete state.wrong[q.num];
+  }
+  saveState();
+
+  var expBox = document.getElementById("expBox");
+  expBox.className = "exp-box show" + (isOk ? "" : " wrong-exp");
+  document.getElementById("expAns").textContent = isUnknown
+    ? "本題原卷標註「待核對（暫無唯一選項）」"
+    : (isOk ? "✓ 答對了！正確答案：" + q.ans : "✗ 答錯了，正確答案是：" + q.ans);
+  document.getElementById("expText").textContent = "解析：" + (q.exp || "無");
+}
+
+function prevQ() {
+  if (curIdx > 0) { curIdx--; renderQuestion(); window.scrollTo(0, 0); }
+}
+function nextQ() {
+  if (curIdx < activeList.length - 1) { curIdx++; renderQuestion(); window.scrollTo(0, 0); }
+  else { alert("已完成本組練習！"); goHome(); }
+}
+
+function openSheet() {
+  var grid = document.getElementById("numGrid");
+  grid.innerHTML = "";
+  activeList.forEach(function(q, idx) {
+    var b = document.createElement("button");
+    var cls = "num-cell";
+    var r = state.records[q.num];
+    if (r) cls += r.ok ? " ok" : " err";
+    if (idx === curIdx) cls += " cur";
+    b.className = cls;
+    b.textContent = q.num;
+    b.onclick = function() {
+      curIdx = idx;
+      document.getElementById("sheetModal").classList.remove("show");
+      renderQuestion();
+      window.scrollTo(0, 0);
+    };
+    grid.appendChild(b);
+  });
+  document.getElementById("sheetModal").classList.add("show");
+}
+
+function closeSheet(e) {
+  if (e.target.id === "sheetModal") {
+    document.getElementById("sheetModal").classList.remove("show");
+  }
+}
+
+function resetProgress() {
+  if (confirm("確定要清除本章節所有答題進度與錯題紀錄嗎？")) {
+    state = { records: {}, wrong: {}, lastNum: null };
+    saveState();
+    renderHome();
+  }
+}
+
+function goHome() {
+  document.getElementById("homeView").style.display = "block";
+  document.getElementById("quizView").style.display = "none";
+  document.getElementById("navBar").style.display = "none";
+  document.getElementById("btnBack").style.display = "none";
+  renderHome();
+  window.scrollTo(0, 0);
+}
+
+renderHome();
+</script>
+</body>
+</html>
